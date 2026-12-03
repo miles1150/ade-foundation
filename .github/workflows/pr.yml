@@ -272,6 +272,9 @@ jobs:
           node config/scripts/static-analysis/oxlint-contracts/sync-anti-slop-plugin.mjs
           bun --smol node_modules/oxlint/bin/oxlint --config config/oxlint-anti-slop.json src config tests mobile --deny-warnings
 
+      - name: Verify ADE design tokens
+        run: node config/scripts/static-analysis/design-tokens/check-ade-design-tokens.mjs
+
       - name: Enforce ast-grep rules
         if: needs.code_paths.outputs.static_analysis == 'true'
         run: |
@@ -1134,7 +1137,7 @@ jobs:
       - name: Build host and CLI package inputs
         env:
           ORCA_CI_MAIN_SOURCEMAPS: '0'
-        run: pnpm run build:wsl-guest && pnpm run build:native && pnpm run verify:computer-native && pnpm run build:cli
+        run: pnpm run build:wsl-guest && pnpm run build:native && pnpm run build:cli
 
       - wait: install-mobile-deps
 

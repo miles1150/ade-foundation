@@ -17,7 +17,6 @@ on:
       - 'config/pnpmfile.cjs'
       - '**/patches/**'
       - '.github/workflows/dependency-security.yml'
-      - '.github/workflows/release-cut.yml'
       - '.github/actions/install-node-dependencies/**'
       - '.github/actions/prepare-dependency-audit/**'
       - 'src/packages/process-host/**'
@@ -60,7 +59,6 @@ jobs:
           ref: ${{ inputs.ref }}
       - name: Audit JavaScript lockfiles
         id: audit
-        continue-on-error: true
         shell: bash
         env:
           RELEASE_REF: ${{ inputs.ref }}
@@ -68,7 +66,7 @@ jobs:
           if [ -n "$RELEASE_REF" ]; then
             pnpm check:dependencies candidate . mobile
           else
-            pnpm check:dependencies
+            pnpm check:dependencies . . mobile cloud config/audit-tools
           fi
       - uses: actions/upload-artifact@v7
         if: always()
@@ -99,7 +97,6 @@ jobs:
           ref: ${{ inputs.ref }}
       - name: Audit native Rust lockfiles
         id: audit
-        continue-on-error: true
         shell: bash
         working-directory: ${{ inputs.ref != '' && 'candidate' || '.' }}
         run: |

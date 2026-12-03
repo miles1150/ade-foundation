@@ -449,7 +449,9 @@ export async function main(root, argv) {
     )
     return 1
   }
-  writePassHash(root, hash)
+  if (!options.related) {
+    writePassHash(root, hash)
+  }
   console.log(`✓ ${results.length} check(s) passed in ${seconds(startedAt)}.`)
   return 0
 }

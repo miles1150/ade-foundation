@@ -117,9 +117,6 @@ const {
   signWindowsUninstallerViaSignPath
 } = require('./scripts/desktop-distribution/windows/windows-uninstaller-signing.cjs')
 const {
-  buildMacShipItScheduling
-} = require('./scripts/desktop-distribution/macos/macos-shipit-scheduling.cjs')
-const {
   packageWindowsWerHelper
 } = require('./scripts/desktop-distribution/windows/package-windows-wer-helper.cjs')
 
@@ -589,8 +586,6 @@ module.exports = {
         context.packager.appInfo.id
       )
       const architecture = macSliceArch(context.arch, 'local-build compatibility')
-      const schedulingAddon = buildMacShipItScheduling(resourcesDir, architecture)
-      await signMacStandaloneHelper(schedulingAddon, 'ShipIt scheduling', context.packager)
       const menuDeadKeyAddon = buildMacNativeAddon(
         resourcesDir,
         architecture,
@@ -745,7 +740,6 @@ module.exports = {
       }
       // Strip unreachable foreign CPU slices from host-macOS fat binaries before signing.
       thinMacFatResourceBinaries(resourcesDir, macSliceArch(context.arch, 'macOS binary thinning'))
-      await signMacComputerUseHelper(join(resourcesDir, 'Orca Computer Use.app'), context.packager)
       const menuBarApp = join(resourcesDir, 'Orca Menu Bar.app')
       if (!existsSync(join(menuBarApp, 'Contents', 'MacOS', 'orca-menu-bar'))) {
         throw new Error('Missing Orca Menu Bar helper app')
@@ -824,10 +818,6 @@ module.exports = {
         from: 'node_modules/@agent-browser/cli-win32-x64-msvc/bin/agent-browser.exe',
         to: 'agent-browser-win32-x64.exe'
       },
-      {
-        from: 'native/computer-use-windows/runtime.ps1',
-        to: 'computer-use-windows/runtime.ps1'
-      },
       featureWallResources
     ]
   },
@@ -874,8 +864,6 @@ module.exports = {
       '/Contents/Resources/agent-browser-darwin-[^/]+$',
       // afterPack signs this permission-free nested app before sealing the outer bundle.
       '/Contents/Resources/Orca Menu Bar\\.app(?:/|$)',
-      // afterPack signs these with their own entitlements; osx-sign would replace them with entitlementsInherit (#27320).
-      '/Contents/Resources/Orca Computer Use\\.app(?:/|$)',
       '/Contents/MacOS/orca-(notification-status|keyboard-layout|process-footprint|socket-owner|provider-exec)$',
       ...macTerminalHostSignIgnore
     ],
@@ -895,10 +883,6 @@ module.exports = {
       {
         from: 'node_modules/@agent-browser/cli-darwin-${arch}/bin/agent-browser',
         to: 'agent-browser-darwin-${arch}'
-      },
-      {
-        from: 'native/computer-use-macos/.build/release/Orca Computer Use.app',
-        to: 'Orca Computer Use.app'
       },
       {
         from: 'native/menu-bar-macos/.build/release/Orca Menu Bar.app',
@@ -987,10 +971,6 @@ module.exports = {
       {
         from: 'node_modules/@agent-browser/cli-linux-${arch}-gnu/bin/agent-browser',
         to: 'agent-browser-linux-${arch}'
-      },
-      {
-        from: 'native/computer-use-linux/runtime.py',
-        to: 'computer-use-linux/runtime.py'
       },
       featureWallResources
     ],
@@ -1101,33 +1081,6 @@ function stripGroupWorldWritePermissions(rootDir) {
   }
 }
 
-async function signMacComputerUseHelper(helperAppPath, packager) {
-  if (!existsSync(helperAppPath)) {
-    if (isMacRelease) {
-      throw new Error(`Missing Orca Computer Use helper app at ${helperAppPath}`)
-    }
-    return
-  }
-  const codeSigningInfo =
-    isMacRelease && process.env.CSC_LINK && packager?.codeSigningInfo?.value
-      ? await packager.codeSigningInfo.value
-      : null
-  const identity =
-    process.env.ORCA_COMPUTER_MACOS_SIGN_IDENTITY ??
-    process.env.CSC_NAME ??
-    findInstalledMacSigningIdentity(codeSigningInfo?.keychainFile) ??
-    (isMacRelease ? null : '-')
-  if (!identity) {
-    throw new Error('Missing signing identity for Orca Computer Use helper app')
-  }
-  // Why: TCC grants attach to this nested app's code identity. Sign it before
-  // the outer Orca.app is sealed so production builds preserve that identity.
-  execFileSync('codesign', codesignArgs(identity, helperAppPath), { stdio: 'inherit' })
-  execFileSync('codesign', ['--verify', '--deep', '--strict', helperAppPath], {
-    stdio: 'inherit'
-  })
-}
-
 // electron-builder `Arch` enum: x64=1, arm64=3. A universal (4) slice has no single arch.
 function macSliceArch(archEnum, purpose) {
   const arch = { 1: 'x64', 3: 'arm64' }[archEnum]
@@ -1191,21 +1144,6 @@ async function signMacStandaloneHelper(helperPath, helperName, packager, entitle
   args.push(helperPath)
   execFileSync('codesign', args, { stdio: 'inherit' })
   execFileSync('codesign', ['--verify', '--strict', helperPath], { stdio: 'inherit' })
-}
-
-function codesignArgs(identity, targetPath) {
-  const args = ['--force', '--deep', '--sign', identity]
-  if (isMacRelease) {
-    args.push(
-      '--options',
-      'runtime',
-      '--timestamp',
-      '--entitlements',
-      resolve(__dirname, '../resources/build/entitlements.computer-use.mac.plist')
-    )
-  }
-  args.push(targetPath)
-  return args
 }
 
 function findInstalledMacSigningIdentity(keychainFile) {

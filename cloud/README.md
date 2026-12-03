@@ -1,100 +1,45 @@
-# Orca Relay
+# ADE Cloud
 
-The relay that connects the Orca mobile app to a desktop host. Phones and
-desktops never talk to each other directly: each opens an outbound WebSocket
-to a relay cell, the relay pairs the two sessions, and it splices frames
-between them. A director assigns hosts to cells and coordinates migrations;
-cells carry the user connections.
+`cloud/` 是仓库内独立的 pnpm workspace，提供桌面与移动端之间的 Relay，以及移动端的 Push Gateway。
 
-This directory is an independent pnpm workspace inside the Orca monorepo. Run
-its commands from `cloud/`, not the repository root. The source is covered by
-the repository's root [MIT license](../LICENSE).
+- **Relay**（`apps/relay`）负责为主机分配 cell，通过出站 WebSocket 配对桌面和移动会话并转发帧。RPC 负载由端点使用 E2EE 保护。本地默认使用 `combined` 模式，同一进程同时承担 director 和 cell 职责。
+- **Push Gateway**（`apps/push`）使用基于桌面 X25519 密钥的加密挑战认证主机，然后受理已配对设备的推送注册和投递请求。系统通知通过 APNs 或 FCM 送达。
+- **Relay Ingress**（`apps/relay-ingress`）是可选的 TLS 入口，将请求转发到兼容其入口协议的 HTTPS 上游。本地 `combined` 模式可直接连接 Relay。
+- **共享包**提供 Relay、Push 和外部 Connector 的协议契约，以及 SQLite / PostgreSQL 的数据库支持和 PostgreSQL schema。
 
-The [2026-10-21 security review](docs/relay-security-2026-10-21.md) records
-dependency/container scans, remaining upstream advisories, CI coverage, and
-the validation required before rolling out the updated images and host pins.
+## 本地启动
 
-## Packages
-
-- `packages/relay-contract`: the wire contract shared by the relay, the
-  desktop app, and the mobile app (frame shapes, close codes, admission budgets,
-  splice state machine).
-- `apps/relay`: the relay server. The same image runs as a director or a cell
-  depending on `ORCA_RELAY_ROLE`.
-- `apps/relay-fence-broker`: a private, IAM-only service that owns the durable
-  mutation lease, the Terraform checkout, and the narrow Compute mutation used
-  when a registered target is superseded. The workflow that calls it holds read
-  and invoke rights only, never those mutation permissions.
-- `apps/push` and `packages/push-contract`: the mobile push gateway that holds
-  the APNs key and sends to phones through APNs and FCM, and its wire contract.
-  Deployment and operations are owned by the private `stablyai/orca-cloud` repository.
-- `packages/connector-contract`: the wire contract between Orca and the
-  connector service, which receives Slack, Linear and GitHub events for signed-in
-  Orcas. The hosted service is run by Orca and is not in this repository; Orca
-  talks to it only through this contract.
-
-## Mobile push gateway
-
-`apps/push` is a separate Cloud Run service from the relay. Phones never hold an
-Orca credential for it: the desktop host authenticates with the same X25519
-key it uses for the relay, answering an encrypted challenge to mint a 24 hour
-session, then registers each paired phone's native push token and asks the
-gateway to push. The gateway queues each event as its own notification,
-enforces per-host quotas and request limits, and retires a
-registration as soon as Apple or Google reports the token unregistered.
-Provider push is the only ordinary mobile OS-banner path. The notification
-socket is retained only for live dismissal and reconnect tray reconciliation;
-it never creates or recovers banners. Desktop notification categories remain
-authoritative.
-Each delivery is persisted as one notification event. Before deploying an
-incompatible queue format, stop all older push gateway revisions and clear only
-unpublished push delivery fixtures; no queue preservation or migration is required.
-FCM notification messages are inherently collapsible while offline and have a
-small concurrent collapse-key budget, so every pending alert is not guaranteed.
-
-Storage follows the relay pattern: PostgreSQL in production, SQLite for tests
-and local development. Configure it with `ORCA_PUSH_PUBLIC_URL`, `ORCA_PUSH_FCM_PROJECT_ID`,
-`ORCA_PUSH_DATABASE_URL`, the three APNs variables (`ORCA_PUSH_APNS_KEY`,
-`ORCA_PUSH_APNS_KEY_ID`, `ORCA_PUSH_APPLE_TEAM_ID`, all three or none), and
-optionally `ORCA_PUSH_APNS_TOPIC`. The FCM credential comes from
-the runtime service account, so no key material is configured for Android. See
-[push gateway operations](https://github.com/stablyai/orca-cloud/blob/main/cloud/docs/push-gateway.md) for deployment and recovery.
-
-Logging is aggregate counters only. Tokens, notification titles, notification
-bodies, and full host fingerprints never reach a log line.
-
-## Deployment configuration
-
-The relay runtime and wire contracts are public. Production and staging Terraform,
-backend configuration, operator tools, runbooks, broker image assembly, and deployment
-workflows live in the private `stablyai/orca-cloud` repository. That repository pins
-an immutable public source revision and combines it with its deployment configuration.
-
-`Cloud Verify` here builds and tests public runtime code, audits dependencies, scans
-relay and push images, and checks for secrets without cloud credentials. Private CI
-also validates Terraform, scans the SQL proxy and broker, and runs deployment contracts.
-
-## Local development
+使用 Node.js 24 和 pnpm 12，从 `cloud/` 安装依赖并构建：
 
 ```sh
 cd cloud
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
-pnpm test
 ```
 
-`pnpm test` runs the SQLite-backed suites. Tests that need PostgreSQL run only
-when `ORCA_RELAY_TEST_POSTGRES_URL` points at a disposable PostgreSQL 16 or 17
-database, for example:
+在第一个终端启动 Relay。将签发方和 JWKS 地址替换为本地测试身份服务的地址后，即可测试需要认证的会话。以下示例可直接用于检查 `/health`：
 
 ```sh
-docker run --rm -d --name orca-relay-pg -e POSTGRES_HOST_AUTH_METHOD=trust \
-  -e POSTGRES_DB=orca_relay_test -p 55440:5432 postgres:16-alpine
-ORCA_RELAY_TEST_POSTGRES_URL=postgres://postgres@127.0.0.1:55440/orca_relay_test \
-  pnpm --filter @orca-cloud/relay test
-docker rm -f orca-relay-pg
+PORT=8080 \
+ORCA_RELAY_PUBLIC_URL=http://127.0.0.1:8080 \
+ORCA_RELAY_CELL_URL=http://127.0.0.1:8080 \
+ORCA_RELAY_AUTH_ISSUER=http://127.0.0.1:8082 \
+ORCA_RELAY_JWKS_URL=http://127.0.0.1:8082/.well-known/jwks.json \
+ORCA_RELAY_ADMIN_AUDIENCE=http://127.0.0.1:8080 \
+ORCA_RELAY_DEPLOY_SERVICE_ACCOUNT=local-admin@example.test \
+ORCA_RELAY_ASSIGNMENT_SIGNING_KEY="$(openssl rand -hex 32)" \
+pnpm --filter @orca-cloud/relay start
 ```
 
-Configuration is read from environment variables validated in
-`apps/relay/src/config.ts`. `ORCA_RELAY_ASSIGNMENT_SIGNING_KEY` (at least 32
-bytes) is the only required value; everything else has a local default.
+在第二个终端的 `cloud/` 中启动 Push Gateway：
+
+```sh
+PORT=8081 \
+ORCA_PUSH_PUBLIC_URL=http://127.0.0.1:8081 \
+ORCA_PUSH_FCM_PROJECT_ID=ade-local \
+pnpm --filter @orca-cloud/push start
+```
+
+用 `curl -fsS http://127.0.0.1:8080/health` 和 `curl -fsS http://127.0.0.1:8081/health` 检查进程是否正常响应。向真实设备投递需要配置 FCM 应用默认凭证或 APNs 的 `ORCA_PUSH_APNS_KEY`、`ORCA_PUSH_APNS_KEY_ID` 和 `ORCA_PUSH_APPLE_TEAM_ID`。
+
+本地默认使用 SQLite。使用 PostgreSQL 时，分别为 Relay 设置 `DATABASE_URL`，为 Push Gateway 设置 `ORCA_PUSH_DATABASE_URL`。运行 `pnpm test` 可验证本地闭环，PostgreSQL 专用用例需要为对应套件配置独立的测试数据库。入口代理的环境变量见 [启动入口](apps/relay-ingress/src/index.ts)。

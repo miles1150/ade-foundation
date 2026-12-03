@@ -1,5 +1,7 @@
 packages:
-  - apps/*
+  - apps/relay
+  - apps/push
+  - apps/relay-ingress
   - packages/*
 
 minimumReleaseAge: 4320
@@ -8,8 +10,6 @@ engineStrict: false
 # pnpm 10 skipped this unlisted build script; keep the binary-only install it produced.
 allowBuilds:
   esbuild: false
-  # relay-edge (Wrangler): the platform binary comes from an optional dependency.
-  workerd: false
 
 # picomatch ReDoS (GHSA-fc5q-39xc-vjpf) has no patched release: it covers every version through
 # 4.0.7, the latest. It reaches only dev and build tooling (`pnpm audit --prod` is clean). Remove
@@ -19,7 +19,7 @@ auditConfig:
     - GHSA-fc5q-39xc-vjpf
 
 overrides:
-  # miniflare pins ws@8.21.0 (GHSA-37g9-w4hg-h9qr is fixed in 8.23.0).
+  # GHSA-37g9-w4hg-h9qr is fixed in 8.23.0.
   'ws@>=8 <8.23.0': ^8.23.1
 
 patchedDependencies:

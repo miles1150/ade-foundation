@@ -1,0 +1,12 @@
+id: cli-no-direct-sqlite-bypass
+valid:
+  - "import { DatabaseSync } from 'sqlite'"
+  - "await import('node:fs')"
+  - "require('node:path')"
+invalid:
+  - "import { DatabaseSync } from 'node:sqlite'"
+  - 'import "node:sqlite"'
+  - "import sqlite = require('node:sqlite')"
+  - "export { DatabaseSync } from 'node:sqlite'"
+  - "await import('node:sqlite')"
+  - "require('node:sqlite')"

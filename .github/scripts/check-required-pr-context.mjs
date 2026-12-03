@@ -27,10 +27,7 @@ export function verifyRequiredPrContext(parseYaml) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const yaml = globalThis.Bun?.YAML
-  if (!yaml) {
-    throw new Error('Run workflow context validation with the pinned Bun runtime.')
-  }
+  const yaml = globalThis.Bun?.YAML ?? (await import('yaml'))
   verifyRequiredPrContext(yaml.parse)
   console.log('Required PR check context verified.')
 }

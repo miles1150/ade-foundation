@@ -282,6 +282,11 @@ export const VERIFY_CHECKS = [
     inputs: ['README.md', 'docs/readme/']
   },
   {
+    name: 'ADE design tokens',
+    args: ['config/scripts/static-analysis/design-tokens/check-ade-design-tokens.mjs'],
+    inputs: ['src/renderer/src/assets/main.css', 'mobile/src/theme/mobile-theme.ts']
+  },
+  {
     // Compiles Tailwind (~1.5s), so it runs only for inputs that can change the emitted CSS.
     name: 'compiled :has() restyle scope',
     args: ['config/scripts/static-analysis/renderer-styles/check-has-restyle-scope.mjs'],

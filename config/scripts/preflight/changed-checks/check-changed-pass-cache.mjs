@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 export const PASS_CACHE_PATH = '.cache/check-changed.json'
-const CACHE_VERSION = 1
+const CACHE_VERSION = 2
 
 // Inputs outside the diff that still decide what the checks report.
 const HASHED_CONFIG_FILES = [
@@ -35,6 +35,21 @@ function readIfFile(file) {
   }
 }
 
+function readInstalledModules(root) {
+  const file = path.join(root, 'node_modules', '.modules.yaml')
+  try {
+    const stats = statSync(file)
+    return stats.isFile()
+      ? { size: stats.size, mtimeMs: stats.mtimeMs, content: readFileSync(file) }
+      : null
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
+      return null
+    }
+    throw error
+  }
+}
+
 /** Committed, staged, unstaged, and untracked paths relative to the merge base, deletions included. */
 export function collectChangedFiles(root, mergeBase) {
   const tracked = splitNullDelimited(
@@ -55,6 +70,13 @@ export function computePassHash(root, mergeBase) {
   field('version', String(CACHE_VERSION))
   field('runtime', `${process.platform} ${process.arch} ${process.version}`)
   field('base', mergeBase)
+  const modules = readInstalledModules(root)
+  if (modules === null) {
+    field('installed modules', 'missing')
+  } else {
+    field('installed modules', `${modules.size} ${modules.mtimeMs}`)
+    field('modules content', modules.content)
+  }
   // Base plus each changed path's working-tree bytes pins the tree like the diff does, but stays
   // stable when an edit is staged or committed, so committing a passing change keeps its pass.
   for (const file of collectChangedFiles(root, mergeBase)) {

@@ -1,0 +1,22 @@
+id: cli-no-direct-sqlite-bypass
+language: typescript
+severity: error
+message: >-
+  Keep CLI commands location-transparent (--environment <remote> over E2EE RPC): register a Runtime RPC method in src/main/runtime/rpc/methods/ and call RuntimeClient.call() instead of accessing local SQLite directly.
+files:
+  - '**/src/cli/**/*.ts'
+ignores:
+  - '**/*.test.*'
+  - '**/src/cli/runtime/**'
+rule:
+  any:
+    - any:
+        - kind: import_statement
+        - kind: import_require_clause
+        - kind: export_statement
+      has: { field: source, regex: '^.node:sqlite.$' }
+    - pattern: import($SOURCE)
+    - pattern: require($SOURCE)
+constraints:
+  SOURCE:
+    regex: '^.node:sqlite.$'
