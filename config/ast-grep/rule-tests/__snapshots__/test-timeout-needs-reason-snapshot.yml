@@ -1,0 +1,38 @@
+id: test-timeout-needs-reason
+snapshots:
+  "it('spawns', async () => {}, 20_000)":
+    labels:
+      - source: it('spawns', async () => {}, 20_000)
+        style: primary
+        start: 0
+        end: 36
+      - source: it
+        style: secondary
+        start: 0
+        end: 2
+      - source: '20_000'
+        style: secondary
+        start: 29
+        end: 35
+      - source: '20_000'
+        style: secondary
+        start: 29
+        end: 35
+  "it('spawns', { timeout: 20_000 }, async () => {})":
+    labels:
+      - source: "it('spawns', { timeout: 20_000 }, async () => {})"
+        style: primary
+        start: 0
+        end: 49
+      - source: it
+        style: secondary
+        start: 0
+        end: 2
+      - source: async () => {}
+        style: secondary
+        start: 34
+        end: 48
+      - source: async () => {}
+        style: secondary
+        start: 34
+        end: 48

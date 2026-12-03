@@ -43,12 +43,12 @@ node tests/tools/win-crash-survival-e2e/run.mjs --expect survival --exe-path "C:
 
 ### 参数
 
-| 参数 | 含义 |
-| --- | --- |
-| `--expect <profile>` | 必填，断言方案为 `survival` 或 `orphaned`，见下文 |
-| `--exe-path <path>` | 要驱动的已安装 `Orca.exe`。默认使用 `%LOCALAPPDATA%\Programs\Orca` 下的按用户安装版本 |
-| `--soak-seconds <n>` | 崩溃后、重新启动前的观察窗口，默认 `8` 秒 |
-| `--keep-profile` | 跳过临时档案清理，供调试使用 |
+| 参数                 | 含义                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| `--expect <profile>` | 必填，断言方案为 `survival` 或 `orphaned`，见下文                                     |
+| `--exe-path <path>`  | 要驱动的已安装 `Orca.exe`。默认使用 `%LOCALAPPDATA%\Programs\Orca` 下的按用户安装版本 |
+| `--soak-seconds <n>` | 崩溃后、重新启动前的观察窗口，默认 `8` 秒                                             |
+| `--keep-profile`     | 跳过临时档案清理，供调试使用                                                          |
 
 <a id="profiles"></a>
 

@@ -28,7 +28,6 @@ import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { UpdaterDownloadInstall } from './updater-download-install'
 import type { TeamRestartOptions } from './updater-required-restart'
 import { sameTeamUpdateRestartScope } from './team-update-restart-record'
-import { configureMacShipItScheduling } from '../mac-install/macos-shipit-scheduling'
 import { handleElectronUpdaterProxyLogin } from './electron-updater-proxy-session'
 import { resolveWindowsUpdateInstallDirectory } from './windows-update-install-directory'
 import type {
@@ -198,7 +197,6 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     }
 
     const autoUpdater = this.getAutoUpdater()
-    configureMacShipItScheduling()
     // Start automatic downloads after Orca publishes the offer and finishes release checks.
     autoUpdater.autoDownload = false
     if (this.activeUpdateSource === 'release') {

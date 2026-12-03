@@ -1,0 +1,8 @@
+id: no-bare-taskkill-tsx
+snapshots:
+  'spawn("taskkill", [])':
+    labels:
+      - source: '"taskkill"'
+        style: primary
+        start: 6
+        end: 16

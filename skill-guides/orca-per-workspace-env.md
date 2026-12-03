@@ -301,10 +301,10 @@ orca serve \
 
 本指南已覆盖需求确认、阶段顺序及 doctor 检查循环。进入下表相应步骤时，运行 `ORCA skills get orca-per-workspace-env --reference references/<file>.md` 并只读对应文档。`--references` 列出参考名称。到该步骤再查阅，无需预读。如果 CLI 拒绝 `--reference`，改为运行一次 `ORCA skills get orca-per-workspace-env --full`，它会返回本指南和同一 CLI 构建中的全部参考，只读指定的一份即可。如果也拒绝 `--full`，仍按本指南操作，查看命令的 `--help`，不要猜标志。
 
-| 使用场景 | 随附参考 |
-| --- | --- |
-| 为支持快照的云服务商编写基础快照、认证或创建脚本 | `references/provider-vercel.md` |
-| 通过 SSH 连接而不启动 `orca serve` 的置备方案，包括置备后根目录 | `references/ssh-host.md` |
-| 通过 SSH 访问本地 Docker 容器 | `references/docker-ssh.md` |
-| 用户桌面是 Windows，需要搭建本地脚本 | `references/windows-scripts.md` |
-| doctor 检查、置备、克隆、登录或快照步骤失败 | `references/failure-modes.md` |
+| 使用场景                                                        | 随附参考                        |
+| --------------------------------------------------------------- | ------------------------------- |
+| 为支持快照的云服务商编写基础快照、认证或创建脚本                | `references/provider-vercel.md` |
+| 通过 SSH 连接而不启动 `orca serve` 的置备方案，包括置备后根目录 | `references/ssh-host.md`        |
+| 通过 SSH 访问本地 Docker 容器                                   | `references/docker-ssh.md`      |
+| 用户桌面是 Windows，需要搭建本地脚本                            | `references/windows-scripts.md` |
+| doctor 检查、置备、克隆、登录或快照步骤失败                     | `references/failure-modes.md`   |

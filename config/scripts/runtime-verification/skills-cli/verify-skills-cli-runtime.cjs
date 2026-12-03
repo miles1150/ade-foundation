@@ -219,7 +219,13 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
   }
   const list = parseJson('skills list', runCli(absoluteOutDir, ['skills', 'list', '--json']))
   const topicNames = new Set(list.topics?.map((topic) => topic.name))
-  for (const topic of ['orca-cli', 'orca-computer-use']) {
+  const requiredTopics = [
+    'orca-cli',
+    'orca-per-workspace-env',
+    'orca-plugin-authoring',
+    'orchestration'
+  ]
+  for (const topic of requiredTopics) {
     if (!topicNames.has(topic)) {
       throw new Error(`[verify-skills-cli-runtime] skills list omitted ${topic}`)
     }
@@ -250,7 +256,7 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
     throw new Error('[verify-skills-cli-runtime] a dry-run reported execution')
   }
 
-  return { closureFiles: closure.length, commands: 5 }
+  return { closureFiles: closure.length, commands: requiredTopics.length + 3 }
 }
 
 if (require.main === module) {

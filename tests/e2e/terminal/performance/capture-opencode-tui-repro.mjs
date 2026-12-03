@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Repro setup:
 //   git clone https://github.com/anomalyco/opencode.git .tmp/opencode
-//   node tests/e2e/capture-opencode-tui-repro.mjs
+//   node tests/e2e/terminal/performance/capture-opencode-tui-repro.mjs
 
 import { createRequire } from 'node:module'
 import { createWriteStream, existsSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url)
 const pty = require('node-pty')
 
 const scriptDir = import.meta.dirname
-const repoRoot = path.resolve(scriptDir, '..', '..')
+const repoRoot = path.resolve(scriptDir, '../../../..')
 
 function readOption(name, fallback) {
   const index = process.argv.indexOf(name)

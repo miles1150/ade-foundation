@@ -18,10 +18,9 @@
 2 src/main/ai-vault/parse-cache/session-parse-cache-version-files.ts # once per scanner-child database open: list and stat the few cache files; not Electron main
 2 src/main/ai-vault/scan-service/session-scanner-service-entry-path.ts
 1 src/main/ai-vault/scan-service/session-scanner-service-spawn.ts
+1 src/main/ai-vault/scanners/hermes/hermes-default-home.ts # migrated from retired agent scanner
 3 src/main/ai-vault/scanners/omp/omp-session-root.ts # small fixed profile-dir probes mirroring OMP dirs.ts; one readdir + per-profile candidate checks, not a per-file sweep
 1 src/main/ai-vault/scanners/opencode/reader-transport/opencode-wsl-runtime-preparation.ts
-4 src/main/amp/hook-service.ts
-2 src/main/amp/managed-plugin-install-status.ts
 3 src/main/antigravity/native-file-credentials.ts
 3 src/main/artifacts/artifact-create-intent-store.ts
 2 src/main/artifacts/artifact-share-record-store.ts
@@ -155,10 +154,7 @@
 1 src/main/codex/trust/toml/config-toml-project-trust.ts
 4 src/main/composio/composio-cleanup.ts
 5 src/main/composio/composio-events-ingress.ts
-3 src/main/computer/macos-native/macos-native-provider-paths.ts
-1 src/main/computer/sidecar-transport/sidecar-client.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts
-1 src/main/copilot/hook-service.ts
 4 src/main/crash-reporting/capture/appimage-crashpad-handler-exit.ts
 2 src/main/daemon/admission/automatic-work-run-marker-store.ts
 5 src/main/daemon/admission/host-terminal-ledger.ts
@@ -208,15 +204,6 @@
 1 src/main/daemon/shell-readiness/shell-ready.ts
 1 src/main/daemon/transport/client/daemon-client-token.ts
 2 src/main/daemon/transport/stream/daemon-stream-backlog-probe.ts
-1 src/main/devin/hook-config-json.ts
-2 src/main/dsh/dsh-hook-packages.ts
-3 src/main/dsh/hook-service.ts
-1 src/main/emulator/android/android-sdk-host-discovery.ts
-7 src/main/emulator/android/scrcpy-server-download.ts
-1 src/main/emulator/emulator-probe.ts
-2 src/main/emulator/serve-sim-detached-session.ts
-7 src/main/emulator/serve-sim-execution.ts
-17 src/main/emulator/serve-sim-runtime-materializer.ts
 12 src/main/external-editors/external-editor-launch.ts
 12 src/main/filesystem/atomic-file-publication.ts
 9 src/main/filesystem/durable-file-write.ts
@@ -233,17 +220,10 @@
 1 src/main/google/google-pdf-text-client.ts
 3 src/main/google/google-setup-runs.ts
 2 src/main/google/google-trigger-state.ts
-3 src/main/grok/grok-hook-backup-cleanup.ts
-3 src/main/grok/grok-hook-owners.ts
-4 src/main/grok/grok-hook-symlink-cleanup-marker.ts
-4 src/main/grok/hook-service.ts
 8 src/main/hang-watchdog/hang-detection-marker.ts
 1 src/main/hang-watchdog/hang-watchdog-worker-path.ts
 1 src/main/hang-watchdog/previous-hang-detection.ts
 9 src/main/hang-watchdog/renderer-hang-records.ts
-1 src/main/hermes/hermes-default-home.ts
-8 src/main/hermes/hermes-home-filesystem.ts # install-time active-profile lookup (startup/toggle only)
-2 src/main/hermes/hook-service.ts
 2 src/main/host/secret-protection-report.ts
 1 src/main/ipc/app.ts
 1 src/main/ipc/command-path/command-path-directory-worker-client.ts
@@ -258,12 +238,8 @@
 1 src/main/ipc/ssh/ssh-connect-flow.ts
 1 src/main/ipc/worktrees/floating-workspace-directory.ts
 2 src/main/ipc/worktrees/worktree-remote.ts
-7 src/main/jcode/hook-service.ts
 7 src/main/keybindings/keybinding-file-parser.ts
 1 src/main/keybindings/keybinding-file.ts
-13 src/main/kimi/hook-service.ts
-3 src/main/kiro/hook-service.ts
-1 src/main/kiro/standalone-hooks.ts
 3 src/main/lib/hidden-probe-cwd.ts
 3 src/main/linear/accounts/linear-legacy-viewer-store.ts
 1 src/main/macos-permissions/macos-tcc-prompt-notice.ts
@@ -273,9 +249,6 @@
 1 src/main/managed-server/activation/orcad-held-fence-tokens.ts
 1 src/main/managed-server/install/orcad-deployment-target.ts
 2 src/main/managed-server/install/remote-versioned-install.ts
-13 src/main/mimo/hook-service.ts
-1 src/main/muse/hook-config-json.ts
-4 src/main/muse/hook-service.ts
 2 src/main/native-chat/agent-session-attachments/agent-session-attachment-claims.ts
 1 src/main/native-chat/agent-session-journal/database/journal-host-database.ts
 2 src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-spawn.ts
@@ -285,12 +258,6 @@
 1 src/main/observability/bounded-log-file-writer.ts
 2 src/main/observability/bundle.ts
 6 src/main/observability/local-file-sink.ts
-1 src/main/opencode/opencode-private-server.ts
-14 src/main/opencode/status-hooks/hook-service.ts
-1 src/main/opencode/status-hooks/legacy-plugin-acl-retry.ts
-2 src/main/opencode/status-hooks/opencode-overlay-manifest.ts
-1 src/main/opencode/status-hooks/opencode-plugin-config-writer.ts
-1 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task.ts
 3 src/main/orca-profiles/catalog/other-profile-workspace-catalog.ts
 3 src/main/orca-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
 1 src/main/orca-profiles/cloud-auth/profile-cloud-index.ts
@@ -379,8 +346,6 @@
 1 src/main/persistence/profile-state/writer/profile-state-writer-worker-path.ts
 2 src/main/persistence/restoring-sessions/floating-workspace-normalization.ts
 1 src/main/persistence/tracking-repos/worktree-metadata-normalization.ts
-8 src/main/pi/managed-extensions/legacy-omp-overlay-migration.ts
-5 src/main/pi/managed-extensions/titlebar-extension-service.ts
 3 src/main/plugins/appearance/plugin-appearance-service.ts
 2 src/main/plugins/development/plugin-dev-watcher.ts
 2 src/main/plugins/installation/plugin-install-staging.ts
@@ -419,12 +384,8 @@
 5 src/main/pty/shell-startup/shell-wrapper-file-writer.ts
 6 src/main/pty/shell-startup/zsh-startup-hook-pty-harness.ts
 2 src/main/pty/shell-startup/zsh-wrapper-dir-ownership.ts
-1 src/main/qoder/workspace-trust.ts
-1 src/main/qwen-code/workspace-trust.ts # Qwen fresh-launch trust (#43989): sync read-modify-write like qoder/workspace-trust.ts so concurrent launches and the sync Qwen hook install cannot lose entries
 4 src/main/rate-limits/providers/cursor/cursor-auth.ts
 2 src/main/rate-limits/providers/grok/grok-auth.ts
-2 src/main/rate-limits/providers/opencode-go/opencode-go-api-key-source.ts
-1 src/main/rate-limits/providers/zcode/zcode-usage-credentials.ts
 3 src/main/ripgrep/bundled-ripgrep-path.ts
 1 src/main/runtime/agent-session/installation/structured-agent-session-attachment-wiring.ts
 8 src/main/runtime/agent-session/ownership/agent-session-claim-identity.ts
@@ -497,7 +458,6 @@
 2 src/main/updater/linux-package/linux-update-package-type.ts
 6 src/main/updater/serve-update-handoff.ts
 1 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
-1 src/main/warp-themes/discovery.ts
 1 src/main/webhooks/webhook-call-file.ts
 2 src/main/webhooks/webhook-host-ledger.ts
 1 src/main/webhooks/webhook-host-newer-agent-hooks.ts # one read of the small newer-agent hooks file per signed-in account, next to the ledger's own read (STA-16837)
@@ -525,7 +485,6 @@
 4 src/main/wsl/host-lifecycle/wsl-host-e2e-fake-connector.ts
 1 src/main/wsl/host-lifecycle/wsl-host-early-wake.ts
 1 src/main/wsl/host-lifecycle/wsl-orphan-holder-release.ts
-1 src/main/zcode/hook-config-json.ts
 9 src/shared/agent-hook-listener/providers/codex/codex-rollout-jsonl-cursor.ts
 1 src/shared/agent-hook-listener/providers/codex/codex-subagent-roster.ts
 3 src/shared/agent-hook-listener/providers/grok/grok-session-paths.ts

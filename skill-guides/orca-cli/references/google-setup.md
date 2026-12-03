@@ -69,22 +69,22 @@ Google 应用指 Orca 用于登录的 Google Cloud 应用。每台电脑保存�
 - 每次等页面加载的时间要短，每段等待使用独立命令，期间再次读取页面。没有变化时先查原因。
 - 等待所有者操作之前，先用一句话说清在等什么。等待放在后台，保持聊天可用。通过页面确认结果，无需请对方在聊天里确认。
 
-| 步骤 | 打开和操作 | 完成信号 |
-| --- | --- | --- |
-| project | `https://console.cloud.google.com/projectcreate`，点击 Create 前读取 Project ID | `https://console.cloud.google.com/home/dashboard?project=<id>` 显示该项目。 |
-| apis | `https://console.cloud.google.com/apis/enableflow?apiid=<ids>&project=<id>`，依次点 Next、Enable | 页面显示 API 已启用。 |
-| branding | `https://console.cloud.google.com/auth/overview?project=<id>`，再点 Get started，依次设应用名称、支持邮箱、受众、联系邮箱，最后到 Finish | 概览不再显示未配置。 |
-| links（仅个人账号） | `https://console.cloud.google.com/auth/branding?project=<id>`，首页填 `https://www.onorca.dev`，隐私政策填 `https://www.onorca.dev/privacy`，授权域名填 `onorca.dev`，再点 Save | 保存成功，三个字段显示对应值。 |
-| publish（仅个人账号） | `https://console.cloud.google.com/auth/audience?project=<id>`，依次点 Publish app、Confirm | 应用状态为 “In production”。 |
-| client | `https://console.cloud.google.com/auth/clients/create?project=<id>`，选择 Desktop app。如果表单显示 “Use this client for an AI-powered agent”，勾选它。点 Create，再点一次 Download JSON，最后点 OK | Orca 获取密钥并自行完成 client（“Card google-setup/step answered: done, client”），见下文禁止事项。 |
+| 步骤                  | 打开和操作                                                                                                                                                                                          | 完成信号                                                                                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| project               | `https://console.cloud.google.com/projectcreate`，点击 Create 前读取 Project ID                                                                                                                     | `https://console.cloud.google.com/home/dashboard?project=<id>` 显示该项目。                         |
+| apis                  | `https://console.cloud.google.com/apis/enableflow?apiid=<ids>&project=<id>`，依次点 Next、Enable                                                                                                    | 页面显示 API 已启用。                                                                               |
+| branding              | `https://console.cloud.google.com/auth/overview?project=<id>`，再点 Get started，依次设应用名称、支持邮箱、受众、联系邮箱，最后到 Finish                                                            | 概览不再显示未配置。                                                                                |
+| links（仅个人账号）   | `https://console.cloud.google.com/auth/branding?project=<id>`，首页填 `https://www.onorca.dev`，隐私政策填 `https://www.onorca.dev/privacy`，授权域名填 `onorca.dev`，再点 Save                     | 保存成功，三个字段显示对应值。                                                                      |
+| publish（仅个人账号） | `https://console.cloud.google.com/auth/audience?project=<id>`，依次点 Publish app、Confirm                                                                                                          | 应用状态为 “In production”。                                                                        |
+| client                | `https://console.cloud.google.com/auth/clients/create?project=<id>`，选择 Desktop app。如果表单显示 “Use this client for an AI-powered agent”，勾选它。点 Create，再点一次 Download JSON，最后点 OK | Orca 获取密钥并自行完成 client（“Card google-setup/step answered: done, client”），见下文禁止事项。 |
 
 API ID 包括 `people.googleapis.com` 和各已选服务的以下 ID。
 
-| 服务 | API ID |
-| --- | --- |
-| gmail | `gmail.googleapis.com` |
-| calendar | `calendar-json.googleapis.com` |
-| files | `drive.googleapis.com`、`docs.googleapis.com`、`sheets.googleapis.com` |
+| 服务     | API ID                                                                 |
+| -------- | ---------------------------------------------------------------------- |
+| gmail    | `gmail.googleapis.com`                                                 |
+| calendar | `calendar-json.googleapis.com`                                         |
+| files    | `drive.googleapis.com`、`docs.googleapis.com`、`sheets.googleapis.com` |
 
 <a id="never"></a>
 

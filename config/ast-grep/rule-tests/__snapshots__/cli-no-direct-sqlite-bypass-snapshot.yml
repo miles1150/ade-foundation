@@ -1,0 +1,54 @@
+id: cli-no-direct-sqlite-bypass
+snapshots:
+  "await import('node:sqlite')":
+    labels:
+      - source: import('node:sqlite')
+        style: primary
+        start: 6
+        end: 27
+  "export { DatabaseSync } from 'node:sqlite'":
+    labels:
+      - source: export { DatabaseSync } from 'node:sqlite'
+        style: primary
+        start: 0
+        end: 42
+      - source: "'node:sqlite'"
+        style: secondary
+        start: 29
+        end: 42
+  'import "node:sqlite"':
+    labels:
+      - source: import "node:sqlite"
+        style: primary
+        start: 0
+        end: 20
+      - source: '"node:sqlite"'
+        style: secondary
+        start: 7
+        end: 20
+  "import sqlite = require('node:sqlite')":
+    labels:
+      - source: sqlite = require('node:sqlite')
+        style: primary
+        start: 7
+        end: 38
+      - source: "'node:sqlite'"
+        style: secondary
+        start: 24
+        end: 37
+  "import { DatabaseSync } from 'node:sqlite'":
+    labels:
+      - source: import { DatabaseSync } from 'node:sqlite'
+        style: primary
+        start: 0
+        end: 42
+      - source: "'node:sqlite'"
+        style: secondary
+        start: 29
+        end: 42
+  "require('node:sqlite')":
+    labels:
+      - source: require('node:sqlite')
+        style: primary
+        start: 0
+        end: 22

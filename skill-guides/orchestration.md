@@ -91,12 +91,12 @@ Placement: <machine name> (<kind> <id>), <reason>."
 
 `ORCA skills get orchestration --reference references/<file>.md`
 
-| 使用场景 | 参考 |
-| --- | --- |
-| Task 依赖图、多个 Run | `references/coordinator-loop.md` |
+| 使用场景                                          | 参考                                 |
+| ------------------------------------------------- | ------------------------------------ |
+| Task 依赖图、多个 Run                             | `references/coordinator-loop.md`     |
 | 其他项目或机器、子 Worktree、SSH、WSL、配对服务器 | `references/placement-and-remote.md` |
-| 群组消息 | `references/messaging-and-gates.md` |
-| Worker 失败或状态未知；重试、停止、重置 | `references/recovery-and-cleanup.md` |
-| Worker 的终止流程：结案、结束、销毁 | `references/worker-teardown.md` |
-| 同时启动多个互不依赖的 Worker | `references/parallel-start.md` |
-| 自定义 argv 或终端布局 | `references/low-level-topology.md` |
+| 群组消息                                          | `references/messaging-and-gates.md`  |
+| Worker 失败或状态未知；重试、停止、重置           | `references/recovery-and-cleanup.md` |
+| Worker 的终止流程：结案、结束、销毁               | `references/worker-teardown.md`      |
+| 同时启动多个互不依赖的 Worker                     | `references/parallel-start.md`       |
+| 自定义 argv 或终端布局                            | `references/low-level-topology.md`   |

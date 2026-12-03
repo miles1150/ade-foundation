@@ -26,7 +26,6 @@ export const UNPACKED_MAIN_WORKER_ENTRY_NAMES = [
   'journal-sql-reader-entry',
   'plugin-host-entry',
   'browser-extension-native-host-supervisor-entry',
-  'computer-sidecar',
   'parcel-watcher-process-entry',
   'orcad/orcad-local-serve-selection-entry'
 ] as const
@@ -95,7 +94,6 @@ export const LIGHTWEIGHT_CORE_ENTRY_NAMES = [
 
 export const LIGHTWEIGHT_WORKER_ENTRY_NAMES = [
   ...LIGHTWEIGHT_CORE_ENTRY_NAMES,
-  'warp-theme-parser-worker',
   'port-scan-command-worker-entry',
   'workspace-space-scan-worker-entry',
   'worker-thread-child-process-entry'

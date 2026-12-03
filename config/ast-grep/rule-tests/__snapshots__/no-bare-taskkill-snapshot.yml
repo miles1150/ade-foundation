@@ -1,0 +1,20 @@
+id: no-bare-taskkill
+snapshots:
+  const program = 'TASKKILL.EXE':
+    labels:
+      - source: "'TASKKILL.EXE'"
+        style: primary
+        start: 16
+        end: 30
+  "execFileSync('taskkill.exe', ['/pid', String(pid)])":
+    labels:
+      - source: "'taskkill.exe'"
+        style: primary
+        start: 13
+        end: 27
+  "spawn('taskkill', ['/pid', String(pid), '/t', '/f'])":
+    labels:
+      - source: "'taskkill'"
+        style: primary
+        start: 6
+        end: 16

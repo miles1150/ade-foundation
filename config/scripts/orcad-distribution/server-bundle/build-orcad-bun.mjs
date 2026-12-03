@@ -32,7 +32,6 @@ import {
 import {
   ORCAD_CLI_ENTRY_FILENAME,
   ORCAD_CLI_PACKAGE_FILENAME,
-  ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS,
   ORCAD_EMOJI_SHORTCODE_DATASET,
   ORCAD_MOBILE_WEB_MANIFEST,
   ORCAD_SERVER_TARGET_FILENAME,
@@ -297,10 +296,6 @@ cpSync(join(ROOT, 'resources', 'licenses', 'ripgrep'), join(outDir, 'ripgrep', '
 cpSync(join(ROOT, 'resources', 'native-chat-visuals'), join(outDir, 'native-chat-visuals'), {
   recursive: true
 })
-for (const artifact of ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
-  mkdirSync(dirname(join(outDir, artifact)), { recursive: true })
-  copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(outDir, ...artifact.split('/')))
-}
 let stagedAgentBrowserFilename = null
 if (process.env.ORCAD_OMIT_AGENT_BROWSER === '0') {
   const browserLibc = targetLibc ?? 'glibc'

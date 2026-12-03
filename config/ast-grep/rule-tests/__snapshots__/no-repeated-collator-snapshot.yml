@@ -1,0 +1,80 @@
+id: no-repeated-collator
+snapshots:
+  "rows.sort((a, b) => a['localeCompare'](b, undefined, options))":
+    labels:
+      - source: a['localeCompare'](b, undefined, options)
+        style: primary
+        start: 20
+        end: 61
+      - source: sort
+        style: secondary
+        start: 5
+        end: 9
+      - source: rows.sort
+        style: secondary
+        start: 0
+        end: 9
+      - source: rows.sort((a, b) => a['localeCompare'](b, undefined, options))
+        style: secondary
+        start: 0
+        end: 62
+      - source: ((a, b) => a['localeCompare'](b, undefined, options))
+        style: secondary
+        start: 9
+        end: 62
+      - source: (a, b) => a['localeCompare'](b, undefined, options)
+        style: secondary
+        start: 10
+        end: 61
+  "rows.toSorted(function (a, b) { return new Intl.Collator('sv').compare(a, b) })":
+    labels:
+      - source: new Intl.Collator('sv')
+        style: primary
+        start: 39
+        end: 62
+      - source: toSorted
+        style: secondary
+        start: 5
+        end: 13
+      - source: rows.toSorted
+        style: secondary
+        start: 0
+        end: 13
+      - source: rows.toSorted(function (a, b) { return new Intl.Collator('sv').compare(a, b) })
+        style: secondary
+        start: 0
+        end: 79
+      - source: (function (a, b) { return new Intl.Collator('sv').compare(a, b) })
+        style: secondary
+        start: 13
+        end: 79
+      - source: function (a, b) { return new Intl.Collator('sv').compare(a, b) }
+        style: secondary
+        start: 14
+        end: 78
+  "rows['sort']((a, b) => Intl.Collator('en', { numeric: true }).compare(a, b))":
+    labels:
+      - source: "Intl.Collator('en', { numeric: true })"
+        style: primary
+        start: 23
+        end: 61
+      - source: "'sort'"
+        style: secondary
+        start: 5
+        end: 11
+      - source: rows['sort']
+        style: secondary
+        start: 0
+        end: 12
+      - source: "rows['sort']((a, b) => Intl.Collator('en', { numeric: true }).compare(a, b))"
+        style: secondary
+        start: 0
+        end: 76
+      - source: "((a, b) => Intl.Collator('en', { numeric: true }).compare(a, b))"
+        style: secondary
+        start: 12
+        end: 76
+      - source: "(a, b) => Intl.Collator('en', { numeric: true }).compare(a, b)"
+        style: secondary
+        start: 13
+        end: 75

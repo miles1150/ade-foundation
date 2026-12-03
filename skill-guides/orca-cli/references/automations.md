@@ -49,13 +49,14 @@ ORCA automations create --bot <name> --name "Stretch break" --once --by <ISO tim
 在你与机器人都加入的位置，任何人触发相应事件都能启动规则。机器人的 Who can ask 列表只决定谁能和它对话。`from=@dana,@sam` 将规则限定到指定用户，可用连接器列出的 @name 或用户 ID。`except=@release-service` 排除指定用户的事件，例如 Agent 共用的服务账号（和 `from=` 一起使用时，匹配 `from=` 所指定的人，但排除这些用户）。`project="Web App"` 只匹配某个 Linear 项目中的 Issue，支持项目名称、ID 或引用，评论按所属 Issue 的项目判定。`on=mine` 将 `slack.reaction` 规则限制为你本人发出的消息收到的回应。其他机器人或应用发出的事件，以及你在 GitHub 和 Linear 上的操作，通常都不会启动规则，因为机器人在这两个服务中以你的身份工作。例外是对 `github.pr_opened` 加 `from=me`，允许你开启的拉取请求触发规则（只用 `from=me` 时仅触发你自己的，用 `from=me,@dana` 时匹配你和 Dana）。这涵盖你账号开启的每条拉取请求，包括 Agent 的 Worker 创建的请求。要“审查我新开的 PR”，用 `--on "github.pr_opened in=owner/repo from=me"`。
 
 GitHub 自身报告的事件不限制触发人，你自己的推送或合并也能启动规则。支持以下事件。
-   - `github.ci_failed`。同一提交上的首项未通过检查、提交状态或工作流 Run 结束时触发。已取消、超时和等待批准都算。每个提交触发一次，事件包含检查名称和结束方式。加 `subject=` 时只看该拉取请求最新的提交；省略则适用于任意提交，包括分支推送或手动触发的 Run。
-   - `github.ci_passed`。同一提交上的所有检查和状态均已结束，而且每项都通过、被跳过或为中性。每个提交触发一次。没有 CI 检查的仓库不会触发。
-   - `github.ci_finished`。同一提交上的所有检查和状态均已结束，无论结果如何，每个提交触发一次。文本会给出 `result=passed`，或给出 `result=failed` 并列出未通过检查及结束方式。如果推送 6 小时后 CI 仍在运行，显示 `result=pending`。
-   - `github.pr_conflicted`。拉取请求与基准分支发生合并冲突。
-   - `github.pr_merged`、`github.pr_closed`（关闭但未合并）、`github.deploy_finished` 和 `github.security_alert`（Dependabot、代码扫描或密钥扫描警报）。
-   - `ci_passed`、`ci_finished` 和 `pr_conflicted` 跟踪单个拉取请求，须带 `subject=owner/repo#n`，不能传 `from=`。保存规则时，如果拉取请求已全绿（`ci_finished` 则只要求所有 CI 已结束，不限结果）或已有冲突，规则会立即触发。
-   - `ci_finished` 需要支持发送该事件的 Orca Cloud。在支持前，`trigger-options` 不列出该事件，相关规则也会被拒绝。`github.labeled` 接受 `label=<name>` 指定一个标签，不区分大小写。上述事件都需要 Orca Cloud 支持发送；旧版会在保存规则时拒绝。
+
+- `github.ci_failed`。同一提交上的首项未通过检查、提交状态或工作流 Run 结束时触发。已取消、超时和等待批准都算。每个提交触发一次，事件包含检查名称和结束方式。加 `subject=` 时只看该拉取请求最新的提交；省略则适用于任意提交，包括分支推送或手动触发的 Run。
+- `github.ci_passed`。同一提交上的所有检查和状态均已结束，而且每项都通过、被跳过或为中性。每个提交触发一次。没有 CI 检查的仓库不会触发。
+- `github.ci_finished`。同一提交上的所有检查和状态均已结束，无论结果如何，每个提交触发一次。文本会给出 `result=passed`，或给出 `result=failed` 并列出未通过检查及结束方式。如果推送 6 小时后 CI 仍在运行，显示 `result=pending`。
+- `github.pr_conflicted`。拉取请求与基准分支发生合并冲突。
+- `github.pr_merged`、`github.pr_closed`（关闭但未合并）、`github.deploy_finished` 和 `github.security_alert`（Dependabot、代码扫描或密钥扫描警报）。
+- `ci_passed`、`ci_finished` 和 `pr_conflicted` 跟踪单个拉取请求，须带 `subject=owner/repo#n`，不能传 `from=`。保存规则时，如果拉取请求已全绿（`ci_finished` 则只要求所有 CI 已结束，不限结果）或已有冲突，规则会立即触发。
+- `ci_finished` 需要支持发送该事件的 Orca Cloud。在支持前，`trigger-options` 不列出该事件，相关规则也会被拒绝。`github.labeled` 接受 `label=<name>` 指定一个标签，不区分大小写。上述事件都需要 Orca Cloud 支持发送；旧版会在保存规则时拒绝。
 
 要等待拉取请求的下一步，用 `watch-pr` 即可自动生成规则。它创建一个 `--once`，等待该拉取请求的 `ci_finished`（机器人的 Orca Cloud 还不能发送该事件时改用 `ci_passed` 和 `ci_failed`）、`pr_conflicted`、`pr_merged`、`pr_closed`、`review`、`review_comment` 和 `comment`。截止时间默认是 2 小时后，通过 `--by <ISO time>` 或 `--for 45m` 调整。到期会通知 Run，并要求它行动前重新读取拉取请求。每次修复后重新执行，开启新一轮等待。
 

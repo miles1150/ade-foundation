@@ -1,0 +1,8 @@
+id: mobile-no-unchecked-zod-custom
+snapshots:
+  z.array(z.custom<Worktree>()).optional():
+    labels:
+      - source: z.custom<Worktree>()
+        style: primary
+        start: 8
+        end: 28

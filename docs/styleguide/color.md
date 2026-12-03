@@ -8,21 +8,21 @@
 
 Design Token 成对使用：一个用于**背景表面**，另一个用于该面上对比度达标的**前景**。始终成对选用。
 
-| 角色 | 适用 | 不适用 |
-| --- | --- | --- |
-| `background` / `foreground` | 应用底色、默认文字 | 卡片、浮层和侧栏，各有专用值 |
-| `card` / `card-foreground` | 高于应用底面的面板 | 应用底面本身 |
-| `popover` / `popover-foreground` | 浮动菜单、下拉框、悬浮预览卡 | 内联界面 |
-| `primary` / `primary-foreground` | 流程中唯一的确认操作（保存、确认） | 装饰色、悬停状态、次要操作 |
-| `secondary` / `secondary-foreground` | 主要操作旁、视觉权重较低的操作 | 确认操作 |
-| `muted` / `muted-foreground` | 弱化文字、图注、占位文字、禁用控件 | 正文、主要操作 |
-| `accent` / `accent-foreground` | 幽灵按钮和列表行的悬停或激活背景 | 实色填充按钮，应使用 `secondary` |
-| `destructive` / `destructive-foreground` | 删除、放弃、不可撤销操作的按钮及错误状态 | 取消按钮 |
-| `border` | 细线，包括分隔线、输入框轮廓、卡片边缘 | 强调轮廓，应使用 `ring` |
-| `input` | 仅用于表单字段背景 | 表单字段之外 |
-| `ring` | 键盘焦点轮廓、选中项高亮外圈 | 持续装饰 |
-| `sidebar`（含变体） | Worktree 侧栏及其子元素 | 其他面板 |
-| `editor-surface` | Monaco 和 Markdown 编辑器窗格的背景 | 应用外框 |
+| 角色                                     | 适用                                     | 不适用                           |
+| ---------------------------------------- | ---------------------------------------- | -------------------------------- |
+| `background` / `foreground`              | 应用底色、默认文字                       | 卡片、浮层和侧栏，各有专用值     |
+| `card` / `card-foreground`               | 高于应用底面的面板                       | 应用底面本身                     |
+| `popover` / `popover-foreground`         | 浮动菜单、下拉框、悬浮预览卡             | 内联界面                         |
+| `primary` / `primary-foreground`         | 流程中唯一的确认操作（保存、确认）       | 装饰色、悬停状态、次要操作       |
+| `secondary` / `secondary-foreground`     | 主要操作旁、视觉权重较低的操作           | 确认操作                         |
+| `muted` / `muted-foreground`             | 弱化文字、图注、占位文字、禁用控件       | 正文、主要操作                   |
+| `accent` / `accent-foreground`           | 幽灵按钮和列表行的悬停或激活背景         | 实色填充按钮，应使用 `secondary` |
+| `destructive` / `destructive-foreground` | 删除、放弃、不可撤销操作的按钮及错误状态 | 取消按钮                         |
+| `border`                                 | 细线，包括分隔线、输入框轮廓、卡片边缘   | 强调轮廓，应使用 `ring`          |
+| `input`                                  | 仅用于表单字段背景                       | 表单字段之外                     |
+| `ring`                                   | 键盘焦点轮廓、选中项高亮外圈             | 持续装饰                         |
+| `sidebar`（含变体）                      | Worktree 侧栏及其子元素                  | 其他面板                         |
+| `editor-surface`                         | Monaco 和 Markdown 编辑器窗格的背景      | 应用外框                         |
 
 `sidebar` 系列（`--sidebar`、`--sidebar-foreground`、`--sidebar-primary`、`--sidebar-primary-foreground`、`--sidebar-accent`、`--sidebar-accent-foreground`、`--sidebar-border`、`--sidebar-ring`）专用于 Worktree 侧栏，统一其悬停、选中和焦点状态，避免影响其他面板。
 

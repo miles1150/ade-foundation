@@ -14,7 +14,6 @@ vi.mock('electron', async () => {
   }
 })
 vi.mock('./shipit-leftover-recovery', () => ({ prepareThisProcessShipItStaging: () => null }))
-vi.mock('./macos-shipit-scheduling', () => ({ configureMacShipItScheduling: () => {} }))
 vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => jsUpdater }))
 vi.mock('../releases/updater-prerelease-feed', () => ({
   fetchNewerReleaseTagsWithReadiness: async () => ({ state: 'ready', tags: [`v${version}`] })

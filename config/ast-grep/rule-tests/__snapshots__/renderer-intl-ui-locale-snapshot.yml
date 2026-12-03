@@ -1,0 +1,8 @@
+id: renderer-intl-ui-locale
+snapshots:
+  Intl.DateTimeFormat():
+    labels:
+      - source: Intl.DateTimeFormat()
+        style: primary
+        start: 0
+        end: 21

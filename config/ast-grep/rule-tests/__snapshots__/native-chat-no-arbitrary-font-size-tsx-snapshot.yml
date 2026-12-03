@@ -1,0 +1,20 @@
+id: native-chat-no-arbitrary-font-size-tsx
+snapshots:
+  'export const X = () => <p className="sm:text-[11px]" />':
+    labels:
+      - source: sm:text-[11px]
+        style: primary
+        start: 37
+        end: 51
+  'export const X = () => <p className={`flex ${a} text-[12px]`} />':
+    labels:
+      - source: ' text-[12px]'
+        style: primary
+        start: 47
+        end: 59
+  "export const X = () => <p className={cn(a && 'text-[12px]')} />":
+    labels:
+      - source: text-[12px]
+        style: primary
+        start: 46
+        end: 57

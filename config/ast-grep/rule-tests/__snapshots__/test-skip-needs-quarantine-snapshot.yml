@@ -1,0 +1,30 @@
+id: test-skip-needs-quarantine
+snapshots:
+  "// TODO: re-enable\nit.skip('restores the session', async () => {})\n":
+    labels:
+      - source: it.skip('restores the session', async () => {})
+        style: primary
+        start: 19
+        end: 66
+      - source: "'restores the session'"
+        style: secondary
+        start: 27
+        end: 49
+      - source: ('restores the session', async () => {})
+        style: secondary
+        start: 26
+        end: 66
+  "test.describe.skip('layout', () => {})":
+    labels:
+      - source: test.describe.skip('layout', () => {})
+        style: primary
+        start: 0
+        end: 38
+      - source: "'layout'"
+        style: secondary
+        start: 19
+        end: 27
+      - source: ('layout', () => {})
+        style: secondary
+        start: 18
+        end: 38

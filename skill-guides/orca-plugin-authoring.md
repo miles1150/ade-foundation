@@ -27,24 +27,24 @@ description: >-
 
 选择能满足请求的最低 `execution` 配置。它决定哪些权限需要用户批准。
 
-| 用户需要的功能 | Manifest 中的配置 | 起点 |
-| --- | --- | --- |
-| 应用配色主题 | `data`、`contributes.themes` | `--template theme` |
-| 终端配色 | `data`、`contributes.terminalThemes` | `--template terminal-theme` |
-| 文件图标 | `data`、`contributes.iconThemes` | `--template icon-theme` |
-| 某种语言的语法高亮 | `data`、`contributes.syntaxes`（TextMate 语法） | `--template syntax`，示例 `orca-gleam-syntax` |
-| Orca 界面的其他语言 | `data`、`contributes.languagePacks` | `--template language-pack` |
-| 某种文件类型的自定义视图或编辑器 | `sandboxed-ui`、`contributes.customEditors`，可选 `newFiles` | `--template editor` |
-| 包含列表、表单、按钮、状态的侧栏面板 | `sandboxed-ui`；`panels` 条目 `.tsx` 配合 `"ui": "components"` | `--template components`，示例 `hello-tsx` |
-| 需要自己的 HTML、Canvas 或第三方库的侧栏面板 | `sandboxed-ui`；`panels` 条目 `.html`（或 `.ts`、`.tsx`） | `--template panel` |
-| 触发 Orca 内置操作的命令面板命令或快捷键 | `declarative`、`commands[].action`、`keybindings` | 手写，字段见 `references/manifest.md` |
-| 运行代码或操作存储、密钥、终端文本的命令 | `trusted-worker`、`main`、`commands`（省略 `action`）、`capabilities` | 示例 `hello-orca` |
-| 由自己的 Node 代码、存储或设置支持的面板 | `trusted-worker`、`main`、一个面板、`capabilities`、`settings` | `--template worker-panel` |
-| 用户在 Orca 设置中编辑的选项 | `contributes.settings` 和 `settings:own` | `references/manifest.md` |
-| 响应工作区或 Agent 状态变化 | `trusted-worker`、`main`、`contributes.events` 和 `*:read` 能力 | 示例 `hello-orca` |
-| 修改或拒绝终端文本、工作区创建、Agent 启动和提示词 | `trusted-worker`、`main`、`contributes.hooks` | `--template hook`、`references/recipes.md` |
-| 虚拟机环境置备方案 | `declarative`、`contributes.vmRecipes` | 手写，字段见 `references/manifest.md` |
-| 状态栏项（可由 Worker 更新） | `declarative`、`contributes.statusBarItems` | `references/recipes.md` |
+| 用户需要的功能                                     | Manifest 中的配置                                                     | 起点                                          |
+| -------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------- |
+| 应用配色主题                                       | `data`、`contributes.themes`                                          | `--template theme`                            |
+| 终端配色                                           | `data`、`contributes.terminalThemes`                                  | `--template terminal-theme`                   |
+| 文件图标                                           | `data`、`contributes.iconThemes`                                      | `--template icon-theme`                       |
+| 某种语言的语法高亮                                 | `data`、`contributes.syntaxes`（TextMate 语法）                       | `--template syntax`，示例 `orca-gleam-syntax` |
+| Orca 界面的其他语言                                | `data`、`contributes.languagePacks`                                   | `--template language-pack`                    |
+| 某种文件类型的自定义视图或编辑器                   | `sandboxed-ui`、`contributes.customEditors`，可选 `newFiles`          | `--template editor`                           |
+| 包含列表、表单、按钮、状态的侧栏面板               | `sandboxed-ui`；`panels` 条目 `.tsx` 配合 `"ui": "components"`        | `--template components`，示例 `hello-tsx`     |
+| 需要自己的 HTML、Canvas 或第三方库的侧栏面板       | `sandboxed-ui`；`panels` 条目 `.html`（或 `.ts`、`.tsx`）             | `--template panel`                            |
+| 触发 Orca 内置操作的命令面板命令或快捷键           | `declarative`、`commands[].action`、`keybindings`                     | 手写，字段见 `references/manifest.md`         |
+| 运行代码或操作存储、密钥、终端文本的命令           | `trusted-worker`、`main`、`commands`（省略 `action`）、`capabilities` | 示例 `hello-orca`                             |
+| 由自己的 Node 代码、存储或设置支持的面板           | `trusted-worker`、`main`、一个面板、`capabilities`、`settings`        | `--template worker-panel`                     |
+| 用户在 Orca 设置中编辑的选项                       | `contributes.settings` 和 `settings:own`                              | `references/manifest.md`                      |
+| 响应工作区或 Agent 状态变化                        | `trusted-worker`、`main`、`contributes.events` 和 `*:read` 能力       | 示例 `hello-orca`                             |
+| 修改或拒绝终端文本、工作区创建、Agent 启动和提示词 | `trusted-worker`、`main`、`contributes.hooks`                         | `--template hook`、`references/recipes.md`    |
+| 虚拟机环境置备方案                                 | `declarative`、`contributes.vmRecipes`                                | 手写，字段见 `references/manifest.md`         |
+| 状态栏项（可由 Worker 更新）                       | `declarative`、`contributes.statusBarItems`                           | `references/recipes.md`                       |
 
 示例位于 github.com/stablyai/orca 的 `examples/plugins/`。侧栏卡片、Task 来源、连接、MCP 服务器和技能仍是预留功能，尚不能开发。遇到相关请求，请如实说明。面板不能向终端输入文本，这需要拥有 `terminal:send` 权限的 Worker。
 
@@ -103,13 +103,13 @@ description: >-
 
 执行 `ORCA skills get orca-plugin-authoring --reference references/<file>.md`，只读当前需要的参考。`--references` 会列出所有参考。如果 `--reference` 被拒绝，改用 `--full`。
 
-| 何时查阅 | 参考 |
-| --- | --- |
-| 读取 `dev watch` 事件、截图、`open`、`dev emit` 或测试示例 | `references/workflow.md` |
-| 完整测试工具包，包括 `mount`、`mountWorker`、`mockHost` 及所有操作 | `references/testing.md` |
-| Worker 面板、存储、设置、Agent 状态、事件、钩子或功能丰富的自定义编辑器 | `references/recipes.md` |
-| 编写组件面板，了解组件、props、atom 和 `host` | `references/components.md` |
-| 从 Worker、frame 或面板调用宿主，以及能力权限 | `references/host-api.md` |
-| 订阅 Worker、frame 或面板事件及理解其载荷 | `references/events.md` |
-| 编写或修复 `orca-plugin.json`、选择 `engines.orca` | `references/manifest.md` |
-| 运行本 Task 尚未使用的任何 `ORCA plugin` 命令 | `references/cli.md` |
+| 何时查阅                                                                | 参考                       |
+| ----------------------------------------------------------------------- | -------------------------- |
+| 读取 `dev watch` 事件、截图、`open`、`dev emit` 或测试示例              | `references/workflow.md`   |
+| 完整测试工具包，包括 `mount`、`mountWorker`、`mockHost` 及所有操作      | `references/testing.md`    |
+| Worker 面板、存储、设置、Agent 状态、事件、钩子或功能丰富的自定义编辑器 | `references/recipes.md`    |
+| 编写组件面板，了解组件、props、atom 和 `host`                           | `references/components.md` |
+| 从 Worker、frame 或面板调用宿主，以及能力权限                           | `references/host-api.md`   |
+| 订阅 Worker、frame 或面板事件及理解其载荷                               | `references/events.md`     |
+| 编写或修复 `orca-plugin.json`、选择 `engines.orca`                      | `references/manifest.md`   |
+| 运行本 Task 尚未使用的任何 `ORCA plugin` 命令                           | `references/cli.md`        |

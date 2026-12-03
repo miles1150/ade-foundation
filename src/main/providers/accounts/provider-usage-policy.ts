@@ -56,7 +56,13 @@ export function resolveProviderUsagePolicy(
         : 'disabled'
     case 'deepseek':
       return usageSurfaceShown ? 'enabled' : 'disabled'
-    default:
+    case 'copilot':
+    case 'cursor':
+    case 'grok':
+    case 'minimax':
+    case 'muse':
+    case 'opencode-go':
+    case 'zcode':
       return 'disabled'
   }
 }

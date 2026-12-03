@@ -29,15 +29,15 @@ pnpm win-update-e2e --from-release v1.4.124-rc.9 --to-release v1.4.125-rc.1 --ex
 
 ### 参数
 
-| 参数 | 含义 |
-| --- | --- |
-| `--from <path>` / `--to <path>` | 基础版本 N 和更新版本 N+1 对应的本地 `orca-windows-setup.exe` |
-| `--from-release <tag>` / `--to-release <tag>` | 用 `gh` 从指定 GitHub 发行版标签下载安装包 |
-| `--expect cold-restore \| survival` | 必填，选择断言方案 |
-| `--install-dir <path>` | 隔离安装模式（见下文），安装到 `<path>` |
-| `--asset-pattern <glob>` | gh 下载资源的通配模式，默认 `*windows-setup.exe` |
-| `--soak-seconds <n>` | 重启后继续监测窗口的时长，默认 `180` 秒 |
-| `--keep-install` | 调试时跳过清理或卸载，隔离安装模式忽略此参数 |
+| 参数                                          | 含义                                                          |
+| --------------------------------------------- | ------------------------------------------------------------- |
+| `--from <path>` / `--to <path>`               | 基础版本 N 和更新版本 N+1 对应的本地 `orca-windows-setup.exe` |
+| `--from-release <tag>` / `--to-release <tag>` | 用 `gh` 从指定 GitHub 发行版标签下载安装包                    |
+| `--expect cold-restore \| survival`           | 必填，选择断言方案                                            |
+| `--install-dir <path>`                        | 隔离安装模式（见下文），安装到 `<path>`                       |
+| `--asset-pattern <glob>`                      | gh 下载资源的通配模式，默认 `*windows-setup.exe`              |
+| `--soak-seconds <n>`                          | 重启后继续监测窗口的时长，默认 `180` 秒                       |
+| `--keep-install`                              | 调试时跳过清理或卸载，隔离安装模式忽略此参数                  |
 
 <a id="profiles"></a>
 
@@ -133,22 +133,22 @@ powershell -File tests/tools/win-update-e2e/window-enum.ps1
 
 ## 文件
 
-| 文件 | 职责 |
-| --- | --- |
-| `run.mjs` | 启动编排流程，提供 CLI 入口 |
-| `cli-args.mjs` | 参数解析和验证 |
-| `preflight.mjs` | win32 和提权检查、拒绝已有应用进程、记录 Baseline |
-| `installer-steps.mjs` | 静默安装、更新和卸载，查找 exe，以及通过 gh 下载 |
-| `registry-shortcut-backup.mjs` | 在隔离模式中备份和还原共用的 HKCU 键及 Orca 快捷方式 |
-| `app-driver.mjs` | 通过 Playwright 启动 Electron 并操作终端，DOM 选择器可用于生产构建 |
-| `interactivity-probes.mjs` | 用标记文件验证输入回显，并探测心跳和 Ctrl+C |
-| `daemon-processes.mjs` | 用命令行标记和 PID 文件在限定范围内查找 Daemon PID |
-| `window-enum.ps1` | 共用的可见顶层窗口枚举器，通过 P/Invoke 调用 `EnumWindows` |
-| `window-watch.ps1` | 后台循环对比 Baseline，将差异输出为 JSONL |
-| `window-watch.mjs` | Node 包装器，负责启动和停止窗口监测、执行 `--selftest` 及采集 Baseline |
-| `assertions.mjs` | 窗口事件分类和各方案的 PASS/FAIL 表格 |
-| `platform-guard.mjs` | `assertWin32` 和提权检测 |
-| `powershell-runner.mjs` | 启动 Windows PowerShell 5.1 的辅助代码 |
+| 文件                           | 职责                                                                   |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `run.mjs`                      | 启动编排流程，提供 CLI 入口                                            |
+| `cli-args.mjs`                 | 参数解析和验证                                                         |
+| `preflight.mjs`                | win32 和提权检查、拒绝已有应用进程、记录 Baseline                      |
+| `installer-steps.mjs`          | 静默安装、更新和卸载，查找 exe，以及通过 gh 下载                       |
+| `registry-shortcut-backup.mjs` | 在隔离模式中备份和还原共用的 HKCU 键及 Orca 快捷方式                   |
+| `app-driver.mjs`               | 通过 Playwright 启动 Electron 并操作终端，DOM 选择器可用于生产构建     |
+| `interactivity-probes.mjs`     | 用标记文件验证输入回显，并探测心跳和 Ctrl+C                            |
+| `daemon-processes.mjs`         | 用命令行标记和 PID 文件在限定范围内查找 Daemon PID                     |
+| `window-enum.ps1`              | 共用的可见顶层窗口枚举器，通过 P/Invoke 调用 `EnumWindows`             |
+| `window-watch.ps1`             | 后台循环对比 Baseline，将差异输出为 JSONL                              |
+| `window-watch.mjs`             | Node 包装器，负责启动和停止窗口监测、执行 `--selftest` 及采集 Baseline |
+| `assertions.mjs`               | 窗口事件分类和各方案的 PASS/FAIL 表格                                  |
+| `platform-guard.mjs`           | `assertWin32` 和提权检测                                               |
+| `powershell-runner.mjs`        | 启动 Windows PowerShell 5.1 的辅助代码                                 |
 
 <a id="known-limitations"></a>
 

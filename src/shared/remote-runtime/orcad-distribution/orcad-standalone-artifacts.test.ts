@@ -15,8 +15,7 @@ function rootWorkerEntries(filenames: string[]): string[] {
 }
 
 // A misnamed or missing entry here only surfaces as "entry not found" when a worker
-// first spawns on a remote host (#54917: the list named computer-use-sidecar-entry.js,
-// which no build emits; the bundles emit computer-sidecar.js).
+// first spawns on a remote host.
 it('standalone slots ship exactly the Node slots’ worker entries', () => {
   const nodeWorkers = rootWorkerEntries(orcadTemplateCommonFilenames([])).filter(
     // The compiled orcad binary replaces the launcher and server bundles.

@@ -399,13 +399,13 @@ ORCA search --index-status --json
 
 本指南本身已覆盖 Worktree、终端和交接。遇到下表对应操作时，运行 `ORCA skills get orca-cli --reference references/<file>.md`，只读该文档。`--references` 会列出文档名。如果 CLI 拒绝 `--reference`，改为运行一次 `ORCA skills get orca-cli --full`。该命令会返回本指南和当前宿主上此 CLI 版本可提供的全部参考文档，只需阅读对应文档。如果也拒绝 `--full`，说明这版 CLI 早于内置参考文档功能。此时用 `ORCA <command> --help`，继续遵守以上规则，不要猜测参数。
 
-| 操作 | 参考资料 |
-| --- | --- |
-| 操控 Orca 内置浏览器，包括导航、快照、引用、标签页、并发页面或 `browser_*` 恢复 | `references/browser.md` |
-| 创建、编辑、运行或检查定时自动化 | `references/automations.md` |
-| 作为机器人运行，确定访问 Slack、Linear 或 GitHub、查找目标位置、启动自动化或交接 webhook 的命令 | `references/bots.md` |
-| 作为机器人，通过 Composio 使用或配置应用，或由其事件触发 | `references/composio.md` |
-| 作为机器人，为所有者配置 Google，涉及路径、逐步检查、未匹配项及恢复 | `references/google-setup.md` |
-| 作为机器人接管其他应用中的机器人（OpenClaw、Hermes、OpenBot 或导出文件），查阅资料和计划 | `references/bot-import.md` |
-| 创建、加载、安装、更新、批准或发布 Orca 插件，或添加插件目录 | `references/plugins.md` |
-| 在移动端模拟器上执行点击、手势、输入、按键、相机或权限操作 | 调用 `orca-emulator` 技能 |
+| 操作                                                                                            | 参考资料                     |
+| ----------------------------------------------------------------------------------------------- | ---------------------------- |
+| 操控 Orca 内置浏览器，包括导航、快照、引用、标签页、并发页面或 `browser_*` 恢复                 | `references/browser.md`      |
+| 创建、编辑、运行或检查定时自动化                                                                | `references/automations.md`  |
+| 作为机器人运行，确定访问 Slack、Linear 或 GitHub、查找目标位置、启动自动化或交接 webhook 的命令 | `references/bots.md`         |
+| 作为机器人，通过 Composio 使用或配置应用，或由其事件触发                                        | `references/composio.md`     |
+| 作为机器人，为所有者配置 Google，涉及路径、逐步检查、未匹配项及恢复                             | `references/google-setup.md` |
+| 作为机器人接管其他应用中的机器人（OpenClaw、Hermes、OpenBot 或导出文件），查阅资料和计划        | `references/bot-import.md`   |
+| 创建、加载、安装、更新、批准或发布 Orca 插件，或添加插件目录                                    | `references/plugins.md`      |
+| 在移动端模拟器上执行点击、手势、输入、按键、相机或权限操作                                      | 调用 `orca-emulator` 技能    |

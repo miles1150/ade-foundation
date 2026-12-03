@@ -41,11 +41,11 @@ node tests/tools/daemon-relocation-spike/spike.mjs \
 
 各级别仅在携带的顶层 `*.dll` 文件上有所不同：
 
-| 级别 | 顶层 DLL |
-| --- | --- |
-| `full` | **全部**顶层 `*.dll` |
-| `no-gpu` | 排除 GPU 和渲染 DLL（`libEGL`、`libGLESv2`、`vk_swiftshader`、`vulkan-1`、`d3dcompiler_47`），**保留** `ffmpeg.dll` |
-| `minimal` | **无**，只保留 exe、数据文件、Daemon 包和 node-pty |
+| 级别      | 顶层 DLL                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| `full`    | **全部**顶层 `*.dll`                                                                                                |
+| `no-gpu`  | 排除 GPU 和渲染 DLL（`libEGL`、`libGLESv2`、`vk_swiftshader`、`vulkan-1`、`d3dcompiler_47`），**保留** `ffmpeg.dll` |
+| `minimal` | **无**，只保留 exe、数据文件、Daemon 包和 node-pty                                                                  |
 
 如需进一步缩减，修改配置 `TIER_DEFINITIONS` 或 `GPU_DLLS` 即可。
 

@@ -196,13 +196,13 @@ pnpm typecheck:node
 
 这些机密中存放的密钥库是 Play **上传密钥**。Google 用仅由其持有的 Play 应用签名密钥（SHA-256 `A0:A6:67:69:…:DA:07`）为每次上传重新签名。以下机密有任何缺失，工作流都会在构建前失败。
 
-| 名称 | 类型 | 值 |
-| --- | --- | --- |
-| `ORCA_ANDROID_KEYSTORE_BASE64` | secret | Base64 编码的上传密钥库 |
-| `ORCA_ANDROID_KEYSTORE_PASSWORD` | secret | 密钥库密码 |
-| `ORCA_ANDROID_KEY_ALIAS` | secret | 密钥别名 |
-| `ORCA_ANDROID_KEY_PASSWORD` | secret | 密钥密码（PKCS12 中与密钥库密码相同） |
-| `ORCA_PLAY_SERVICE_ACCOUNT_JSON` | secret | 有发布权限的服务账号的 JSON 密钥 |
+| 名称                             | 类型   | 值                                    |
+| -------------------------------- | ------ | ------------------------------------- |
+| `ORCA_ANDROID_KEYSTORE_BASE64`   | secret | Base64 编码的上传密钥库               |
+| `ORCA_ANDROID_KEYSTORE_PASSWORD` | secret | 密钥库密码                            |
+| `ORCA_ANDROID_KEY_ALIAS`         | secret | 密钥别名                              |
+| `ORCA_ANDROID_KEY_PASSWORD`      | secret | 密钥密码（PKCS12 中与密钥库密码相同） |
+| `ORCA_PLAY_SERVICE_ACCOUNT_JSON` | secret | 有发布权限的服务账号的 JSON 密钥      |
 
 <a id="android-release"></a>
 

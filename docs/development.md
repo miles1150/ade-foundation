@@ -30,13 +30,13 @@
 
 在链接的 Git Worktree 中运行 `pnpm dev` 时，各 Worktree 分别使用独立的开发配置、渲染端口（从 15200 起）和 CDP 端口（从 9333 起），可同时运行。主检出目录使用共用的 `orca-dev` 配置。所选配置和端口会打印在 `ORCA_DEV_INSTANCE` 行中，并写入 `out/dev-instance.json`。
 
-| 选项 | 作用 |
-| --- | --- |
-| `pnpm dev --shared-profile` 或 `ORCA_DEV_PROFILE=shared` | 使用共用的 `orca-dev` 配置 |
-| `pnpm dev --worktree-profile` 或 `ORCA_DEV_PROFILE=worktree` | 每个 Worktree 使用单独的配置，主检出目录也如此 |
-| `ORCA_DEV_USER_DATA_PATH=<dir>` | 显式指定配置目录 |
-| `REMOTE_DEBUGGING_PORT=<port>`、`ORCA_DEV_RENDERER_PORT=<port>` | 固定端口 |
-| `pnpm dev --seed-profile[=<dir>]` 或 `ORCA_DEV_SEED_PROFILE=<dir or 1>` | 首次启动时初始化空配置 |
+| 选项                                                                    | 作用                                           |
+| ----------------------------------------------------------------------- | ---------------------------------------------- |
+| `pnpm dev --shared-profile` 或 `ORCA_DEV_PROFILE=shared`                | 使用共用的 `orca-dev` 配置                     |
+| `pnpm dev --worktree-profile` 或 `ORCA_DEV_PROFILE=worktree`            | 每个 Worktree 使用单独的配置，主检出目录也如此 |
+| `ORCA_DEV_USER_DATA_PATH=<dir>`                                         | 显式指定配置目录                               |
+| `REMOTE_DEBUGGING_PORT=<port>`、`ORCA_DEV_RENDERER_PORT=<port>`         | 固定端口                                       |
+| `pnpm dev --seed-profile[=<dir>]` 或 `ORCA_DEV_SEED_PROFILE=<dir or 1>` | 首次启动时初始化空配置                         |
 
 移除 Worktree 且没有进程继续使用其配置后，下次运行 `pnpm dev` 可能自动删除该配置及其保存的状态。移除 Worktree 前，请备份所需状态。配置目录可从 `ORCA_DEV_INSTANCE` 或 `out/dev-instance.json` 的 `userData` 字段获取。
 

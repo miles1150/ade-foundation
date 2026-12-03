@@ -1,0 +1,22 @@
+id: test-no-in-test-import-actual
+snapshots:
+  "it('creates', async () => { const actual = await vi.importActual<typeof Git>('./git') })":
+    labels:
+      - source: vi.importActual
+        style: primary
+        start: 49
+        end: 64
+      - source: async () => { const actual = await vi.importActual<typeof Git>('./git') }
+        style: secondary
+        start: 14
+        end: 87
+  "vi.doMock('./git', async () => ({ ...(await vi.importActual<typeof Git>('./git')) }))":
+    labels:
+      - source: vi.importActual
+        style: primary
+        start: 44
+        end: 59
+      - source: async () => ({ ...(await vi.importActual<typeof Git>('./git')) })
+        style: secondary
+        start: 19
+        end: 84

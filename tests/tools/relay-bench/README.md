@@ -19,12 +19,12 @@
 
 保护措施位于 `relay-bench-invocation.mjs` 和 `relay-bench-state-file.mjs`：
 
-| 保护措施 | 防范的问题 |
-| --- | --- |
-| 仅允许 HTTPS 源 | 使用 `http:` 连接 director 或 cell 时，链路上的观察者可以读取测试凭据 |
+| 保护措施               | 防范的问题                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| 仅允许 HTTPS 源        | 使用 `http:` 连接 director 或 cell 时，链路上的观察者可以读取测试凭据           |
 | 检查目标是否为公共地址 | director 通过字面 IP 或域名解析，将工具指向本机回环地址、链路本地地址或私有网络 |
-| 整数参数设有边界 | `--runs=Infinity` 等参数导致无限循环，持续产生 Relay 流量 |
-| 状态文件权限 `0600` | 现有状态文件可被同组或其他用户读取，或状态文件是符号链接 |
+| 整数参数设有边界       | `--runs=Infinity` 等参数导致无限循环，持续产生 Relay 流量                       |
+| 状态文件权限 `0600`    | 现有状态文件可被同组或其他用户读取，或状态文件是符号链接                        |
 
 指定的 director 还会**提供** URL，包括区域目录中的探测源和 `/v1/resolve` 返回的 cell URL。它们和手动输入的源地址一样，必须通过公网 HTTPS 检查，以免被入侵或仿冒的 director 借助测试工具探测本地网络。区域条目的所有探测源均被拒绝时，工具会报告 `REFUSED (no allowed probe origin)`，并跳过采样。工具也会解析并检查主机名，这能缩小 DNS 重绑定的时间窗口。由于 `fetch()` 还会再解析一次，窗口仍然存在。
 
@@ -104,11 +104,11 @@ node $BENCH foreground /tmp/relay-bench/state.json --hold=120000
 
 `foreground` 只输出一行 JSON，支持以下参数：
 
-| 参数 | 默认值 | 含义 |
-| --- | --- | --- |
-| `--hold=ms` | `45000` | 进入 connected 后保持空闲的时长，期间不发送应用层流量 |
-| `--force-redial` | 关闭 | 即使保留的套接字成功响应，也重新拨号 |
-| `--resolve` | 关闭 | 每次拨号前通过 director 重新解析 cell |
+| 参数             | 默认值  | 含义                                                  |
+| ---------------- | ------- | ----------------------------------------------------- |
+| `--hold=ms`      | `45000` | 进入 connected 后保持空闲的时长，期间不发送应用层流量 |
+| `--force-redial` | 关闭    | 即使保留的套接字成功响应，也重新拨号                  |
+| `--resolve`      | 关闭    | 每次拨号前通过 director 重新解析 cell                 |
 
 该命令会在阶段耗时数据中增加两个字段。`retainedAnswerMs` 是保持打开的套接字响应 `status.get` 所用的时间，无法响应时为 `null`。`redialMs` 表示用同一套连接序列走完恢复拨号的实际耗时，在原套接字响应失败或启用 `--force-redial` 时测量。如果 Relay 在空闲期间关闭套接字，`closedDuringHold` 会携带关闭码。
 
@@ -130,18 +130,18 @@ ORCA_RELAY_BENCH_LIVE=1 ORCA_RELAY_BENCH_DIRECTOR=<director origin> \
 
 ## 各阶段的指标含义
 
-| 阶段 | 测量内容 |
-| --- | --- |
-| `wsOpen` | 连接 cell 的 DNS、TCP 和 TLS 耗时，截止到 WebSocket 升级完成 |
-| `relayHello` | cell 侧的凭据验证和桌面侧的连接挂接，截止到 `relay-hello` |
-| `e2eeReady` | 等待桌面端发出 `e2ee_ready`，含一次 Relay 往返和桌面端密钥生成 |
-| `e2eeAuthenticated` | 桌面端验证设备令牌，完成握手 |
-| `confirm` | 携带恢复确认 ID 调用 `pairing.getEndpoints`，完成凭据确认 |
-| `capabilities` | 手机发布 connected 前发送的客户端能力通告 |
-| `status.get` | UI 启用前必须等到响应的首个 RPC |
-| `worktree.ps` | Worktree 列表，是该序列中载荷最大的一项 |
-| `session.tabs.list` | 第一个 Worktree 的标签页列表 |
-| `terminal.list` | 第一个 Worktree 的终端列表 |
+| 阶段                | 测量内容                                                       |
+| ------------------- | -------------------------------------------------------------- |
+| `wsOpen`            | 连接 cell 的 DNS、TCP 和 TLS 耗时，截止到 WebSocket 升级完成   |
+| `relayHello`        | cell 侧的凭据验证和桌面侧的连接挂接，截止到 `relay-hello`      |
+| `e2eeReady`         | 等待桌面端发出 `e2ee_ready`，含一次 Relay 往返和桌面端密钥生成 |
+| `e2eeAuthenticated` | 桌面端验证设备令牌，完成握手                                   |
+| `confirm`           | 携带恢复确认 ID 调用 `pairing.getEndpoints`，完成凭据确认      |
+| `capabilities`      | 手机发布 connected 前发送的客户端能力通告                      |
+| `status.get`        | UI 启用前必须等到响应的首个 RPC                                |
+| `worktree.ps`       | Worktree 列表，是该序列中载荷最大的一项                        |
+| `session.tabs.list` | 第一个 Worktree 的标签页列表                                   |
+| `terminal.list`     | 第一个 Worktree 的终端列表                                     |
 
 `totalToConnectedMs` 为 `e2eeAuthenticated`、`confirm` 和 `capabilities` 耗时之和。`totalToFirstTerminalListMs` 为整个序列的耗时。
 
@@ -152,9 +152,9 @@ ORCA_RELAY_BENCH_LIVE=1 ORCA_RELAY_BENCH_DIRECTOR=<director origin> \
 2026-09-07 从美国东部测得。测量使用同一桌面端和完全相同的序列，仅更换为连接提供服务的 cell 区域。测量位置会影响结果，位于桌面端附近的手机所测耗时可能不同。
 
 | cell 区域 | 到达 connected | `relayHello` | `confirm` |
-| --- | --- | --- | --- |
-| 亚洲 | 10.5 秒 | 5.8 秒 | 3.4 秒 |
-| 美国 | 0.63 秒 | 0.29 秒 | 0.14 秒 |
+| --------- | -------------- | ------------ | --------- |
+| 亚洲      | 10.5 秒        | 5.8 秒       | 3.4 秒    |
+| 美国      | 0.63 秒        | 0.29 秒      | 0.14 秒   |
 
 <a id="cleaning-up"></a>
 

@@ -1,0 +1,128 @@
+id: test-no-real-time-wait
+snapshots:
+  'await new Promise((resolve) => setTimeout(() => resolve(), DELAY_MS))':
+    labels:
+      - source: setTimeout(() => resolve(), DELAY_MS)
+        style: primary
+        start: 31
+        end: 68
+      - source: DELAY_MS
+        style: secondary
+        start: 59
+        end: 67
+      - source: DELAY_MS
+        style: secondary
+        start: 59
+        end: 67
+      - source: Promise
+        style: secondary
+        start: 10
+        end: 17
+      - source: resolve
+        style: secondary
+        start: 19
+        end: 26
+      - source: resolve
+        style: secondary
+        start: 19
+        end: 26
+      - source: resolve
+        style: secondary
+        start: 19
+        end: 26
+      - source: (resolve) => setTimeout(() => resolve(), DELAY_MS)
+        style: secondary
+        start: 18
+        end: 68
+      - source: (resolve) => setTimeout(() => resolve(), DELAY_MS)
+        style: secondary
+        start: 18
+        end: 68
+      - source: new Promise((resolve) => setTimeout(() => resolve(), DELAY_MS))
+        style: secondary
+        start: 6
+        end: 69
+  'await new Promise((resolve) => { setTimeout(resolve, 20) })':
+    labels:
+      - source: setTimeout(resolve, 20)
+        style: primary
+        start: 33
+        end: 56
+      - source: '20'
+        style: secondary
+        start: 53
+        end: 55
+      - source: '20'
+        style: secondary
+        start: 53
+        end: 55
+      - source: Promise
+        style: secondary
+        start: 10
+        end: 17
+      - source: resolve
+        style: secondary
+        start: 19
+        end: 26
+      - source: resolve
+        style: secondary
+        start: 19
+        end: 26
+      - source: resolve
+        style: secondary
+        start: 19
+        end: 26
+      - source: (resolve) => { setTimeout(resolve, 20) }
+        style: secondary
+        start: 18
+        end: 58
+      - source: (resolve) => { setTimeout(resolve, 20) }
+        style: secondary
+        start: 18
+        end: 58
+      - source: new Promise((resolve) => { setTimeout(resolve, 20) })
+        style: secondary
+        start: 6
+        end: 59
+  'await new Promise<void>((r) => setTimeout(r, 50))':
+    labels:
+      - source: setTimeout(r, 50)
+        style: primary
+        start: 31
+        end: 48
+      - source: '50'
+        style: secondary
+        start: 45
+        end: 47
+      - source: '50'
+        style: secondary
+        start: 45
+        end: 47
+      - source: Promise
+        style: secondary
+        start: 10
+        end: 17
+      - source: r
+        style: secondary
+        start: 25
+        end: 26
+      - source: r
+        style: secondary
+        start: 25
+        end: 26
+      - source: r
+        style: secondary
+        start: 25
+        end: 26
+      - source: (r) => setTimeout(r, 50)
+        style: secondary
+        start: 24
+        end: 48
+      - source: (r) => setTimeout(r, 50)
+        style: secondary
+        start: 24
+        end: 48
+      - source: new Promise<void>((r) => setTimeout(r, 50))
+        style: secondary
+        start: 6
+        end: 49

@@ -53,24 +53,24 @@ try {
     ,
     listResult,
     orcaCliResult,
-    orcaComputerUseResult,
-    computerUseResult,
+    orchestrationResult,
+    pluginAuthoringResult,
     installResult,
     updateResult
   ] = await Promise.all([
     run(['--help']),
     run(['skills', 'list', '--json']),
     run(['skills', 'get', 'orca-cli']),
-    run(['skills', 'get', 'orca-computer-use']),
-    run(['skills', 'get', 'computer-use']),
+    run(['skills', 'get', 'orchestration']),
+    run(['skills', 'get', 'orca-plugin-authoring']),
     run(['skills', 'install', '--skill', 'orca-cli', '--agent', 'codex', '--dry-run', '--json']),
     run(['skills', 'update', '--skill', 'orca-cli', '--dry-run', '--json'])
   ])
   const list = JSON.parse(listResult.stdout)
   assert(list.topics.some((topic) => topic.name === 'orca-cli'))
   assert.match(orcaCliResult.stdout, /name: orca-cli/)
-  assert.match(orcaComputerUseResult.stdout, /name: orca-computer-use/)
-  assert.match(computerUseResult.stdout, /name: orca-computer-use/)
+  assert.match(orchestrationResult.stdout, /name: orchestration/)
+  assert.match(pluginAuthoringResult.stdout, /name: orca-plugin-authoring/)
   const install = JSON.parse(installResult.stdout)
   const update = JSON.parse(updateResult.stdout)
   assert.equal(install.executed, false)
