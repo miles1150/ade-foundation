@@ -1,52 +1,60 @@
-# Color roles in detail
+# 颜色的用途
 
-Deep reference for [`docs/STYLEGUIDE.md`](../STYLEGUIDE.md#color). Values live in `src/renderer/src/assets/main.css` (`:root`, `.dark`); this file documents roles only.
+本文补充说明 [`docs/STYLEGUIDE.md`](../STYLEGUIDE.md#color) 中的颜色规范，仅定义用途。实际色值位于 `src/renderer/src/assets/main.css`（`:root`、`.dark`）。
 
-## Role table
+<a id="role-table"></a>
 
-Tokens come in pairs: a **surface** and a **foreground** that meets contrast on it. Always use them together.
+## 用途表
 
-| Role                                     | Use it for                                                  | Don't use it for                                    |
-| ---------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- |
-| `background` / `foreground`              | App canvas, default text                                    | Cards, popovers, sidebar (have their own)           |
-| `card` / `card-foreground`               | Panels lifted off the canvas                                | The canvas itself                                   |
-| `popover` / `popover-foreground`         | Floating menus, dropdowns, hovercards                       | Inline UI                                           |
-| `primary` / `primary-foreground`         | The single affirmative action in a flow (Save, Confirm)     | Decorative accents; hover states; secondary actions |
-| `secondary` / `secondary-foreground`     | Lower-emphasis actions next to a primary                    | The affirmative action                              |
-| `muted` / `muted-foreground`             | De-emphasized text, captions, placeholders, disabled chrome | Body copy; primary actions                          |
-| `accent` / `accent-foreground`           | Hover/active backgrounds for ghost buttons and list rows    | Solid filled buttons (use `secondary` instead)      |
-| `destructive` / `destructive-foreground` | Delete, discard, irreversible-action buttons; error states  | Cancel buttons (Cancel is not destructive)          |
-| `border`                                 | All hairlines: dividers, input outlines, card edges         | Heavy emphasis; that's `ring`                       |
-| `input`                                  | Form field background only                                  | Anywhere outside form fields                        |
-| `ring`                                   | Focus-visible outlines, active selection halos              | Persistent decoration                               |
-| `sidebar` (+ variants)                   | The worktree sidebar and its children                       | Other panels                                        |
-| `editor-surface`                         | Background of Monaco / markdown editor panes                | App chrome                                          |
+Design Token 成对使用：一个用于**背景表面**，另一个用于该面上对比度达标的**前景**。始终成对选用。
 
-The `sidebar` family (`--sidebar`, `--sidebar-foreground`, `--sidebar-primary`, `--sidebar-primary-foreground`, `--sidebar-accent`, `--sidebar-accent-foreground`, `--sidebar-border`, `--sidebar-ring`) is for use inside the worktree sidebar so its hover/selected/focus states stay consistent and don't bleed into other panels.
+| 角色 | 适用 | 不适用 |
+| --- | --- | --- |
+| `background` / `foreground` | 应用底色、默认文字 | 卡片、浮层和侧栏，各有专用值 |
+| `card` / `card-foreground` | 高于应用底面的面板 | 应用底面本身 |
+| `popover` / `popover-foreground` | 浮动菜单、下拉框、悬浮预览卡 | 内联界面 |
+| `primary` / `primary-foreground` | 流程中唯一的确认操作（保存、确认） | 装饰色、悬停状态、次要操作 |
+| `secondary` / `secondary-foreground` | 主要操作旁、视觉权重较低的操作 | 确认操作 |
+| `muted` / `muted-foreground` | 弱化文字、图注、占位文字、禁用控件 | 正文、主要操作 |
+| `accent` / `accent-foreground` | 幽灵按钮和列表行的悬停或激活背景 | 实色填充按钮，应使用 `secondary` |
+| `destructive` / `destructive-foreground` | 删除、放弃、不可撤销操作的按钮及错误状态 | 取消按钮 |
+| `border` | 细线，包括分隔线、输入框轮廓、卡片边缘 | 强调轮廓，应使用 `ring` |
+| `input` | 仅用于表单字段背景 | 表单字段之外 |
+| `ring` | 键盘焦点轮廓、选中项高亮外圈 | 持续装饰 |
+| `sidebar`（含变体） | Worktree 侧栏及其子元素 | 其他面板 |
+| `editor-surface` | Monaco 和 Markdown 编辑器窗格的背景 | 应用外框 |
 
-`editor-surface` is its own token (not just `background`) because Monaco and the markdown editor have a slightly darker surface in dark mode to match common editor conventions; reach for it whenever you're rendering an editor pane.
+`sidebar` 系列（`--sidebar`、`--sidebar-foreground`、`--sidebar-primary`、`--sidebar-primary-foreground`、`--sidebar-accent`、`--sidebar-accent-foreground`、`--sidebar-border`、`--sidebar-ring`）专用于 Worktree 侧栏，统一其悬停、选中和焦点状态，避免影响其他面板。
 
-## Git decoration colors
+Monaco 和 Markdown 编辑器的暗色模式采用略深的底色，符合常见编辑器的习惯，因此编辑器窗格一律使用独立的 `editor-surface`。
 
-For diff status, file-tree decorations, and the changes view, use the `--git-decoration-*` tokens: `added`, `modified`, `deleted`, `renamed`, `untracked`, `copied`, `ignored`. The palette mirrors the conventions users already know from other editors, so they aren't surprised.
+<a id="git-decoration-colors"></a>
 
-Use these _only_ for git status. Don't reuse them for unrelated state colors — that breaks the convention.
+## Git 标记色
 
-Diff hunks (line, changed-character and gutter tints in chat diffs and Monaco's diff editor) use `--diff-added` / `--diff-removed` and their `-background`, `-emphasis` and `-gutter` tints instead. The hues default to the matching decoration colors, so themes can tune diffs separately from file status. Diff _text_ in chat uses `text-chat-diff-added` / `text-chat-diff-removed`.
+差异状态、文件树标记和更改视图统一使用 `--git-decoration-*` 系列：`added`、`modified`、`deleted`、`renamed`、`untracked`、`copied`、`ignored`。配色沿用其他编辑器中的常见约定。
 
-## List rows: hover, selected, current
+这组颜色仅用于 Git 状态。其他状态复用这组颜色会破坏约定。
 
-A common point of drift. Use these conventions for any list-style row (worktrees, command palette items, settings nav):
+聊天差异视图和 Monaco 差异编辑器中的变更块，其行、变更字符与边栏色调采用 `--diff-added`、`--diff-removed`，以及各自的 `-background`、`-emphasis` 和 `-gutter` 色值。默认色相与对应标记色一致，主题可以分别调整差异和文件状态颜色。聊天中差异内容的**文字**使用 `text-chat-diff-added` 和 `text-chat-diff-removed`。
 
-- **Idle:** transparent background.
-- **Hover:** `bg-accent` (in the worktree sidebar, `bg-sidebar-accent`).
-- **Keyboard-selected (cmdk highlight):** do **not** rely on flat `bg-accent` alone on light popover/dialog surfaces — light `--accent` is nearly identical to `--background`, so the cursor vanishes. Use the jump-palette recipe in `main.css` (`.jump-palette-item[data-selected='true']`): `color-mix` foreground into background plus an inset ring. Expose the mix as `--jump-palette-selection-surface` when nested cutouts (status pips) must match. The `data-selected` attribute is set by `cmdk` automatically.
-- **Persistent "current" / "active" row** (e.g. the worktree the user is viewing): also `bg-accent`, _plus_ a `data-current="true"` attribute so CSS or future styling can distinguish it from the cmdk highlight.
-- **Don't:** hardcode `bg-[#ededed]` / `bg-[#333333]` or invent a "selected" color. Mix from existing tokens (`foreground`/`background`/`accent`) so light/dark stay aligned.
+<a id="list-rows-hover-selected-current"></a>
 
-## Color mixing
+## 列表行的悬停、选中和当前状态
 
-When you need a tint (e.g. a 12% primary wash on hover), use `color-mix` against the existing token, not a new hex. This keeps light/dark parity automatic:
+这些样式容易出现不一致。所有列表式的行都遵守以下约定，包括 Worktree、命令面板条目和设置导航。
+
+- **默认状态**使用透明背景。
+- **悬停**使用 `bg-accent`，Worktree 侧栏使用 `bg-sidebar-accent`。
+- **键盘选中（cmdk 高亮）**在浅色浮层或对话框上不能只用平铺的 `bg-accent`。浅色 `--accent` 与 `--background` 几乎相同，键盘光标会难以辨认。沿用 `main.css` 中跳转面板的写法（`.jump-palette-item[data-selected='true']`），用 `color-mix` 将前景色混入背景，再加内嵌轮廓。内层镂空部分（如状态圆点）需要匹配底色时，将混合色公开为 `--jump-palette-selection-surface`。`data-selected` 由 `cmdk` 自动设置。
+- **持续标记当前或活跃行**，例如用户正在查看的 Worktree，也使用 `bg-accent`，并加上 `data-current="true"` 供 CSS 或后续样式与 cmdk 高亮区分。
+- **避免硬编码** `bg-[#ededed]`、`bg-[#333333]` 或另设选中色。由现有的 `foreground`、`background`、`accent` 混色，使浅色和深色主题保持一致。
+
+<a id="color-mixing"></a>
+
+## 混色
+
+需要微调背景色时，例如让悬停背景混入 12% 的主色，使用 `color-mix` 混合现有 Design Token。如此可自动适配浅色与深色主题。
 
 ```css
 background: color-mix(in srgb, var(--primary) 12%, var(--background));

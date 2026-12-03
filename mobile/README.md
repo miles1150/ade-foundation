@@ -1,42 +1,48 @@
-# Orca Mobile
+# Orca 移动端
 
-React Native companion app for Orca. Monitor worktrees, view terminal output, and send commands from your phone.
+Orca 的 React Native 配套应用。可以在手机上查看 Worktree 和终端输出，并发送命令。
 
-Local development uses two processes:
+本地开发会运行两个进程。
 
-- Orca desktop/Electron from the repo root. This hosts the mobile WebSocket RPC server on port `6768`.
-- Expo Metro from `mobile/`. This serves the React Native app on port `8081`.
+- 从仓库根目录启动 Orca 桌面端（Electron），在端口 `6768` 提供移动端 WebSocket RPC 服务。
+- 从 `mobile/` 启动 Expo Metro，在端口 `8081` 提供 React Native 应用。
 
-Unless a command says otherwise, run mobile app commands from the `mobile/` directory.
+除非命令另有说明，移动端应用命令都在 `mobile/` 目录下运行。
 
-The Node commands `pnpm rpc:diff` and `pnpm rpc:record` use a development dependency linked to `../src/packages/process-host`. Mobile's install supplies the link, and `tsx` runs its source with the `orca-source` condition, so these command wrappers do not require a desktop install or package build. Keep that source directory in sparse checkouts. The recording suites still need root dependencies when they exercise desktop modules. The React Native app does not import this host package.
+Node 命令 `pnpm rpc:diff` 和 `pnpm rpc:record` 使用链接到 `../src/packages/process-host` 的开发依赖。安装移动端依赖会建立链接，`tsx` 以 `orca-source` 条件运行源码，因此这些命令封装无须安装桌面端依赖或构建包。稀疏检出时应保留此源码目录。录制测试套件运行到桌面端模块时仍需要仓库根目录的依赖。React Native 应用本身不导入此宿主包。
 
-## Prerequisites
+<a id="prerequisites"></a>
+
+## 前置条件
 
 - Node.js 24+
 - pnpm
-- Xcode and/or Android Studio tooling for simulator or device builds
-- Expo Go on your phone, or a development client build when native modules are needed
-- Phone and desktop on the same LAN when testing a physical phone
+- 构建模拟器或实体设备版本所需的 Xcode 和/或 Android Studio 工具链
+- 手机上的 Expo Go；需要原生模块时，改用开发客户端构建
+- 使用实体手机测试时，手机与桌面设备须位于同一局域网
 
-## Start Desktop Orca
+<a id="start-desktop-orca"></a>
 
-From the repository root:
+## 启动 Orca 桌面端
+
+从仓库根目录运行：
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Confirm the mobile RPC server is listening:
+确认移动端 RPC 服务正在监听：
 
 ```bash
 lsof -nP -iTCP:6768 -sTCP:LISTEN
 ```
 
-Restart `pnpm dev` after changing Electron main-process code. Metro hot reload only applies to the mobile JavaScript bundle.
+修改 Electron 主进程代码后，重新启动 `pnpm dev`。Metro 热重载仅适用于移动端 JavaScript 包。
 
-## Start The Mobile App
+<a id="start-the-mobile-app"></a>
+
+## 启动移动应用
 
 ```bash
 cd mobile
@@ -44,59 +50,59 @@ pnpm install
 pnpm start
 ```
 
-Scan the Expo QR code with your phone's camera on iOS, or Expo Go on Android.
+在 iOS 上用手机相机扫描 Expo 二维码，在 Android 上用 Expo Go 扫描。
 
-For a native dev-client build:
+原生开发客户端构建命令：
 
 ```bash
 pnpm native ensure ios       # or: pnpm native ensure android [--device <name|udid|serial>]
 pnpm start --dev-client
 ```
 
-`ensure` computes the Expo fingerprint of the native inputs (native dependencies, config plugins,
-`modules/`, `patches/`, and the Expo config). On a **HIT** it installs the cached build on the booted
-simulator or the running emulator in a few seconds. On a **MISS** it regenerates `ios/` or `android/`,
-runs `expo run:<platform>`, and caches the result. `--rebuild` forces a fresh build.
+`ensure` 根据原生输入计算 Expo 指纹，这些输入包括原生依赖、配置插件、`modules/`、`patches/` 和 Expo 配置。缓存命中（**HIT**）时，几秒内就会把缓存构建安装到已启动的模拟器。未命中（**MISS**）时，重新生成 `ios/` 或 `android/`，运行 `expo run:<platform>` 并缓存产物。`--rebuild` 可强制重建。
 
-Builds are cached per fingerprint in the user cache directory (`~/Library/Caches/orca-mobile/native-builds`
-on macOS, `$XDG_CACHE_HOME/orca-mobile/native-builds` on Linux, `%LOCALAPPDATA%\orca-mobile\native-builds`
-on Windows, or `ORCA_MOBILE_NATIVE_BUILD_CACHE_DIR`), so every worktree reuses them. The newest three
-per platform are kept. `app.config.js` also registers the cache as Expo's `buildCacheProvider`, so a
-plain `pnpm ios` / `pnpm android` installs a cached build instead of compiling. Only `ensure` writes to
-the cache, because `expo run` reuses an existing `ios/` or `android/` directory even when it was
-generated from older inputs. Expo caches iOS Simulator builds only, not physical devices.
+构建按指纹缓存到用户缓存目录，供所有 Worktree 复用。macOS 为 `~/Library/Caches/orca-mobile/native-builds`，Linux 为 `$XDG_CACHE_HOME/orca-mobile/native-builds`，Windows 为 `%LOCALAPPDATA%\orca-mobile\native-builds`，也可用 `ORCA_MOBILE_NATIVE_BUILD_CACHE_DIR` 指定目录。每个平台保留最近三份。`app.config.js` 还将该缓存注册为 Expo 的 `buildCacheProvider`，因此直接执行 `pnpm ios` 或 `pnpm android` 会优先安装缓存构建。只有 `ensure` 会写入缓存，因为 `expo run` 会复用现有 `ios/` 或 `android/` 目录，即使该目录由旧输入生成。Expo 在 iOS 上仅缓存模拟器构建，不缓存实体设备构建。
 
-`pnpm native fingerprint` prints the current hashes. On pull requests, the `Mobile native fingerprint`
-job reports in its summary whether the PR changes them, which means dev clients need a native rebuild.
+`pnpm native fingerprint` 输出当前哈希。PR 的 `Mobile native fingerprint` 任务会在摘要中说明哈希是否变化。若变化，开发客户端须重新构建原生代码。
 
-## Pair With Desktop Orca
+<a id="pair-with-desktop-orca"></a>
 
-1. Open Orca desktop.
-2. Go to Settings > Mobile.
-3. Scan the pairing QR code from the mobile app.
-4. Confirm the mobile host endpoint is `ws://<desktop-ip>:6768`.
+## 与 Orca 桌面端配对
 
-For the Android emulator, use `ws://10.0.2.2:6768`. For a physical phone, use the desktop LAN IP, for example `ws://192.168.0.179:6768`.
+1. 打开 Orca 桌面端。
+2. 进入 Settings > Mobile（设置 > 移动端）。
+3. 用移动应用扫描配对二维码。
+4. 确认移动端宿主端点为 `ws://<desktop-ip>:6768`。
 
-If the phone has a stale host entry, remove it from the app and pair again.
+Android 模拟器使用 `ws://10.0.2.2:6768`。实体设备使用桌面端的局域网 IP，例如 `ws://192.168.0.179:6768`。
 
-## Development Paths
+如果手机上有过期的宿主条目，在应用中移除后重新配对。
 
-### Android Phone
+<a id="development-paths"></a>
 
-1. Install Expo Go from Google Play
-2. Run `pnpm start`, scan QR with Expo Go
-3. For native modules: `pnpm exec expo run:android`
-4. Run with `pnpm start --dev-client`
+## 开发方式
 
-### iOS Simulator
+<a id="android-phone"></a>
 
-1. Install Xcode from the App Store
-2. Run `pnpm start --ios` to open in iOS Simulator
+### Android 手机
 
-## Physical Phone Debugging
+1. 从 Google Play 安装 Expo Go。
+2. 运行 `pnpm start`，用 Expo Go 扫描二维码。
+3. 需要原生模块时运行 `pnpm exec expo run:android`。
+4. 使用 `pnpm start --dev-client` 运行开发客户端。
 
-The phone can be inspected through the connected device tooling:
+<a id="ios-simulator"></a>
+
+### iOS 模拟器
+
+1. 从 App Store 安装 Xcode。
+2. 运行 `pnpm start --ios`，在 iOS 模拟器中打开应用。
+
+<a id="physical-phone-debugging"></a>
+
+## 实体手机调试
+
+可以用已连接设备的调试工具检查手机界面：
 
 ```bash
 orca snapshot --json
@@ -105,18 +111,20 @@ orca fill --element @e1 --value "ls" --json
 orca screenshot --json
 ```
 
-Use `snapshot` first to find the current element refs, then click/fill those refs. After mobile file edits, Metro usually hot reloads automatically, but navigating out of and back into the session screen can be useful because it re-runs `terminal.subscribe`.
+先用 `snapshot` 查找当前的元素引用，再对这些引用执行点击或填充。修改移动端文件后，Metro 通常会自动热重载。如果需要重新执行 `terminal.subscribe`，可以退出会话界面再进入。
 
-## Terminal Streaming Repro Without A Phone
+<a id="terminal-streaming-repro-without-a-phone"></a>
 
-Use this when terminal output does not render on device and you need to split server streaming bugs from WebView/UI bugs:
+## 不用手机复现终端流问题
+
+设备未渲染终端输出时，用以下方法判断问题出在服务端推流，还是 WebView 或界面：
 
 ```bash
 cd mobile
 ORCA_MOBILE_WS_URL=ws://127.0.0.1:6768 pnpm exec tsx scripts/test-subscribe.ts <deviceToken> <serverPublicKeyB64>
 ```
 
-You can pass a worktree selector as the third argument:
+可以将 Worktree 选择器作为第三个参数：
 
 ```bash
 pnpm exec tsx scripts/test-subscribe.ts <deviceToken> <serverPublicKeyB64> "id:<worktreeId>"
@@ -124,18 +132,20 @@ pnpm exec tsx scripts/test-subscribe.ts <deviceToken> <serverPublicKeyB64> "path
 pnpm exec tsx scripts/test-subscribe.ts <deviceToken> <serverPublicKeyB64> "name:my-worktree"
 ```
 
-The expected result includes:
+预期结果包含：
 
 ```text
 streamSawMarker: true
 readSawMarker: true
 ```
 
-If this repro fails, debug the desktop runtime/PTY path before the mobile WebView. If it passes but the phone is blank, debug the session screen or `TerminalWebView` readiness/queueing path.
+复现脚本失败时，先查桌面端 Runtime 和 PTY 路径。如果脚本通过但手机仍是空白，检查会话界面，或 `TerminalWebView` 的就绪及排队逻辑。
 
-## Terminal Color Repro Without A Phone
+<a id="terminal-color-repro-without-a-phone"></a>
 
-Use this when terminal colors disappear after switching tabs. Open a Claude Code terminal and at least one other terminal in the target worktree, then run:
+## 不用手机复现终端颜色问题
+
+适用于切换标签页后终端颜色消失的情况。在目标 Worktree 中打开一个 Claude Code 终端和至少一个其他终端，然后运行：
 
 ```bash
 cd mobile
@@ -143,11 +153,13 @@ ORCA_MOBILE_WS_URL=ws://127.0.0.1:6768 pnpm exec tsx scripts/repro-terminal-colo
   <deviceToken> <serverPublicKeyB64> "id:<worktreeId>"
 ```
 
-The script captures `terminal.subscribe` snapshots in an A → B → A sequence and writes raw snapshots to `mobile/terminal-color-repro/`. If the two A snapshots have different `sgrColor` counts, the desktop snapshot changed during the switch. If they match, the ANSI color data is still present and the bug is in mobile replay/rendering.
+脚本按 A → B → A 的顺序抓取 `terminal.subscribe` 快照，把原始快照写到 `mobile/terminal-color-repro/`。若两个 A 快照的 `sgrColor` 数量不同，说明桌面端快照在切换中发生了变化。若数量相同，ANSI 颜色数据仍在，问题出在移动端回放或渲染。
 
-## Validation
+<a id="validation"></a>
 
-Run these checks before committing mobile terminal changes:
+## 验证
+
+提交移动端终端相关变更前运行以下检查：
 
 ```bash
 cd mobile
@@ -158,140 +170,133 @@ cd ..
 pnpm typecheck:node
 ```
 
-`tsc --noEmit` reads `tsconfig.json`, which excludes test files so Metro never bundles them.
-`tsconfig.test.json` puts them back, and `pnpm run typecheck:tests` shows their errors in full.
-`check:tests-typecheck` is the gate over it: a ratchet against `tests-typecheck-baseline.txt`, the
-127 test files that do not typecheck yet. It fails when a file that checks today stops checking,
-and when a baseline entry starts checking (prune it with
-`node scripts/check-tests-typecheck-ratchet.mjs --prune`). The list may only shrink.
+`tsc --noEmit` 读取 `tsconfig.json`，其中排除了测试文件，Metro 因此不会打包测试。`tsconfig.test.json` 将它们纳回检查范围，`pnpm run typecheck:tests` 会显示完整错误。`check:tests-typecheck` 是建立在它之上的 Ratchet 门禁，以 `tests-typecheck-baseline.txt` 中目前无法通过类型检查的 127 个测试文件为 Baseline。原本能通过的文件出现错误时，门禁失败。Baseline 内的文件开始通过时也会失败，须用 `node scripts/check-tests-typecheck-ratchet.mjs --prune` 将其移出。列表只能缩小。
 
-The same gate censuses the program first: every `*.test.ts(x)` on disk must be in it, or named in
-the script's `TESTS_OUTSIDE_PROGRAM` with a reason. Without that, a test excluded from
-`tsconfig.test.json` — or a `Foo.test.tsx` shadowed by a `Foo.test.ts` beside it, which a wildcard
-`include` drops for the higher-priority extension — would leave the ratchet silently.
+同一门禁会先清点编译程序的文件。磁盘上每个 `*.test.ts(x)` 文件都必须纳入程序，或在脚本的 `TESTS_OUTSIDE_PROGRAM` 中列出并说明原因。否则，被 `tsconfig.test.json` 排除的测试会悄悄脱离 Ratchet。相邻的 `Foo.test.ts` 与 `Foo.test.tsx` 也可能有这个问题：通配的 `include` 会选扩展名优先级更高的前者，跳过后者。
 
-## Localization
+<a id="localization"></a>
 
-UI copy goes through `src/i18n`, with the same call shape and languages as desktop:
+## 本地化
 
-- In components and hooks: `const t = useMobileTranslation()`, then `t('area.thing.label', 'English text')`.
-  The function changes with the language, so list it in memo and callback dependencies.
-- In helpers and imperative code (alerts, notifications): `translate(key, fallback, options)` from
-  `src/i18n/mobile-i18n`, called when the text is shown, never at module scope.
-- Counts: `count === 1 ? t('x.files_one', '{{count}} file', { count }) : t('x.files_other', '{{count}} files', { count })`.
-- Dates and numbers: pass `getUiIntlLocale()` to `Intl` formatters instead of `undefined`.
-- Keep identity separate from display text: never compare or key on a translated string.
+界面文案通过 `src/i18n` 本地化，调用方式和语言与桌面端一致。
 
-Run `pnpm sync:mobile-localization` from the repo root to add new keys to `src/i18n/locales/en.json`;
-other catalogs may lag and fall back to English. `pnpm verify:mobile-localization` and
-`pnpm verify:mobile-localization-coverage` run in CI. iOS permission prompts live in `locales/<lang>.json`.
+- 组件和钩子中，先调用 `const t = useMobileTranslation()`，再用 `t('area.thing.label', 'English text')`。函数会随语言变化，因此须纳入 memo 和回调的依赖。
+- 辅助函数和命令式代码（警报、通知）使用 `src/i18n/mobile-i18n` 的 `translate(key, fallback, options)`。在展示文字时调用，不要放在模块作用域。
+- 数量：`count === 1 ? t('x.files_one', '{{count}} file', { count }) : t('x.files_other', '{{count}} files', { count })`。
+- 日期和数字：调用 `Intl` 格式化器时传入 `getUiIntlLocale()`，避免传 `undefined`。
+- 标识与显示文字分开，翻译后的字符串不可用于比较或作为键。
 
-## Android Release Signing
+从仓库根目录运行 `pnpm sync:mobile-localization`，把新键加入 `src/i18n/locales/en.json`。其他语言目录可能更新较晚，缺失时会回退到英语。CI 会运行 `pnpm verify:mobile-localization` 和 `pnpm verify:mobile-localization-coverage`。iOS 权限提示位于 `locales/<lang>.json`。
 
-`plugins/android-release-signing.js` adds a `release` signing config to the generated
-`android/app/build.gradle`. It reads `ORCA_ANDROID_KEYSTORE_PATH`, `ORCA_ANDROID_KEYSTORE_PASSWORD`,
-`ORCA_ANDROID_KEY_ALIAS` and `ORCA_ANDROID_KEY_PASSWORD` at build time; nothing is written into the
-project. Without them, local release builds keep Expo's debug key.
+<a id="android-release-signing"></a>
 
-The keystore in these secrets is the Play **upload key**. Google re-signs every upload with its own
-Play app signing key (SHA-256 `A0:A6:67:69:…:DA:07`), which no one outside Google holds. The
-workflow fails before building if any of these is missing:
+## Android 发布签名
 
-| Name                             | Kind   | Value                                                   |
-| -------------------------------- | ------ | ------------------------------------------------------- |
-| `ORCA_ANDROID_KEYSTORE_BASE64`   | secret | the upload keystore, base64-encoded                     |
-| `ORCA_ANDROID_KEYSTORE_PASSWORD` | secret | keystore password                                       |
-| `ORCA_ANDROID_KEY_ALIAS`         | secret | key alias                                               |
-| `ORCA_ANDROID_KEY_PASSWORD`      | secret | key password (same as the keystore password for PKCS12) |
-| `ORCA_PLAY_SERVICE_ACCOUNT_JSON` | secret | JSON key of a service account with release access       |
+`plugins/android-release-signing.js` 向生成的 `android/app/build.gradle` 添加 `release` 签名配置。构建时读取 `ORCA_ANDROID_KEYSTORE_PATH`、`ORCA_ANDROID_KEYSTORE_PASSWORD`、`ORCA_ANDROID_KEY_ALIAS` 和 `ORCA_ANDROID_KEY_PASSWORD`，不会将这些值写入项目。缺少这些值时，本地发布构建沿用 Expo 的调试密钥。
 
-## Android Release
+这些机密中存放的密钥库是 Play **上传密钥**。Google 用仅由其持有的 Play 应用签名密钥（SHA-256 `A0:A6:67:69:…:DA:07`）为每次上传重新签名。以下机密有任何缺失，工作流都会在构建前失败。
 
-Android ships as `dev.orca.app` (iOS keeps `com.stably.orca.mobile`). Pushing an `android-v<version>`
-tag, or running `.github/workflows/mobile-android-release.yml` by hand, does this:
+| 名称 | 类型 | 值 |
+| --- | --- | --- |
+| `ORCA_ANDROID_KEYSTORE_BASE64` | secret | Base64 编码的上传密钥库 |
+| `ORCA_ANDROID_KEYSTORE_PASSWORD` | secret | 密钥库密码 |
+| `ORCA_ANDROID_KEY_ALIAS` | secret | 密钥别名 |
+| `ORCA_ANDROID_KEY_PASSWORD` | secret | 密钥密码（PKCS12 中与密钥库密码相同） |
+| `ORCA_PLAY_SERVICE_ACCOUNT_JSON` | secret | 有发布权限的服务账号的 JSON 密钥 |
 
-- builds the AAB with the upload key and uploads it to Play's internal testing track
-- downloads Google's signed universal APK for that versionCode (`fastlane android download_signed_apk`)
-  and fails unless its `V3.0 Signer` is Google's app signing key. It also fails if the APK carries
-  Play's automatic-protection code (any `com.pairip` class, such as its license check): that check closes the app
-  wherever Google Play is disabled or unreachable, such as mainland China. Keep **automatic
-  protection off** in Play Console (Test and release > App integrity).
-- publishes that APK and its `.sha256` as the `android-v<version>` GitHub pre-release
+<a id="android-release"></a>
 
-Play and GitHub installs are the same signed app, so either can update the other. Promotion to
-production is manual in Play Console. A manual run with `publish_github_release` off only builds the
-AAB and validates it with Play (`validate_only`); nothing is released.
+## Android 发布
 
-Play rejects a versionCode it has seen, so bump `expo.android.versionCode` for every release. The
-upload fails before anything is published when the bump is missing.
+Android 的应用 ID 为 `dev.orca.app`，iOS 保持为 `com.stably.orca.mobile`。推送 `android-v<version>` 标签或手动运行 `.github/workflows/mobile-android-release.yml`，会执行以下步骤。
 
-The app checks who installed it at runtime (`modules/orca-play-store-presence`). Installed by the
-Play Store, it shows no GitHub update card and no "Check for updates" row. Otherwise it checks
-GitHub for `android-v` releases. The retired `com.stably.orca.mobile` app checks `mobile-android-v`.
+- 使用上传密钥构建 AAB，并上传到 Play 内部测试轨道。
+- 下载 Google 为该 versionCode 签名的通用 APK（`fastlane android download_signed_apk`）。其 `V3.0 Signer` 必须为 Google 的应用签名密钥，否则工作流失败。如果 APK 含有 Play 自动保护代码，例如执行许可证检查的 `com.pairip` 类，工作流也会失败。这类检查会在 Google Play 停用或无法访问的地方关闭应用，例如中国大陆。在 Play Console 的 Test and release > App integrity 中始终关闭**自动保护**。
+- 将 APK 和对应的 `.sha256` 作为 `android-v<version>` GitHub 预发布版本发布。
 
-## Protocol Version Compatibility
+从 Play 和 GitHub 安装的是同一个签名应用，可交叉更新。正式发布须在 Play Console 手动提升。手动运行且关闭 `publish_github_release` 时，只构建 AAB 并让 Play 验证（`validate_only`），不发布。
 
-Mobile and desktop talk over a versioned protocol. Because mobile updates lag desktop by 24-48h via the App Store, both sides exchange version numbers on `status.get` so a genuinely incompatible combo can hard-block instead of silently misbehaving.
+Play 会拒绝用过的 versionCode，因此每次发布都要提高 `expo.android.versionCode`。忘记更新时，上传会在发布任何内容之前失败。
 
-Constants live in two files (Metro can't resolve outside `mobile/`):
+应用在 Runtime 检查安装来源（`modules/orca-play-store-presence`）。若来自 Play Store，不显示 GitHub 更新卡片，也不显示 “Check for updates” 一行。其他安装会检查 GitHub 上的 `android-v` 版本。已退役的 `com.stably.orca.mobile` 应用检查 `mobile-android-v`。
 
-- `src/shared/remote-runtime/protocol/protocol-version.ts` — `DESKTOP_PROTOCOL_VERSION`, `MIN_COMPATIBLE_MOBILE_VERSION`
-- `mobile/src/transport/connection/protocol-version.ts` — `MOBILE_PROTOCOL_VERSION`, `MIN_COMPATIBLE_DESKTOP_VERSION`
+<a id="protocol-version-compatibility"></a>
 
-Today all four are set so `evaluateCompat` always returns `{ kind: 'ok' }` — nothing blocks. The wire format is in place to flip a switch when needed.
+## 协议版本兼容性
 
-### When to bump
+移动端和桌面端通过带版本号的协议通信。App Store 上的移动端更新比桌面端晚 24～48 小时，因此两端在 `status.get` 中交换版本号，可以直接阻止确实不兼容的组合，避免应用在无提示的情况下异常运行。
 
-Bump `DESKTOP_PROTOCOL_VERSION` (and the mobile mirror `MOBILE_PROTOCOL_VERSION` when relevant) for **breaking** changes:
+常量分布在两个文件中，因为 Metro 无法解析 `mobile/` 之外的路径。
 
-- Removed RPC method or required parameter that mobile uses
-- Changed meaning (units, nullability) of an existing field mobile reads
-- Changed encryption, framing, or auth handshake
+- `src/shared/remote-runtime/protocol/protocol-version.ts` 定义 `DESKTOP_PROTOCOL_VERSION` 和 `MIN_COMPATIBLE_MOBILE_VERSION`。
+- `mobile/src/transport/connection/protocol-version.ts` 定义 `MOBILE_PROTOCOL_VERSION` 和 `MIN_COMPATIBLE_DESKTOP_VERSION`。
 
-Do **not** bump for additive changes:
+目前这四个常量使 `evaluateCompat` 始终返回 `{ kind: 'ok' }`，不会阻止连接。传输格式已经就绪，可以按需启用检查。
 
-- New RPC methods
-- New optional fields on existing methods
-- New event types in `terminal.subscribe`
+<a id="when-to-bump"></a>
 
-Set `MIN_COMPATIBLE_MOBILE_VERSION` (kill-switch) when desktop ships a change that requires a minimum mobile version to function safely. Same for `MIN_COMPATIBLE_DESKTOP_VERSION` from the mobile side.
+### 何时提高版本
 
-When a verdict is `blocked`, `mobile/src/components/host-connection/ProtocolBlockScreen.tsx` renders a screen pointing the user at the update that clears it. When mobile is too old it opens the newest release if the installed app's update check knows one, otherwise the App Store (iOS), Google Play (Play installs) or GitHub Releases (other Android installs). When desktop is too old it opens GitHub Releases.
+有以下**破坏兼容性**的变更时，提高 `DESKTOP_PROTOCOL_VERSION`，需要时同步提高移动端的 `MOBILE_PROTOCOL_VERSION`。
 
-To exercise the block screen locally: set `MIN_COMPATIBLE_DESKTOP_VERSION = 999` in `mobile/src/transport/connection/protocol-version.ts`, rebuild, pair to any desktop. Revert before merging.
+- 移除移动端会使用的 RPC 方法或必填参数。
+- 改变移动端会读取的现有字段的含义，例如单位或可空性。
+- 改变加密、帧格式或认证握手。
 
-## Mock Server
+以下增量变更无须提高版本。
 
-Develop the mobile app without a running Orca desktop instance:
+- 新增 RPC 方法。
+- 为既有方法新增可选字段。
+- 在 `terminal.subscribe` 中新增事件类型。
+
+桌面端发布需要特定最低移动端版本才能安全工作的变更时，设置 `MIN_COMPATIBLE_MOBILE_VERSION` 作为阻断开关。移动端的 `MIN_COMPATIBLE_DESKTOP_VERSION` 同理。
+
+判定为 `blocked` 时，`mobile/src/components/host-connection/ProtocolBlockScreen.tsx` 会展示界面，引导用户更新。移动端过旧时，若已安装应用的更新检查知道最新版本，则直接打开该版本。否则，iOS 打开 App Store，Play 安装打开 Google Play，其他 Android 安装打开 GitHub Releases。桌面端过旧时打开 GitHub Releases。
+
+本地验证阻断界面时，在 `mobile/src/transport/connection/protocol-version.ts` 中设置 `MIN_COMPATIBLE_DESKTOP_VERSION = 999`，重新构建并与任意桌面端配对。合并前撤销该改动。
+
+<a id="mock-server"></a>
+
+## Mock 服务器
+
+没有运行 Orca 桌面实例时，也可以开发移动应用。
 
 ```bash
 pnpm mock-server           # starts mock WebSocket server on port 6768
 ```
 
-Connect from the app using endpoint `ws://localhost:6768` and token `mock-device-token`.
+在应用中使用端点 `ws://localhost:6768` 和令牌 `mock-device-token` 连接。
 
-### Environment variables
+<a id="environment-variables"></a>
 
-- `MOCK_NATIVE_CHAT=1` — serve the native-chat scenario (one live agent tab, empty transcript, image upload) instead of the default terminal fixtures.
-- `MOCK_FORKED_CHATS=1` — serve one workspace whose native chats include a fork, a fork of a fork, an unnamed fork and an older-build `… fork` name, across chat tabs, agent rows, Session History and the naming feed (for the fork mark).
-- `MOCK_CHAT_AGENT=omp` — with `MOCK_NATIVE_CHAT=1`, present an OMP tab and four decoded transcript messages, including a tool call and result, instead of the default Claude scenario. It deliberately omits `transcriptPath` to exercise legacy-hook readability discovery; current OMP hooks may report a path.
-- `MOCK_SERVER_KEY_FILE` — persist the server keypair across restarts so a paired device keeps its public-key pin. A missing or invalid file is re-keyed with a warning, which forces a re-pair.
+### 环境变量
 
-### Scenario control files
+- `MOCK_NATIVE_CHAT=1`：提供原生聊天场景（一个存活的 agent 标签页、空会话记录、图片上传），取代默认终端 Fixture。
+- `MOCK_FORKED_CHATS=1`：提供一个工作区，其中的原生聊天包括一个分叉、一个分叉的分叉、一个未命名分叉和一个沿用旧构建 `… fork` 名称的分叉。涵盖聊天标签页、agent 行、Session History 和命名数据流，以验证分叉标记。
+- `MOCK_CHAT_AGENT=omp`：与 `MOCK_NATIVE_CHAT=1` 同用，提供 OMP 标签页和四条已解码的会话记录消息，含工具调用和结果，取代默认 Claude 场景。该场景特意省略 `transcriptPath`，以验证从旧版钩子发现可读会话记录的逻辑。当前 OMP 钩子可能提供路径。
+- `MOCK_SERVER_KEY_FILE`：将服务器密钥对跨重启持久化，已配对设备得以继续使用固定的公钥。文件缺失或无效时会重新生成密钥并发出警告，设备必须重新配对。
 
-Read on every request, so behaviour can be flipped mid-session without a restart (a restart would re-key E2EE and force a re-pair). Write the mode into the file, or delete it for the default.
+<a id="scenario-control-files"></a>
 
-- `MOCK_SEND_MODE_FILE` (default `orca-mock-send-mode` in the system temporary directory) — `accept` (default) accepts the send, `error` fails it with `mobile_input_floor_unavailable`, anything else reports the send as rejected.
-- `MOCK_TERMINAL_LIST_MODE_FILE` (default `orca-mock-terminal-list-mode` in the system temporary directory) — `omit` returns an empty terminal list, `other` returns a list that omits the chat handle, anything else lists it.
-- `MOCK_TERMINAL_STREAM_MODE_FILE` (default `orca-mock-terminal-stream-mode` in the system temporary directory) — `dead` answers a subscribe with `subscribed` then `end` (a gone PTY), which is what exercises the rearm bound and terminal prune; anything else streams normally.
+### 场景控制文件
 
-## Connecting to Real Orca
+每个请求都会读取控制文件，因此可以在会话中途切换行为。重启会重新生成 E2EE 密钥并要求重新配对。把模式写入文件即可，删除文件则恢复默认值。
 
-1. Start Orca desktop with WebSocket transport enabled
-2. In Orca, go to Settings > Mobile and scan the QR code with this app
-3. The QR encodes the connection endpoint, device token, and TLS fingerprint
+- `MOCK_SEND_MODE_FILE`（默认为系统临时目录下的 `orca-mock-send-mode`）：`accept`（默认）接受发送，`error` 以 `mobile_input_floor_unavailable` 报错，其他值则将发送报告为拒绝。
+- `MOCK_TERMINAL_LIST_MODE_FILE`（默认为系统临时目录下的 `orca-mock-terminal-list-mode`）：`omit` 返回空终端列表，`other` 返回省略聊天句柄的列表，其他值会正常列出该句柄。
+- `MOCK_TERMINAL_STREAM_MODE_FILE`（默认为系统临时目录下的 `orca-mock-terminal-stream-mode`）：`dead` 对订阅先回 `subscribed`、再回 `end`，模拟 PTY 已消失，覆盖重新订阅次数限制和终端清理。其他值正常推流。
 
-## Project Structure
+<a id="connecting-to-real-orca"></a>
+
+## 连接真实 Orca
+
+1. 启动 Orca 桌面端并启用 WebSocket 传输。
+2. 在 Orca 中进入 Settings > Mobile，用本应用扫描二维码。
+3. 二维码中包含连接端点、设备令牌和 TLS 指纹。
+
+<a id="project-structure"></a>
+
+## 项目结构
 
 ```
 mobile/
