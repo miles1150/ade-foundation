@@ -1,17 +1,21 @@
-# Live remote freeze repros
+<a id="live-remote-freeze-repros"></a>
 
-Two harnesses for bulk-open / reconnect freeze repros on large paired remotes:
+# 复现在线远程环境卡顿
 
-| Harness                               | Realism                                                               | Purpose                              |
-| ------------------------------------- | --------------------------------------------------------------------- | ------------------------------------ |
-| **Realistic** (preferred for stories) | Idle + flood backlog → wake/reconnect-like refresh → human-paced open | Models overnight/return/restart      |
-| **Bulk parallel** (stress amp)        | Concurrent `terminal switch`                                          | Forces hard freeze for load ceilings |
+用于复现大型配对远程环境中批量打开会话或重连时卡顿的两套工具：
 
-## Prerequisites
+| 工具 | 场景模拟方式 | 用途 |
+| --- | --- | --- |
+| **真实场景**（复现用户经历时优先选用） | 空闲时累积大量输出 → 模拟唤醒或重连后的刷新 → 以人工操作节奏打开会话 | 模拟隔夜闲置、返回操作和重启后的场景 |
+| **批量并行**（放大压力） | 并发执行 `terminal switch` | 触发严重卡顿，测量负载上限 |
 
-1. **Desktop Orca running** (`orca status --json`).
-2. A **large paired remote** (many worktrees / agent terminals). Lab fleets often have ~60 worktrees and 100+ terminals.
-3. Repo checkout with these scripts.
+<a id="prerequisites"></a>
+
+## 前置条件
+
+1. **桌面端 Orca 正在运行**（`orca status --json`）。
+2. 有一个**大型配对远程环境**，包含大量 Worktree 和代理终端。实验室环境通常有约 60 个 Worktree 和 100 个以上的终端。
+3. 已检出包含这些脚本的仓库。
 
 ```bash
 orca environment list --json
@@ -21,9 +25,11 @@ orca terminal list --environment <name> --json | head
 
 ---
 
-## A. Realistic repro (preferred)
+<a id="a-realistic-repro-preferred"></a>
 
-Story: remotes keep streaming while the user is away; user returns (optionally after wake/reconnect-like refresh) and opens sessions one-by-one.
+## A. 真实场景复现（优先选用）
+
+用户离开期间远程代理持续输出。用户回来后逐个打开会话，也可以先模拟唤醒或重连后的刷新。
 
 ```bash
 # Idle + human-paced open
@@ -51,68 +57,74 @@ ORCA_FREEZE_OPEN_COUNT=30 \
 pnpm run repro:live-remote-realistic-freeze
 ```
 
-Or: `node config/scripts/diagnostics/remote-freeze/live-remote-realistic-freeze-repro.mjs`
+也可以运行 `node config/scripts/diagnostics/remote-freeze/live-remote-realistic-freeze-repro.mjs`。
 
-### Scenarios
+<a id="scenarios"></a>
 
-| `ORCA_FREEZE_SCENARIO`        | Models                                                                                        |
-| ----------------------------- | --------------------------------------------------------------------------------------------- |
-| `idle-backlog-open`           | User away while agents stream; returns and opens sessions                                     |
-| `idle-backlog-reconnect-open` | Same + parallel status/worktree/terminal refresh (wake/reconnect client storm)                |
-| `restart-proxy`               | `orca open` + refresh storm + open (post-restart discovery; no process kill)                  |
-| `lockup-storm`                | Idle + flood + reconnect + **concurrent** open fan-out + **mid-storm `orca status` watchdog** |
+### 场景
 
-### Realistic knobs
+| `ORCA_FREEZE_SCENARIO` | 模拟行为 |
+| --- | --- |
+| `idle-backlog-open` | 用户离开时代理继续输出，用户回来后打开会话 |
+| `idle-backlog-reconnect-open` | 在上述场景中并行刷新状态、Worktree 和终端信息，模拟唤醒或重连时客户端请求集中到达 |
+| `restart-proxy` | `orca open`、集中刷新并打开会话，模拟重启后重新发现会话，无须终止进程 |
+| `lockup-storm` | 空闲期间大量输出，随后重连并**并发**打开多个会话，同时持续用 **`orca status` 监测**响应 |
 
-| Variable                          | Default             | Meaning                                                           |
-| --------------------------------- | ------------------- | ----------------------------------------------------------------- |
-| `ORCA_FREEZE_ENV`                 | `paired-remote`     | Paired remote environment name                                    |
-| `ORCA_FREEZE_SCENARIO`            | `idle-backlog-open` | See table above                                                   |
-| `ORCA_FREEZE_CREATE`              | `0`                 | New flood terminals; mutation requires an explicit positive value |
-| `ORCA_FREEZE_IDLE_MS`             | `45000`             | Time “away” while floods run                                      |
-| `ORCA_FREEZE_OPEN_COUNT`          | `20`                | Sessions to open after return                                     |
-| `ORCA_FREEZE_PACE_MS`             | `250`               | Base delay between opens (human pace)                             |
-| `ORCA_FREEZE_PACE_JITTER_MS`      | `150`               | Random extra delay                                                |
-| `ORCA_FREEZE_SOFT_MS` / `HARD_MS` | 2000 / 5000         | Thresholds                                                        |
+<a id="realistic-knobs"></a>
 
-### Lab results (2026-07-31, client 1.4.163 / remote 1.4.163-rc.0)
+### 真实场景参数
 
-| Scenario                                           | create | idle   | open           | peak                                                 | Signal                                                                    |
-| -------------------------------------------------- | ------ | ------ | -------------- | ---------------------------------------------------- | ------------------------------------------------------------------------- |
-| idle-backlog-open                                  | 6      | 45s    | 24             | **1.7s** max open                                    | none (&lt; soft)                                                          |
-| **idle-backlog-reconnect-open**                    | 10     | 60s    | 40             | **11.0s** max open; reconnect refresh **3.6s**       | **HARD (recovered)**                                                      |
-| **restart-proxy**                                  | 0      | 20s    | 30             | **11.2s** max open                                   | **HARD (recovered)**                                                      |
-| **lockup-storm** (parallel open + overlap refresh) | 12–16  | 45–60s | 64–80 @ p20–32 | **27–35s** batches; some `Terminal reveal timed out` | **HARD stalls + reveal timeouts; app still answers `orca status` ~150ms** |
+| 变量 | 默认值 | 含义 |
+| --- | --- | --- |
+| `ORCA_FREEZE_ENV` | `paired-remote` | 配对远程环境的名称 |
+| `ORCA_FREEZE_SCENARIO` | `idle-backlog-open` | 见上表 |
+| `ORCA_FREEZE_CREATE` | `0` | 新建持续产生大量输出的终端数。须显式传入正数才会改动环境 |
+| `ORCA_FREEZE_IDLE_MS` | `45000` | 模拟用户离开、终端持续输出的时长 |
+| `ORCA_FREEZE_OPEN_COUNT` | `20` | 用户回来后打开的会话数 |
+| `ORCA_FREEZE_PACE_MS` | `250` | 相邻两次打开之间的基础间隔，模拟手动操作 |
+| `ORCA_FREEZE_PACE_JITTER_MS` | `150` | 随机附加延迟 |
+| `ORCA_FREEZE_SOFT_MS` / `HARD_MS` | 2000 / 5000 | 轻度与严重卡顿的阈值 |
 
-### Full-app forever freeze?
+<a id="lab-results-2026-07-31-client-14163--remote-14163-rc0"></a>
 
-**Not observed** under CLI-driven escalation (including mid-storm status watchdog).
+### 实验室结果（2026-07-31，客户端 1.4.163 / 远程端 1.4.163-rc.0）
 
-Latest lockup-storm with watchdog (2026-07-31):
+| 场景 | 新建终端数 | 空闲时长 | 打开会话数 | 峰值 | 检测结果 |
+| --- | --- | --- | --- | --- | --- |
+| idle-backlog-open | 6 | 45 秒 | 24 | 单次最长 **1.7 秒** | 未达轻度卡顿阈值 |
+| **idle-backlog-reconnect-open** | 10 | 60 秒 | 40 | 单次最长 **11.0 秒**，重连刷新 **3.6 秒** | **严重卡顿，已恢复** |
+| **restart-proxy** | 0 | 20 秒 | 30 | 单次最长 **11.2 秒** | **严重卡顿，已恢复** |
+| **lockup-storm**（并行打开会话，刷新请求重叠） | 12–16 | 45–60 秒 | 64–80，并发度 20–32 | 各批次 **27–35 秒**，部分报 `Terminal reveal timed out` | **严重卡顿，部分终端显示超时；应用仍可在约 150 毫秒内响应 `orca status`** |
 
-| Field                       | Value                               |
-| --------------------------- | ----------------------------------- |
-| `foreverUiLockupObserved`   | **false**                           |
-| Mid-storm status samples    | **95**, max **~631ms**, **0 hangs** |
-| Peak open/batch             | **~34s** (recovered hard stall)     |
-| `Terminal reveal timed out` | yes (under fan-out)                 |
-| Post-storm `orca status`    | **~113ms**                          |
-| Force Quit required         | **no**                              |
+<a id="full-app-forever-freeze"></a>
 
-Bar for full-app freeze in the harness: continuous **≥30s** window where `orca status` hangs/fails or stays ≥15s slow (`evaluateFullAppFreeze` / `foreverUiLockupObserved`).
-CLI spawn failures are reported as harness infrastructure errors, not product freezes.
+### 整个应用会永久卡死吗？
 
-What we **do** reproduce: severe multi-second / multi-tens-of-seconds stalls + flaky reveal.
-What we **do not**: UI dead forever until Force Quit. That likely needs **real OS sleep/wake**, **renderer React #185**, or a path status RPC does not share with the frozen surface.
+CLI 驱动的逐级加压测试中，**未观察到**整个应用永久卡死。测试在集中请求期间也持续检查状态。
 
-| Exit | Meaning                                                                         |
-| ---- | ------------------------------------------------------------------------------- |
-| 0    | no freeze                                                                       |
-| 1    | soft (≥2s recovered)                                                            |
-| 2    | hard stall ≥5s **but recovered**                                                |
-| 4    | permanentLockup heuristic (timeouts/fail-rate; check `foreverUiLockupObserved`) |
-| 5    | **full-app forever freeze** (status unhealthy ≥ forever window)                 |
-| 3    | harness error                                                                   |
+最近一次带状态监测的 lockup-storm（2026-07-31）：
+
+| 字段 | 值 |
+| --- | --- |
+| `foreverUiLockupObserved` | **false** |
+| 集中请求期间的状态采样 | **95** 次，最长 **约 631 毫秒**，**0 次挂起** |
+| 打开操作或批次峰值 | **约 34 秒**（严重卡顿，已恢复） |
+| `Terminal reveal timed out` | 有，发生在并发打开时 |
+| 请求集中到达之后的 `orca status` 响应 | **约 113 毫秒** |
+| 是否需要强制退出 | **否** |
+
+工具判定整个应用卡死的条件是：在连续 **至少 30 秒**的观察窗口中，`orca status` 挂起、失败，或一直慢到至少 15 秒才有响应（`evaluateFullAppFreeze` / `foreverUiLockupObserved`）。CLI 启动失败会报告为测试基础设施错误。
+
+已复现持续数秒乃至数十秒的严重卡顿，以及终端偶发无法显示（Flaky）。尚未复现 UI 一直无响应，直到强制退出的情况。后者可能需要**真实的操作系统休眠与唤醒**、**渲染端 React #185**，或卡在一条与状态 RPC 不共用的路径上。
+
+| 退出码 | 含义 |
+| --- | --- |
+| 0 | 无卡顿 |
+| 1 | 轻度卡顿（≥2 秒，已恢复） |
+| 2 | 严重卡顿（≥5 秒，**已恢复**） |
+| 4 | 命中 `permanentLockup` 启发式判定（依据超时或失败率，另查 `foreverUiLockupObserved`） |
+| 5 | **整个应用永久卡死**（状态异常持续达到判定窗口） |
+| 3 | 测试工具错误 |
 
 ```bash
 # Full-app freeze attempt (watchdog on)
@@ -123,15 +135,17 @@ ORCA_FREEZE_ENV=paired-remote ORCA_FREEZE_SCENARIO=lockup-storm \
 # Expect exit 2 (recovered hard) unless foreverUiLockupObserved becomes true
 ```
 
-**Interpretation:** Pure sequential open after idle stays under 2s. **Wake/reconnect-style refresh + open** (or concurrent fan-out) produces **recovered hard stalls**. True permanent lockup remains unproven with CLI-only levers.
+**结果解读。** 空闲后只按顺序打开会话，耗时保持在 2 秒以内。模拟唤醒或重连刷新后再打开，或并发打开多个会话时，会出现**可恢复的严重卡顿**。仅用 CLI 能施加的操作，尚未证实应用会永久卡死。
 
-Reports: `test-results/freeze-repro/live-realistic-freeze-<env>-<scenario>.json`
+报告位于 `test-results/freeze-repro/live-realistic-freeze-<env>-<scenario>.json`。
 
 ---
 
-## B. Stress amp (bulk parallel)
+<a id="b-stress-amp-bulk-parallel"></a>
 
-Artificial concurrency lever; still useful for ceilings / CI stress.
+## B. 压力放大（批量并行）
+
+人为增加并发，适合测量负载上限或在 CI 中进行压力测试。
 
 ```bash
 ORCA_FREEZE_ENV=paired-remote \
@@ -141,56 +155,63 @@ ORCA_FREEZE_PARALLEL=16 \
 pnpm run repro:live-remote-bulk-open-freeze
 ```
 
-Lab: sequential soft ~3.3–3.9s; **parallel=16 → ~20s HARD**.
+实验室结果：顺序打开时出现约 3.3–3.9 秒的轻度卡顿，**并发度为 16 时出现约 20 秒的严重卡顿**。
 
 ---
 
-## Exit codes (both harnesses)
+<a id="exit-codes-both-harnesses"></a>
 
-| Code | Meaning                           |
-| ---- | --------------------------------- |
-| 0    | No freeze signal under thresholds |
-| 1    | Soft freeze (peak ≥ 2s)           |
-| 2    | **Hard freeze (peak ≥ 5s)**       |
-| 3    | Harness failure                   |
+## 退出码（两套工具通用）
 
----
-
-## Product fix (concurrent host-focus storms)
-
-Generation-aware **latest-wins single-flight** for exclusive host focus:
-
-| Layer    | Module                                                                             |
-| -------- | ---------------------------------------------------------------------------------- |
-| Runtime  | `TerminalFocusNavigationCoalescer` via `OrcaRuntimeService.focusTerminal`          |
-| Contract | `RuntimeTerminalFocus.navigated?: boolean` — `false` when superseded / nav skipped |
-
-**In scope:** concurrent `terminal.focus` / bulk-switch storms.
-**Residual:** sequential soft freezes; reconnect/wake metadata storms — need cheaper activation + scan bounding, not only focus coalescing.
-
-## Files
-
-| Path                                                                                | Role                               |
-| ----------------------------------------------------------------------------------- | ---------------------------------- |
-| `config/scripts/diagnostics/remote-freeze/live-remote-realistic-freeze-repro.mjs`   | Naturalistic harness               |
-| `config/scripts/diagnostics/remote-freeze/live-remote-bulk-open-freeze-repro.mjs`   | Parallel stress harness            |
-| `config/scripts/diagnostics/remote-freeze/live-remote-freeze-rpc.mjs`               | Cross-platform bounded CLI runner  |
-| `config/scripts/diagnostics/remote-freeze/live-remote-bulk-open-freeze-metrics.mjs` | Shared thresholds / handle extract |
-| `src/main/runtime/terminal/focus/terminal-focus-navigation-coalescer.ts`            | Host focus single-flight           |
-| `pnpm run repro:live-remote-realistic-freeze`                                       | package entry                      |
-| `pnpm run repro:live-remote-bulk-open-freeze`                                       | package entry                      |
+| 退出码 | 含义 |
+| --- | --- |
+| 0 | 未达到卡顿阈值 |
+| 1 | 轻度卡顿（峰值 ≥ 2 秒） |
+| 2 | **严重卡顿（峰值 ≥ 5 秒）** |
+| 3 | 测试工具失败 |
 
 ---
 
-## Safety
+<a id="product-fix-concurrent-host-focus-storms"></a>
 
-- Both harnesses default to `ORCA_FREEZE_CREATE=0`. A positive value creates persistent, high-output remote terminals; use it only on an isolated target you can clean up.
-- `restart-proxy` does **not** kill Orca; it runs `orca open` + refresh RPCs only.
-- Manual capture if UI fully freezes: `sample Orca 5 -file ~/Desktop/orca-freeze-sample.txt`
+## 产品修复（集中并发切换宿主机焦点）
 
-The scripts honor `ORCA_CLI_COMMAND`, then use `orca-dev` in a dev runtime, `orca-ide` on Linux, and `orca` elsewhere.
+宿主机焦点操作必须独占执行。现在通过代次跟踪，合并并发请求，按最新请求决定导航：
 
-PowerShell equivalent for the first example:
+| 层 | 模块 |
+| --- | --- |
+| Runtime | `OrcaRuntimeService.focusTerminal` 调用 `TerminalFocusNavigationCoalescer` |
+| 接口约定 | `RuntimeTerminalFocus.navigated?: boolean`，被后续请求取代或跳过导航时为 `false` |
+
+**覆盖范围**为并发 `terminal.focus` 或批量切换请求集中到达的场景。顺序操作时的轻度卡顿，以及重连或唤醒时涌入的大量元数据请求仍需处理。这类场景还需要降低激活成本并限制扫描范围。
+
+<a id="files"></a>
+
+## 文件
+
+| 路径 | 用途 |
+| --- | --- |
+| `config/scripts/diagnostics/remote-freeze/live-remote-realistic-freeze-repro.mjs` | 真实场景复现工具 |
+| `config/scripts/diagnostics/remote-freeze/live-remote-bulk-open-freeze-repro.mjs` | 并行压力测试工具 |
+| `config/scripts/diagnostics/remote-freeze/live-remote-freeze-rpc.mjs` | 有执行限制的跨平台 CLI 运行器 |
+| `config/scripts/diagnostics/remote-freeze/live-remote-bulk-open-freeze-metrics.mjs` | 共用阈值和句柄提取 |
+| `src/main/runtime/terminal/focus/terminal-focus-navigation-coalescer.ts` | 宿主机焦点请求合并与单次执行 |
+| `pnpm run repro:live-remote-realistic-freeze` | 包脚本入口 |
+| `pnpm run repro:live-remote-bulk-open-freeze` | 包脚本入口 |
+
+---
+
+<a id="safety"></a>
+
+## 安全事项
+
+- 两套工具默认使用 `ORCA_FREEZE_CREATE=0`。设为正数会在远程环境创建持续存在且大量输出的终端，只能在可清理的隔离目标上使用。
+- `restart-proxy` 仅执行 `orca open` 和刷新相关的 RPC，**不会**终止 Orca。
+- 如果 UI 完全卡死，手动采集样本：`sample Orca 5 -file ~/Desktop/orca-freeze-sample.txt`。
+
+脚本优先使用 `ORCA_CLI_COMMAND`。若未设置，开发 Runtime 用 `orca-dev`，Linux 用 `orca-ide`，其他环境用 `orca`。
+
+第一个示例的 PowerShell 写法：
 
 ```powershell
 $env:ORCA_FREEZE_ENV = 'paired-remote'

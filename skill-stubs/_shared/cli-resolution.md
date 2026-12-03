@@ -2,44 +2,21 @@
 
 <!-- block: resolver -->
 
-## Resolve the CLI for this session
+<a id="resolve-the-cli-for-this-session"></a>
 
-Choose the executable once and reuse it for every later command:
+## 确定本会话使用的 CLI
 
-- If the `ORCA_CLI_COMMAND` environment variable is set, use its value. Orca exports it
-  in sessions it starts when it knows their executable, such as WSL terminals and agent
-  chats.
-- Otherwise, in a dev checkout whose session exposes `ORCA_DEV_REPO_ROOT`, use `orca-dev`.
-- Otherwise, on Linux outside an Orca-managed terminal, use `orca-ide`. Never run bare
-  `orca` there — outside Orca's terminals it normally resolves to the
-  GNOME Orca screen reader (`/usr/bin/orca`) and starts speech on the user's machine.
-- Otherwise, use `orca`.
+选定可执行文件后，后续命令都用同一个：
 
-Below, `ORCA` is a placeholder for the executable you resolved. Substitute it before
-running anything; do not create a shell variable or run `ORCA` literally. This works the
-same way in POSIX shells, PowerShell, and cmd.exe.
+- 如果设置了环境变量 `ORCA_CLI_COMMAND`，使用它的值。Orca 启动 WSL 终端或代理聊天等会话时，如果已知对应的可执行文件，就会导出该变量。
+- 否则，如果在开发检出目录中，且会话设置了 `ORCA_DEV_REPO_ROOT`，用 `orca-dev`。
+- 否则，如果在 Linux 上且当前终端不由 Orca 管理，用 `orca-ide`。在 Orca 管理范围之外，直接执行 `orca` 通常会调用 GNOME 的 Orca 屏幕阅读器（`/usr/bin/orca`），导致机器朗读，因此切勿直接执行。
+- 其他情况用 `orca`。
 
-If the selected executable cannot run, report its exact error and stop. Do not fall through
-to another executable, which could silently target a different Orca build. Exception: on
-Windows, when `ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Orca supplied the
-executable), a sandboxed shell that reports it as not recognized or access denied before
-Orca itself runs cannot read Orca's install. Re-run that command, and later Orca commands,
-with escalated permissions before giving up.
+下文以 `ORCA` 指代你选定的可执行文件。运行前直接替换这个占位符，无需创建 shell 变量，也不要原样运行 `ORCA`。POSIX shell、PowerShell 和 cmd.exe 均适用。
+
+如果选定的可执行文件无法运行，报告原始错误并停止。切勿尝试其他可执行文件，以免在不知情的情况下操作不同版本的 Orca。Windows 上有一种例外：如果设置了 `ORCA_CLI_COMMAND` 或 `ORCA_TERMINAL_HANDLE`（表明 Orca 提供了可执行文件），且受沙盒限制的 shell 因无法读取 Orca 的安装目录而报找不到命令或访问被拒绝，请先在提升权限后重试该命令，后续 Orca 命令也使用提升后的权限。若仍无法运行，再报告错误并停止。
 
 <!-- block: no-guessing -->
 
-Run `skills get` as shown, without `--json`: `--json` packs the guide into one escaped line.
-If your tool cuts the middle out of the guide, read only the missing line range rather than
-loading the whole guide again. Prefer `--json` for other commands. Use the selected
-executable's `--help` for commands or flags the guide does not cover. A
-`runtime_unavailable` error is usually transient while Orca is busy or restarting: wait a
-few seconds and retry the command. Before retrying a command that changes something, check
-whether it already took effect, and reuse any request ID the error names. `ORCA open` can
-bring Orca's window to the front over the user's work, so never run it to retry a failed
-command. Run it only when the user asks, or when Orca is really not running:
-`ORCA status --json` reports `result.app.running: false` and no `result.app.restarting`, or every command, `ORCA status`
-included, still cannot connect after about 30 seconds of retries. If a command fails with
-`runtime_access_denied`, your sandbox blocked the connection: re-run it with escalated
-permissions, and do not run `ORCA open` or restart Orca. If `skills get` is unknown, explain
-that updating Orca restores the guide; use `--help` for read-only discovery and do not guess
-unsupported commands.
+按示例运行 `skills get`，省略 `--json`，因为该参数会把指南压成一行转义文本。如果工具截掉了指南中间的内容，只读取缺失的行即可，无需重新加载全文。其他命令优先使用 `--json`。对于指南未覆盖的命令或参数，请查看所选可执行文件的 `--help`。Orca 忙碌或正在重启时，偶尔会短暂返回 `runtime_unavailable`。等几秒后重试即可。如果要重试会修改状态的命令，先检查它是否已经生效，并复用错误中给出的请求 ID。`ORCA open` 可能把 Orca 窗口置于前台，遮挡用户正在使用的窗口。切勿用它重试失败的命令。只有用户要求打开 Orca，或确认 Orca 已停止运行时才执行它。确认条件为 `ORCA status --json` 返回 `result.app.running: false` 且没有 `result.app.restarting`，或经过约 30 秒的重试后，所有命令（包括 `ORCA status`）仍无法连接。命令返回 `runtime_access_denied` 时，说明连接被沙盒拦截。请提升权限后重新执行该命令，切勿执行 `ORCA open` 或重启 Orca。如果 CLI 不识别 `skills get`，说明更新 Orca 即可恢复指南。此时用 `--help` 进行只读查询，切勿猜测未受支持的命令。
