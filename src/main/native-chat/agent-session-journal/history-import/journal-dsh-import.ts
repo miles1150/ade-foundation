@@ -3,7 +3,7 @@ import {
   isSupportedDshSessionVersion,
   parseDshSessionHeader,
   type DshSessionHeader
-} from '../../../dsh/dsh-session-transcript'
+} from '../../../ai-vault/scanners/dsh/dsh-session-transcript'
 import { dshSessionIdFromFilePath } from '../../../../shared/dsh-session-log'
 import { parseJsonObject } from '../../../ai-vault/parsing/session-json-object'
 import type { JournalPayloadLimits } from '../item-lifecycle/journal-payload-bounds'

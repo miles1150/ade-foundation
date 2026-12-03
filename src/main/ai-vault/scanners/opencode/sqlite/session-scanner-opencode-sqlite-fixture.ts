@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import SyncDatabase from '../../../../sqlite/sync-database'
-import { V2_SESSION_TABLE } from '../../../../opencode-usage/opencode-usage-sqlite-fixture'
+import { V2_SESSION_TABLE } from './opencode-sqlite-test-schema'
 
 // Mirror the full OpenCode 1.17.x schema so column probes exercise real layouts.
 

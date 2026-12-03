@@ -13,7 +13,6 @@ import type { UsagePercentageDisplay } from '../agent-usage/display/usage-percen
 import type { StatusBarUsageMode } from '../status-bar/status-bar-usage-mode'
 import type { StatusBarUsageFormat } from '../status-bar/status-bar-usage-format'
 import type { PersistedTrustedOrcaHooks } from '../workspace-setup/orca-yaml-hook-types'
-import type { CustomPet } from '../pets/pet-types'
 import type {
   AgentActivityDisplayMode,
   ManualRepoOrderEntry,
@@ -305,13 +304,13 @@ export type PersistedUIState = {
   /** Active pet id (bundled id or custom UUID); unknown ids fall back to the default on read so a removed custom pet doesn't blank the overlay. */
   petId?: string
   /** Metadata index for user-uploaded pet images; bytes live under legacy userData/sidekicks/custom/. */
-  customPets?: CustomPet[]
+  customPets?: Record<string, unknown>[]
   /** Pet overlay size in CSS pixels (square); clamped to [PET_SIZE_MIN, PET_SIZE_MAX] on read. */
   petSize?: number
   /** Legacy keys from before the sidekick -> pet rename; read only during migration, new writes use pet* above. */
   sidekickVisible?: boolean
   sidekickId?: string
-  customSidekicks?: CustomPet[]
+  customSidekicks?: Record<string, unknown>[]
   sidekickSize?: number
   /** Page-position state for Tasks: only transient tabs/searches (source/repo/team/project selections use their own settings paths). */
   taskResumeState?: TaskResumeState

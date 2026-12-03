@@ -27,7 +27,6 @@ import {
   getSetupGuideProgressReady,
   getSetupScriptProbeSignature
 } from './setup-guide-progress-readiness'
-import { useSetupGuideComputerUsePermissions } from './setup-guide-computer-use-permissions'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import {
   readSetupScriptProbeCache,
@@ -71,7 +70,7 @@ export function useSetupGuideProgress(
     readSetupScriptProbeCache,
     readSetupScriptProbeCache
   )
-  const computerUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.computerUse)
+  const computerUseBlocked = true
   const browserUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
   const skillOptions = {
     enabled: shouldRefreshCoreState && activeSkillRuntime.enabled,
@@ -190,13 +189,10 @@ export function useSetupGuideProgress(
     }
   }, [orderedGitRepos, settings, setupScriptProbeSignature, shouldRefreshCoreState])
 
-  const shouldReadComputerUsePermissions =
-    shouldRefreshCoreState && !computerUseBlocked && computerUseSkillInstalled
-  const {
-    ready: computerUsePermissionsReady,
-    checked: computerUsePermissionStatusChecked,
-    unavailable: computerUseUnavailable
-  } = useSetupGuideComputerUsePermissions(shouldReadComputerUsePermissions)
+  const shouldReadComputerUsePermissions = false
+  const computerUsePermissionsReady = false
+  const computerUsePermissionStatusChecked = false
+  const computerUseUnavailable = false
 
   const taskSourceStatus = deriveIntegrationConnectionStatus({
     preflightStatus,

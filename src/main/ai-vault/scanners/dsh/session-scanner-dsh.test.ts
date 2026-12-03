@@ -3,8 +3,6 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { constants, zstdCompressSync } from 'node:zlib'
 import { afterEach, describe, expect, it } from 'vitest'
-import { selectDshCanonicalGenerationFiles } from '../../../../shared/dsh-session-log'
-import { dshEncodedCwdBucket } from '../../../dsh/dsh-transcript-import'
 import {
   createSessionParseStats,
   parseAgentSessionFileCached
@@ -215,22 +213,6 @@ describe('DSH session scanner and journal import', () => {
       MAX_LEGACY_IMPORT_RETAINED_BYTES
     )
     expect(wrongFolder.ok).toBe(false)
-  })
-
-  it('selects the highest canonical generation per session directory without falling back past a newer generation', () => {
-    const selected = selectDshCanonicalGenerationFiles([
-      { path: '/home/u/.dsh/sessions/--a--/s1/session.jsonl.zstd', mtimeMs: 100 },
-      { path: '/home/u/.dsh/sessions/--a--/s1/session.v3.jsonl.zstd', mtimeMs: 200 },
-      { path: '/home/u/.dsh/sessions/--a--/s1/session.v4.jsonl.zstd', mtimeMs: 150 },
-      { path: '/home/u/.dsh/sessions/--a--/s2/session.v4.jsonl', mtimeMs: 300 },
-      { path: '/home/u/.dsh/sessions/--a--/s2/session.v5.jsonl.zstd', mtimeMs: 250 }
-    ])
-    expect(selected.map((file) => file.path).sort()).toEqual([
-      '/home/u/.dsh/sessions/--a--/s1/session.v4.jsonl.zstd',
-      '/home/u/.dsh/sessions/--a--/s2/session.v5.jsonl.zstd'
-    ])
-    expect(dshEncodedCwdBucket('/Users/a b/my repo')).toBe('--Users-a~0020b-my~0020repo--')
-    expect(dshEncodedCwdBucket('C:\\Users\\dev\\my repo')).toBe('--C-Users-dev-my~0020repo--')
   })
 
   it('resumes appended concatenated zstd frames incrementally without reparsing earlier frames', async () => {

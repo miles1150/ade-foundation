@@ -1,10 +1,6 @@
 import { parentPort } from 'node:worker_threads'
 import { scanClaudeUsageFiles } from '../../claude-usage/scanner'
 import { scanCodexUsageFiles } from '../../codex-usage/scanner'
-import { scanOpenCodeUsageDatabases } from '../../opencode-usage/scanner'
-import { scanMuseUsageFiles } from '../../muse-usage/scanner'
-import { normalizeMuseUsagePersistedFiles } from '../../muse-usage/persisted-file-normalization'
-import { normalizeOpenCodeUsagePersistedDatabases } from '../../opencode-usage/persisted-database-normalization'
 import {
   readClaudeUsageSourceCache,
   splitClaudeUsageCacheFile,
@@ -12,8 +8,6 @@ import {
   writeClaudeUsageSourceCache
 } from '../../claude-usage/persisted-source-cache'
 import type { CodexUsagePersistedFile } from '../../codex-usage/types'
-import type { OpenCodeUsagePersistedDatabase } from '../../opencode-usage/types'
-import type { MuseUsagePersistedFile } from '../../muse-usage/types'
 import type {
   UsageScanWorkerProgress,
   UsageScanWorkerRequest,
@@ -32,7 +26,6 @@ import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger
 installWorkerSendLedger('orca-usage-scan')
 
 // #20940: serial history/SQLite scans stay off main; imports must remain Electron-free (plain-node-entry-guard).
-// OpenCode WSL overrides can fork a transcript sidecar. Worker teardown only closes IPC; the sidecar exits on disconnect. Future children need explicit ownership if disconnect does not stop them. Sidecars restart per worker lifecycle.
 
 if (!parentPort) {
   throw new Error('Usage scan worker must run with a parent port.')
@@ -112,39 +105,6 @@ async function runScan(
       return {
         operation: 'scan',
         providerId: 'codex',
-        sessions: result.sessions,
-        dailyAggregates: result.dailyAggregates
-      }
-    }
-    case 'opencode': {
-      const result = await scanOpenCodeUsageDatabases(
-        request.worktrees,
-        normalizeOpenCodeUsagePersistedDatabases(
-          await readUsageSourceCache<OpenCodeUsagePersistedDatabase>(request.sourceCache)
-        ),
-        onFilesScanned,
-        request.accountDataDirs
-      )
-      await persistSourceCache(request.sourceCache, result.processedDatabases)
-      return {
-        operation: 'scan',
-        providerId: 'opencode',
-        sessions: result.sessions,
-        dailyAggregates: result.dailyAggregates
-      }
-    }
-    case 'muse': {
-      const result = await scanMuseUsageFiles(
-        request.worktrees,
-        normalizeMuseUsagePersistedFiles(
-          await readUsageSourceCache<MuseUsagePersistedFile>(request.sourceCache)
-        ),
-        onFilesScanned
-      )
-      await persistSourceCache(request.sourceCache, result.processedFiles)
-      return {
-        operation: 'scan',
-        providerId: 'muse',
         sessions: result.sessions,
         dailyAggregates: result.dailyAggregates
       }

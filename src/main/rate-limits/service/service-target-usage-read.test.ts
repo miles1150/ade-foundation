@@ -18,11 +18,6 @@ vi.mock('../providers/codex/codex-fetcher', () => ({
 vi.mock('../providers/grok/grok-auth', () => ({
   readGrokAuthSession: () => ({ status: 'missing' })
 }))
-vi.mock('../../minimax/minimax-cookie-store', () => ({
-  hasMiniMaxSessionCookie: async () => false
-}))
-vi.mock('../../minimax/minimax-api-key-store', () => ({ hasMiniMaxApiKey: async () => false }))
-vi.mock('../../zcode/zcode-plan-api-key-store', () => ({ hasZcodePlanApiKey: async () => false }))
 
 function ok(provider: 'claude' | 'codex', usedPercent: number): ProviderRateLimits {
   return {

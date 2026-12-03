@@ -1,6 +1,4 @@
 import { AcpRpcError } from '../transport/acp-errors'
-import type { AcpStructuredConnection } from '../process/acp-structured-connection'
-import { GROK_TEXT_TASK_ENV } from '../../grok/grok-text-task'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import type { AcpStructuredSessionAdapterDeps } from '../session/acp-structured-session-adapter-deps'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
@@ -61,34 +59,6 @@ export async function cleanupAcpTextTaskProtocol(
   } catch (error) {
     logger?.warn('Naming helper protocol cleanup failed', { scope: 'acp-text-task', error })
   }
-}
-
-export function acpTextTaskArgs(spec: AcpLaunchSpec): string[] {
-  const args = spec.args({ fullAccess: false, pluginDirs: [] })
-  if (spec.agent === 'grok') {
-    args.splice(1, 0, '--no-leader')
-    args.unshift('--permission-mode', 'default')
-  }
-  return args
-}
-
-export function acpTextTaskEnv(
-  agent: AcpLaunchSpec['agent'],
-  env: Record<string, string>
-): Record<string, string> {
-  return agent === 'grok' ? { ...env, ...GROK_TEXT_TASK_ENV } : env
-}
-
-export function cleanupGrokTextTaskSession(
-  server: AcpStructuredConnection,
-  sessionId: string,
-  cwd: string | undefined,
-  logger: AcpStructuredSessionAdapterDeps['logger']
-): Promise<void> {
-  return cleanupAcpTextTaskProtocol(
-    () => server.requestSessionFreeExtension('_x.ai/session/delete', { sessionId, cwd }, 2_000),
-    logger
-  )
 }
 
 export function rejectAcpTextTaskWork(failed: AbortController): never {

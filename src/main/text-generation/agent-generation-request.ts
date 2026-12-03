@@ -22,7 +22,6 @@ import { codexUnavailableModelRetryPlan } from './failures/codex-unavailable-mod
 import { runLocalPlanForAgent } from './execution/source-control-local-generation'
 import { managedGenerationBinary } from './execution/managed-generation-binary'
 import { runCancelableLocalGeneration } from './execution/source-control-generation-lanes'
-import { runOpenCodeTextTask } from '../opencode/text-tasks/opencode-text-task'
 import { cleanAgentAnswer, emptyResultFailure } from './failures/source-control-agent-failure'
 import { runRemoteSourceControlPlan } from './execution/source-control-remote-generation'
 import type {
@@ -95,24 +94,14 @@ export async function runGenerationRequest(input: {
           target: input.target,
           operation: input.operation
         })
-      : plan.openCodeTask
-        ? runOpenCodeTextTask({
-            plan: plainPlan(plan),
-            target: input.target,
-            operation: input.operation,
-            spawnAgent: input.spawnAgent,
-            shouldExecute: input.shouldExecute,
-            legacyVariantFlag:
-              input.params.agentId === 'opencode' && input.operation !== 'jira-issue-summary'
-          })
-        : runLocalPlanForAgent({
-            agentId: input.params.agentId,
-            plan,
-            target: input.target,
-            operation: input.operation,
-            spawnAgent: input.spawnAgent,
-            shouldExecute: input.shouldExecute
-          })
+      : runLocalPlanForAgent({
+          agentId: input.params.agentId,
+          plan,
+          target: input.target,
+          operation: input.operation,
+          spawnAgent: input.spawnAgent,
+          shouldExecute: input.shouldExecute
+        })
   let result = await runClaudeGenerationAttempts({
     agentId: input.params.agentId,
     canOmitEffort: Boolean(params.thinkingLevel),

@@ -1,11 +1,6 @@
 import { Fragment, useState } from 'react'
 import { Trans } from 'react-i18next'
 import {
-  AzureDevOpsIntegrationCard,
-  GiteaIntegrationCard
-} from '@/components/integrations/source-control/token-source-control-integration-cards'
-import { BitbucketIntegrationCard } from '@/components/integrations/source-control/bitbucket-integration-card'
-import {
   GitHubIntegrationCard,
   GitLabIntegrationCard
 } from '@/components/integrations/source-control/cli-source-control-integration-cards'
@@ -106,9 +101,6 @@ export function ConnectIntegrationsList(): React.JSX.Element {
           <IntegrationCardGroup>
             <GitHubIntegrationCard />
             <GitLabIntegrationCard />
-            <BitbucketIntegrationCard />
-            <AzureDevOpsIntegrationCard />
-            <GiteaIntegrationCard />
           </IntegrationCardGroup>
         </IntegrationStep>
 

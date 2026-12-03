@@ -21,10 +21,8 @@ import type { AcpLaunchSpec } from '../../../acp/launch/acp-launch-contract'
 import { acpStructuredAgentDefinition } from '../../../acp/session/acp-structured-agent-definitions'
 import type { SavedProviderTurnReads } from '../../../native-chat/agent-session-journal/journal-provider-turn-saved'
 import { createAcpAgentConnection } from '../../../acp/process/acp-agent-connection'
-import { createOpenCodeAcpConnection } from '../../../opencode/acp/opencode-acp-connection'
 import { acpStructuredLaunchPart } from '../../../acp/launch/acp-structured-launch-resolution'
 import { AcpStructuredSessionAdapter } from '../../../acp/session/acp-structured-session-adapter'
-import { PI_RPC_RUNTIME_REGISTRATION } from '../../../pi/rpc-runtime-registration'
 import {
   claudeLaunchEnvOverlay,
   claudeListingDeps
@@ -218,11 +216,7 @@ function createAcpAdapter(
       readLaunch: composeStructuredLaunchRead(definition, sources, part),
       dataDirectory: deps.stateDirectory,
       resolveLaunchArgs: () => deps.resolveLaunchArgs(spec.agent),
-      connect:
-        deps.openAcpConnection ??
-        (spec.agent === 'opencode' || spec.agent === 'opencode2'
-          ? createOpenCodeAcpConnection
-          : createAcpAgentConnection),
+      connect: deps.openAcpConnection ?? createAcpAgentConnection,
       onChildWorkEvidence: (sessionId, evidence, producer) =>
         context.host()?.publishChildWorkEvidence(sessionId, evidence, producer),
       keptWork: async (sessionId) => {
@@ -258,8 +252,6 @@ function registrationWithAdapter(
 ): StructuredAgentRuntimeRegistration {
   // Keep overrides visible through both the metadata and full-registration views.
   switch (entry.kind) {
-    case 'pi':
-      return PI_RPC_RUNTIME_REGISTRATION
     case 'codex':
       return Object.assign(entry.metadata, { createAdapter: createCodexAdapter })
     case 'claude':

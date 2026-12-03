@@ -1520,7 +1520,6 @@
       "invalidArchive": "Dosya mevcut, ancak Orca geçerli bir kurulum veya arşivleme betiği bulamadı."
     },
     "uninstall": {
-      "groupTitle": "Kaldır",
       "title": "Orca’yı kaldır",
       "searchDescription": "Ajan kancalarını, orca komutunu, orca serve sunucusunu ve SSH cihazlarındaki kancaları kaldırır.",
       "keywords": {
@@ -1529,72 +1528,7 @@
         "delete": "sil",
         "cleanup": "temizlik",
         "hooks": "kancalar"
-      },
-      "copyCommand": "Komutu kopyala",
-      "quit": "Orca’dan çık",
-      "next": {
-        "unknown": "Orca’dan çıkın, ardından uygulamayı silin.",
-        "macApp": "Orca’dan çıkın, ardından uygulamayı Uygulamalar klasöründen Çöp Sepeti’ne sürükleyin.",
-        "homebrew": "Orca, Homebrew ile kuruldu. Uygulamayı kaldırmak için şu komutu çalıştırın:",
-        "linuxPackage": "Paketi kaldırmak için şu komutu çalıştırın:",
-        "windows": "İşlemi Windows kaldırma programında tamamlayın. Program açıldığında Orca kapanır.",
-        "appImage": "Orca’dan çıkın, ardından <path>{{path}}</path> dosyasını silin."
-      },
-      "openUninstaller": "Kaldırma programını aç",
-      "agentStatusOff": "Ajan durumu kapalı. Ayarlar → Ajanlar bölümünden açmadığınız sürece Orca kancaları yeniden eklemez.",
-      "loadFailed": "Orca kendi kurduğu bileşenleri denetleyemedi.",
-      "tryAgain": "Yeniden deneyin",
-      "keeps": "Projeler, worktree'ler ve Orca ayarları korunur.",
-      "keepsShared": "{{name}} da kurulu olduğu için paylaştığı kancalar korunur.",
-      "closesTerminals": "Açık terminaller kapanacak.",
-      "removing": "Kaldırılıyor…",
-      "button": "Kaldır",
-      "uninstalling": "Kaldırılıyor…",
-      "rows": {
-        "hooksIn": "{{targets}} üzerindeki kancalar",
-        "cliCommand": "PATH üzerindeki <cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> sunucusu",
-        "hookScripts": "Kanca betikleri",
-        "terminalDaemon": "Terminal arka plan işlemi"
-      },
-      "retry": "Yeniden dene",
-      "hookTargets": {
-        "agents_one": "1 ajan",
-        "agents_other": "{{count}} ajan",
-        "sshHosts_one": "1 SSH cihazı",
-        "sshHosts_other": "{{count}} SSH cihazı"
-      },
-      "path": {
-        "codexAccount": "Orca’nın yönettiği Codex hesabı",
-        "appData": "Orca uygulama verileri"
-      },
-      "host": {
-        "ssh": "SSH",
-        "connected": "Bağlandı",
-        "notConnected": "Bağlı değil.",
-        "notConnectedRetry": "Bağlı değil. Bu cihaza bağlanın, ardından Yeniden dene’yi seçin."
-      },
-      "summary": {
-        "hooksIn": "{{targets}} üzerindeki kancalar",
-        "cliCommand": "<cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> sunucusu",
-        "terminalDaemon": "terminal arka plan işlemi",
-        "hookScripts": "kanca betikleri",
-        "nothing": "Uygulama dışında kaldırılacak bir şey yok.",
-        "loading": "Orca’nın kurduğu bileşenler denetleniyor…",
-        "done": "Kaldırıldı. Bitirmek için uygulamayı silin.",
-        "problems_one": "Uygulamayı silmeden önce 1 öğeyle ilgilenmeniz gerekiyor.",
-        "problems_other": "Uygulamayı silmeden önce {{count}} öğeyle ilgilenmeniz gerekiyor.",
-        "stillInUse": "Bazı Orca dosyaları hâlâ kullanılıyor. Bu dosyalar şimdilik yerinde kalacak."
-      },
-      "status": {
-        "running": "Kaldırılıyor",
-        "done": "Tamam",
-        "problem": "Dikkat gerekiyor",
-        "kept": "Korundu"
-      },
-      "stepFailed": "Orca bu adımı tamamlayamadı.",
-      "finishFailed": "Orca bu işlemi yapamadı."
+      }
     },
     "notifications": {
       "perfNotices": {
@@ -1626,9 +1560,6 @@
     },
     "mobile": {
       "teamDisabledRelay": "Orca Relay ekibiniz tarafından kapatıldı. LAN kullanın."
-    },
-    "computerUse": {
-      "teamDisabled": "Computer Use ekibiniz tarafından kapatıldı."
     },
     "artifacts": {
       "teamDisabled": "Artifact paylaşımı ekibiniz tarafından kapatıldı."
@@ -2916,13 +2847,6 @@
               "173553f73a": "VS Code"
             }
           }
-        },
-        "mobile": {
-          "emulator": {
-            "tab": {
-              "bf4f2a8a72": "Emülatör başlatılamadı. iOS veya Android emülatör kurulumunu kontrol edip başka bir cihaz deneyin."
-            }
-          }
         }
       },
       "orchestration": {
@@ -3353,17 +3277,6 @@
         "linkedIssue": "Bağlı sorun",
         "listeningPort": "Dinlenen port"
       },
-      "simulator": {
-        "runtime": {
-          "emulatorRuntimeAttach": {
-            "serverAndroid": "{{host}} üzerindeki Android emülatörleri henüz desteklenmiyor. Bir iOS simülatörü seçin.",
-            "updateServer": "{{host}} üzerindeki simülatör burada gösterilemedi. {{host}} üzerindeki Orca'yı güncelleyip yeniden deneyin."
-          },
-          "emulatorRuntimeTarget": {
-            "ambiguousOwner": "Bu çalışma alanını hangi bilgisayarın çalıştırdığı belirlenemedi. Yeniden açıp tekrar deneyin."
-          }
-        }
-      },
       "projectHostSetupOptions": {
         "hostLocalGitProject": "Bu projenin eşleşen bir Git uzak deposu yok",
         "hostLocalFolderProject": "Klasör projeleri diğer sunuculara bağlanamaz",
@@ -3407,10 +3320,6 @@
       "workspacePortScan": {
         "serverSshUpdateRequired": "SSH cihazlarındaki bağlantı noktalarını görmek için sunucuyu güncelleyin.",
         "hostMismatch": "Sunucu, bu çalışma alanının çalıştığı cihaz yerine başka bir cihazı taradı."
-      },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK bulunamadı. Android Studio'yu yükleyin ve ANDROID_HOME değişkenini ayarlayın.",
-        "xcodeSimulatorToolsUnavailable": "Xcode Simulator araçları kullanılamıyor. Xcode'un tam sürümünü yükleyin, bir kez açın, ardından `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` komutuyla seçin."
       },
       "rateLimits": {
         "errors": {
@@ -3564,8 +3473,6 @@
         "93d88d20bf": "Görünüm",
         "2d0659f6f0": "Genel terminal, tarayıcı ve markdown sekmeleri.",
         "65b19f5bde": "Yüzen Çalışma Alanı",
-        "3d65d3f1b9": "Orca ve kodlama ajanları için mobil emülatör desteğini yapılandırın.",
-        "1e761cff2b": "Mobil Emülatör",
         "e815fd01bd": "Ana sayfa, bağlantı yönlendirme ve oturum çerezleri.",
         "8c197f74a1": "Tarayıcı",
         "42ae40842f": "Genel veya proje bazında kapsamlandırılmış, kayıtlı terminal komutları.",
@@ -3587,8 +3494,6 @@
         "5f32ac08f3": "Temel Orca iş akışları için katılım kontrol listesini tamamlayın.",
         "8ac3de82f5": "Cihaz üzerindeki modellerle yerel sesten metne dikte.",
         "6a50cdcd7c": "Ses",
-        "0059bd17f3": "Ajanların bilgisayarınızdaki herhangi bir uygulamayı kontrol etmesini etkinleştirin.",
-        "b35e92364b": "Bilgisayar Kullanımı",
         "cd50cec5d7": "Orca üzerinden birden fazla kodlama ajanını koordine edin.",
         "58a868e8e4": "Orkestrasyon",
         "7c79d3b7bf": "Opsiyonel",
@@ -4377,16 +4282,6 @@
         "activityMonitorCount_other": "{{count}} arka plan görevi izleniyor",
         "activityMonitorCount_one": "{{count}} arka plan görevi izleniyor"
       },
-      "StarNagCard": {
-        "30c36231c1": "Orca açık kaynaktır. Bugün işinize yaradıysa, bir GitHub yıldızı diğer geliştiricilerin onu bulmasına yardımcı olur.",
-        "b5e685e4d9": "Kapat",
-        "5f6df21046": "Orca'yı beğendiniz mi?",
-        "2d67b6c849": "GitHub'da yıldızla",
-        "af3c9bbb37": "Yıldızlanıyor…",
-        "d32015fec7": "Açılıyor...",
-        "157bb5ecbb": "GitHub'ı aç",
-        "8c967b4d15": "Daha sonra"
-      },
       "TaskPage": {
         "issueFilterState": "Durum",
         "issueFilterPreset": "Ön ayar",
@@ -4818,7 +4713,6 @@
         "c4afa68159": "Bir worktree, proje, ayar, işlem, sekme başlığı, ajan istemi, URL, PR veya port deneyin.",
         "dbd9d87eec": "Aramanızla eşleşen sonuç yok",
         "2c38630a01": "Çalışma alanı artık mevcut değil",
-        "7726ce9970": "Mobil emülatör sekmesi artık mevcut değil",
         "d7d496a451": "Tarayıcı sayfası artık mevcut değil",
         "50a1d11d5b": "Açık Sekmeler",
         "088d66d980": "İşlemler ve Ayarlar",
@@ -6027,26 +5921,6 @@
       },
       "status": {
         "bar": {
-          "PetStatusSegment": {
-            "3668339495": "{{value0}} öğesini kaldır",
-            "cd8c6c654c": "Evcil hayvan ayarları…",
-            "ed176ad68f": ".codex-pet paketini içe aktar…",
-            "59b5955621": "Kendinizinkini yükleyin…",
-            "0608ad02a2": "Evcil hayvan seçin",
-            "b75484a01a": "Evcil hayvan boyutu",
-            "c6aa805b1b": "px",
-            "2f7bbaa457": "Boyut",
-            "34c25dfe9c": "Evcil Hayvan",
-            "aec479308a": "Evcil hayvan menüsü",
-            "cef0ab4636": "Evcil hayvan paketi içe aktarılamadı",
-            "2021d4f6db": "Evcil hayvan paketini içe aktarmak için uygulamanın tamamen yeniden başlatılması gerekir (yalnızca yeniden yükleme yeterli değil).",
-            "f395c9a685": "Dosya içe aktarılamadı",
-            "e6234bcc17": "Özel evcil hayvan yüklemesi için uygulamanın tamamen yeniden başlatılması gerekir (yalnızca yeniden yükleme yeterli değil).",
-            "6d0a8cd179": "Evcil hayvanı göster",
-            "1fbc51cc77": "Evcil hayvanı gizle",
-            "petFallbackLabel": "Evcil Hayvan",
-            "petHiddenLabel": "{{pet}} gizli"
-          },
           "PortsStatusSegment": {
             "4ebf90c12e": "Harici bağlantı noktası bulunamadı",
             "7dac3ecc9d": "Harici Bağlantı Noktaları",
@@ -9052,20 +8926,6 @@
           "dbb9626ed1": "İptal",
           "63843e37e2": "Claude Hesabı Kaldırılsın mı?",
           "0d47394635": "Codex Hesabı Kaldırılsın mı?",
-          "ae3b21eb6c": "opencode.ai/workspace/wrk_…/go",
-          "51c9104e13": "opencode.ai'ye giriş yaptıktan sonra bunu URL'de bulun (örn.",
-          "b398b834c9": "Temizle",
-          "316ca4e610": "Çerezi unut",
-          "a122332371": "wrk_… (otomatik arama için boş bırakın)",
-          "dbdb0b0bd8": "Çalışma alanı kimliği geçersiz kılma",
-          "d70a5287a4": "Otomatik arama başarısız olursa isteğe bağlı çalışma alanı kimliği geçersiz kılma.",
-          "d5267cce63": "). Auth çerezi çalışma alanı keşfini hâlâ kapsar; yalnızca auth kullanım için yeterli değildir. OpenCode Go kimlik doğrulaması web tabanlıdır ve Windows ile WSL terminalleri arasında paylaşılır.",
-          "62ab430f94": "Tarayıcınızın DevTools → Network → herhangi bir opencode.ai isteğinden, __Host-console_session dahil tam Cookie başlığını yapıştırın (örn.",
-          "37b4b4a3f7": "auth=…; __Host-console_session=…",
-          "67e3c33670": "OpenCode Go oturum çerezi",
-          "0335bd31d5": "Oran sınırı verilerini almak için __Host-console_session dahil tam opencode.ai Cookie başlığını yapıştırın.",
-          "ea631977b5": "OpenCode Go sağlayıcı ayarlarını yapılandırın.",
-          "4ac10b4d08": "OpenCode Go",
           "db209ee572": "Kaldır",
           "8a0f870153": "Yeniden kimlik doğrula",
           "3d245ef7d9": "Codex, bu girişin güncel olmadığını bildirdi",
@@ -9099,38 +8959,7 @@
           "e4a28e8894": "Codex, {{value0}} girişinin yeni bir oturum açma gerektirdiğini bildirdi. Yeni Codex oturumları başlatmadan önce tekrar giriş yapın.",
           "75ca9b718e": "Codex, etkin hesabın yeni bir oturum açma gerektirdiğini bildirdi. Yeni Codex oturumları başlatmadan önce yeniden kimlik doğrulaması yapın.",
           "e05d0ff737": "Mevcut {{value0}} Claude girişinizi kullanın.",
-          "2f24f244a4": "MiniMax çerezi gereklidir.",
-          "8e6f0cb1d8": "MiniMax çerezi kaydedilmedi.",
-          "8d61637a77": "MiniMax çerezi kaydedildi.",
-          "b43e761fe5": "MiniMax çerezi güncellemesi başarısız oldu.",
-          "5d63bbfbec": "MiniMax",
-          "33bba5ad83": "Yerel oran sınırı verilerini almak için MiniMax oturum çerezinizi yapıştırın.",
-          "73ea15f24b": "Kaydedildi",
-          "23afe8f226": "Kaydedilmedi",
-          "f38b9cc4bd": "Değiştir",
-          "590a3130f9": "Kaydet",
-          "9dd50d3f75": "Gelişmiş",
-          "174fb408f9": "MiniMax kullanım yenilemesi yanlış çalışma alanını veya modeli hedeflemedikçe bu varsayılanlara dokunmayın.",
-          "bf160bb6c0": "Grup kimliği geçersiz kılma",
-          "b1e2743313": "İsteğe bağlı. Çerezdeki minimax_group_id_v2 değerini kullanmak için boş bırakın.",
-          "0747d6391a": "Çerezdeki grup kimliğini kullan",
-          "4ff2af7524": "Kullanım model adları",
-          "5cf4b0f85f": "İsteğe bağlı, virgülle ayrılmış model adları. MiniMax modele özgü bir hata döndürmedikçe general olarak bırakın.",
-          "3c92b0d31c": "general",
-          "0d8e77bc40": "Konsolu aç",
           "0b8c1c7e02": "Yerel olarak depolanır",
-          "43d7a45b97": "Nasıl kopyalanır",
-          "b8a4f21c3e": "DevTools'tan Cookie başlığını yapıştırın",
-          "53f7b8c7a2": "Son yenileme: {{value0}}",
-          "31d24a4e87": "Tarayıcıda oturumu kapattığınızda çerezin süresi dolar.",
-          "3a30aaf526": "az önce",
-          "24560fe830": "DevTools'u açın.",
-          "4cab0fa42d": "Network sekmesine gidin ve Preserve log seçeneğini etkinleştirin.",
-          "bee4e63e1c": "Sayfayı yeniden yükleyin.",
-          "87f814af6f": "remains için filtreleyin ve coding_plan/remains isteğini seçin.",
-          "435df0ee51": "Request Headers altında Cookie değerini kopyalayın.",
-          "7492fb3bba": "Buraya yapıştırın ve Kaydet'e tıklayın.",
-          "9fec52de4b": "Çerez nasıl kopyalanır",
           "remoteServerFallback": "uzak sunucu",
           "loadAccountsFailed": "Sağlayıcı hesapları yüklenemedi.",
           "accountScopePrefix": "Hesap kapsamı",
@@ -9149,45 +8978,12 @@
           "codexLoginLinkCopy": "Bağlantıyı kopyala",
           "codexLoginLinkOpen": "Aç",
           "codexLoginLinkCopyFailed": "Bağlantı kopyalanamadı.",
-          "d6f1b9b6a2": "MiniMax API anahtarı gereklidir.",
-          "7c5d8a4e1b": "MiniMax API anahtarı kaydedilmedi.",
-          "4d2c7b9e83": "MiniMax API anahtarı kaydedildi.",
-          "f8a4b9d210": "MiniMax uç noktası",
-          "0b3a9f6c2e": "Hesabınıza uyan sunucuyu seçin. Hem yurt dışı (platform.minimax.io) hem de Çin (platform.minimaxi.com) sunucuları, oturum çerezi veya API anahtarı kabul eder.",
-          "83b6a1f7c4": "MiniMax API anahtarı",
-          "4f2c8a7e1b": "MiniMax API anahtarınızı yapıştırın",
-          "a7b1e3c5d2": "Anahtarı unut",
-          "usageTracking": "Hesabınız için MiniMax kullanım izlemesini yapılandırın.",
-          "credentialsNotSet": "Kimlik bilgileri ayarlanmadı",
-          "selectedEndpointStorage": "Yerel olarak depolanır ve kullanım yenilemeleri için seçilen MiniMax uç noktasına gönderilir.",
-          "endpointOverseas": "Yurt dışı (platform.minimax.io)",
-          "endpointChina": "Çin (platform.minimaxi.com)",
-          "openSelectedConsole": "{{url}} adresini tarayıcınızda açın ve giriş yapın.",
-          "cookieSelectedEndpoint": "Yerel olarak depolanır ve kullanım yenilemeleri için seçilen MiniMax uç noktasına gönderilir.",
-          "copySelectedConsoleCookie": "Seçilen konsolu açın, giriş yapın, ardından DevTools'tan (Network → herhangi bir remains isteği → Cookie) Cookie istek başlığını kopyalayın.",
-          "apiKeySelectedEndpoint": "MiniMax konsolunuzdaki API keys bölümünden API anahtarını yapıştırın. Yerel olarak depolanır ve kullanım yenilemeleri için seçilen MiniMax uç noktasına gönderilir. API anahtarı çerezden önceliklidir.",
-          "apiKeyInstructions": "MiniMax konsolunuzdaki API keys bölümünden API anahtarını kopyalayın. Kaydedilmiş bir API anahtarı çerezden önceliklidir; çereze geri dönmek için Anahtarı unut seçeneğini kullanın.",
-          "opencodeGo": {
-            "apiKey": {
-              "description": "İsteğe bağlı geçersiz kılma. Aksi durumda Orca önce /connect çalıştırdığınızda OpenCode'un kaydettiği anahtarı, ardından OPENCODE_API_KEY değerini kullanır.",
-              "label": "OpenCode Go API anahtarı",
-              "placeholder": "/connect ile kaydedilen anahtarı veya OPENCODE_API_KEY değerini kullanmak için boş bırakın",
-              "help": "Durum çubuğundaki OpenCode Go kullanımı için kullanılır. Aşağıdaki oturum çerezi yalnızca eski konsol (OpenCode Black) hesapları için gereklidir.",
-              "checking": "Kontrol ediliyor…",
-              "unavailable": "Durum bilgisi kullanılamıyor",
-              "9447604f08": "OpenCode Go API Anahtarı"
-            }
-          },
           "remoteScopeLocalAccountsKeptHostPicker": "Bu masaüstünde yönetilen hesaplar değişmedi. Görüntülemek için Ayarlar'ın üst kısmındaki Ana makine menüsünden bu bilgisayarı seçin.",
-          "apiKeyUpdateFailed": "MiniMax API anahtarı güncellenemedi.",
           "91a1b78e67": "Hesap Konumu",
           "699680a328": "Hesabı Kaldır",
           "89b9a151c3": "Claude Hesapları",
           "bd16d363ed": "Codex Hesapları",
-          "4d274a02f0": "OpenCode Go Oturum Çerezi",
-          "4d41177f74": "MiniMax Oturum Çerezi",
-          "7e9977b560": "Hesap Ekle",
-          "109431f707": "OpenCode Go Çalışma Alanı Kimliği"
+          "7e9977b560": "Hesap Ekle"
         },
         "AdvancedPane": {
           "40b29e0bf3": "Yeniden başlat",
@@ -9492,30 +9288,6 @@
           "54038660e0": "komut",
           "25350d670f": "özel"
         },
-        "ComputerUsePane": {
-          "1735461723": "Ajanların yerel masaüstü uygulamalarını incelemesini ve çalıştırmasını sağlar.",
-          "93255aaf18": "Orca Computer Use becerisi",
-          "45f8e22c2e": "Aç",
-          "d95d1cfab8": "Yenile",
-          "0c29da5805": "Hazır",
-          "3383ea1aab": "Computer Use izinleri sıfırlanamadı",
-          "f189f448a3": "Computer Use erişimini sıfırla",
-          "5c45349665": "Computer Use izinleri açılamadı",
-          "7801ac08ec": "Computer Use izinleri yalnızca macOS'ta gereklidir",
-          "740766c291": "Computer Use kurulumu zaten tamamlandı",
-          "697005758f": "macOS Gizlilik ve Güvenlik açıldı",
-          "2168fa5ab0": "Computer Use izinleri yüklenemedi",
-          "0c9a33f468": "Ajanların görsel durumu inceleyebilmesi için uygulama pencerelerini yakalayın.",
-          "07bbe4c4cb": "Ekran Görüntüleri",
-          "4d03dec2d0": "Uygulama arayüz ağaçlarını okuyun ve istenen eylemleri gerçekleştirin.",
-          "6b5a2cd3a5": "Erişilebilirlik",
-          "6b17602073": "Erişimi sıfırla",
-          "506f2acf7a": "Erişim sıfırlanıyor...",
-          "statusGranted": "Verildi",
-          "statusUnsupported": "Yalnızca macOS",
-          "statusNotEnabled": "Etkin değil",
-          "794807aa21": "macOS Gizlilik ve Güvenlik sıraya alındı; daha yeni bir istek veya sıfırlama bunun yerini alabilir"
-        },
         "DeveloperPermissionsPane": {
           "4c17304beb": "Yenile",
           "6326a4c5cc": "Bir CLI, yerel uygulama veya otomasyon aracının macOS gizlilik erişimine ihtiyacı olduğunda bu kontrolleri kullanın. Orca başlangıçta sormaz.",
@@ -9593,9 +9365,6 @@
             "title": "Ajan uykusu",
             "toggleLabel": "Ajan uykusunu aç/kapat"
           },
-          "ca2219fe5e": "Sağ alt köşeye sabitlenmiş küçük, animasyonlu bir evcil hayvan gösterir. Durum çubuğu evcil hayvan menüsünden bir karakter (Claudino, OpenCode, Gremlin) seçin veya kendi PNG, APNG, GIF, WebP, JPG ya da SVG dosyanızı yükleyin. Bu ayarı devre dışı bırakmadan aynı menüden istediğiniz zaman gizleyebilirsiniz.",
-          "dd6f0a1d45": "Evcil Hayvan",
-          "0e89a574ae": "Sağ alt köşede yüzen animasyonlu evcil hayvan.",
           "nativeChat": {
             "resumeTitle": "Yeniden başlatma sonrasında çalışan sohbetlere otomatik devam et",
             "resumeCopy": "Orca kapatıldığında veya güncelleme yüklediğinde, çalışmakta olan sohbetlere Orca yeniden açıldığında otomatik olarak devam edilir.",
@@ -9933,41 +9702,6 @@
           "detectedServers_one": "{{detected}} algılandı · {{count}} sunucu",
           "detectedServers_other": "{{detected}} algılandı · {{count}} sunucu",
           "283bebb198": "MCP Yapılandırmaları"
-        },
-        "MobileEmulatorAgentControlRow": {
-          "8af7a8bc38": "Komutlar, geçerli worktree için etkin emülatörü hedefler. Koordinatlar 0..1 aralığında normalleştirilir.",
-          "c7f3fe0a6e": "Yaygın emülatör komutları",
-          "d94ca6a623": "Ajanların mobil emülatör kontrolü de dahil olmak üzere Orca CLI komutlarını kullanmasını sağlar.",
-          "67e19ee03c": "Orca CLI becerisi",
-          "ff4b7e65d6": "Kodlama ajanlarının Orca CLI komutlarıyla etkin mobil emülatörü kontrol etmesine izin verin.",
-          "10243e70ff": "Ajan Mobil Emülatör Kontrolü"
-        },
-        "MobileEmulatorExamples": {
-          "edf13dd03b": "Kopyala",
-          "c12b253997": "Örnek istemi kopyala",
-          "d151e25078": "\"",
-          "b525ff2b12": "\"",
-          "4daa95f25a": "Orca CLI becerisinin yüklü olduğu bir projede bunlardan birini Claude Code, Codex veya başka bir ajana yapıştırın.",
-          "0820b3f84f": "Deneyin - örnek istemler",
-          "1f608e7d60": "İstem kopyalanamadı.",
-          "2b077b5544": "İstem kopyalandı."
-        },
-        "MobileEmulatorSettingsPane": {
-          "19d39113b6": "Kodlama ajanlarının Orca CLI komutlarıyla etkin mobil emülatörü kontrol etmesine izin verin.",
-          "8aec2f99a0": "Emülatör kullanılabilirliğini yenile",
-          "ae1612c58c": "Kullanılabilirlik",
-          "f9af91ea26": "Yeni Mobil Emülatör eylemini gösterir ve ajanların etkin emülatöre bağlanmasına izin verir.",
-          "bc39d0f115": "Orca ve kodlama ajanları için mobil emülatör desteğini yapılandırın.",
-          "a4f1c82d90": "Devre Dışı",
-          "b5e2d93e01": "Kontrol ediliyor...",
-          "c6f3ea4f12": "Hazır",
-          "d704fb5023": "Kurulum gerekli",
-          "06b06429c6": "Android SDK ve iOS Simulator desteği kontrol ediliyor.",
-          "6d1483d4a0": "1 emülatör cihazı algılandı.",
-          "0a452d4d3b": "{{value0}} emülatör cihazı algılandı.",
-          "d2d8632e0d": "Mobil Emülatör",
-          "b1e5af97e9": "Mobil Emülatörü Etkinleştir",
-          "fd698d2d47": "Ajan Mobil Emülatör Kontrolü"
         },
         "MobileNetworkInterfaceSection": {
           "b2c384cfd6": "Arayüz bulunamadı"
@@ -10554,7 +10288,6 @@
           "6d1a27e193": "Tema, yakınlaştırma, uygulama ve terminal görünümü, kenar çubukları ve durum çubuğu.",
           "2b4474780a": "Görünüm",
           "3d9adfe6a5": "Genel terminal, tarayıcı ve markdown sekmeleri.",
-          "01f9d36292": "Orca ve kodlama ajanları için mobil emülatör desteğini yapılandırın.",
           "ad9788036f": "Ana sayfa, bağlantı yönlendirmesi ve oturum çerezleri.",
           "c46215ea03": "Tarayıcı",
           "6742c7932c": "Genel olarak veya proje başına kapsamlandırılmış, kayıtlı terminal komutları.",
@@ -10568,7 +10301,6 @@
           "6855b0f77d": "Orca'yı paralel ajan çalışması için kullanışlı kılan temel iş akışlarını tamamlayın.",
           "6d119427ef": "Başlangıç kontrol listesi",
           "5063bb47a5": "Ses",
-          "7118953f14": "Ajanların bilgisayarınızdaki herhangi bir uygulamayı kontrol etmesini sağlayın.",
           "475980f53d": "Orca üzerinden birden fazla kodlama ajanını koordine edin.",
           "00c3a7950d": "Orkestrasyon",
           "21f09426ea": "İsteğe bağlı. Orca, mevcut sağlayıcı girişlerinizle çalışır; hesapları yalnızca Orca'nın aralarında geçiş yapmanıza yardımcı olmasını istiyorsanız ekleyin.",
@@ -10593,12 +10325,10 @@
           "noSettingsFoundForQuery": "\"{{value0}}\" için ayar bulunamadı",
           "045db77e21": "SSH Sunucuları",
           "c0900fa64a": "Görev Kaynakları",
-          "129ae9859c": "Mobil Emülatör",
           "022effa46f": "Uzak Orca Sunucuları",
           "d09b9d8f00": "Git ve Kaynak Kontrolü",
           "3eac6fb97f": "Geliştirici Araçları",
           "4198aae333": "AI Sağlayıcı Hesapları",
-          "3f3e11cb5d": "Bilgisayar Kullanımı",
           "084f34826d": "İstatistikler ve Kullanım",
           "742ca66ea6": "Gizlilik ve Telemetri",
           "c2bb9fc528": "Yüzen Çalışma Alanı",
@@ -11709,20 +11439,6 @@
             }
           }
         },
-        "computer": {
-          "use": {
-            "search": {
-              "6e88da3508": "beceri",
-              "798be54d7e": "otomasyon",
-              "e27f8bafbf": "ekran görüntüsü",
-              "26c1290d83": "ekran kaydı",
-              "82f01c2d2c": "erişilebilirlik",
-              "fefb452f5b": "bilgisayar kullanımı",
-              "9210db582b": "İstediğinizde ajanların ekran görüntülerini incelemesine ve yerel uygulamaları çalıştırmasına izin verin.",
-              "c3c3d70b5e": "Bilgisayar Kullanımı"
-            }
-          }
-        },
         "developer": {
           "permissions": {
             "search": {
@@ -12167,46 +11883,6 @@
           }
         },
         "mobile": {
-          "emulator": {
-            "search": {
-              "2348045036": "Orca'nın varsayılan olarak hangi emülatör cihazını açacağını seçin.",
-              "2bb2e09225": "mobil beceri",
-              "bbe4267416": "emülatör türü",
-              "64494f03c3": "emülatöre bağlanma",
-              "6f728f1456": "emülatörde dokunma",
-              "f8b871d655": "ajan cli",
-              "2e0b45b2ba": "Bir mobil emülatörü listelemek, ona bağlanmak, dokunmak ve yazı yazmak için Orca CLI komutlarını kullanın.",
-              "8ef0f08d36": "çalışma zamanı",
-              "27397fe8e9": "xcode komut satırı araçları",
-              "7650063d17": "simctl",
-              "3211e7acf9": "xcrun",
-              "42bfab45d8": "kullanılabilirlik",
-              "ea1f51b980": "Xcode, simctl, serve-sim ve emülatör cihazlarının hazır olup olmadığını denetleyin.",
-              "04c5f5d901": "cihaz",
-              "25d7bfbcd4": "udid",
-              "ec3c4043fd": "varsayılan ipad",
-              "1dc8c52ffa": "varsayılan iphone",
-              "ab4814f3c5": "varsayılan simülatör",
-              "b8ddd13195": "ajan emülatörü",
-              "1ad6fb6230": "varsayılan cihaz",
-              "ac0a985873": "emülatör becerisi",
-              "9353854ff3": "orca emülatörü",
-              "d4b7833894": "orca cli",
-              "84e5706975": "serve-sim",
-              "7c5a8a2bee": "xcode",
-              "bec7231663": "ipad",
-              "49727355a3": "iphone",
-              "6b6407dc1f": "emülatör",
-              "2d67f708ce": "simülatör",
-              "c5eca29310": "ios simülatörü",
-              "25159de808": "mobil emülatör",
-              "9595354cff": "Orca ve kodlama ajanları için mobil emülatör desteğini yapılandırın.",
-              "de556a0911": "Emülatör Kullanılabilirliği",
-              "b8c9f903eb": "Varsayılan Emülatör Cihazı",
-              "0d6e7dba38": "Ajan CLI Kontrolü",
-              "f8468700d1": "Mobil Emülatör"
-            }
-          },
           "pane": {
             "search": {
               "dbccde3a60": "kapat",
@@ -13119,9 +12795,6 @@
                   "0eb50d5593": "Azure DevOps REST API belirteçleri üzerinden pull request'ler ve build durumları.",
                   "54636c65d4": "Tespit edilen Azure Repos için pull request'ler ve build durumları",
                   "ea204f5e03": "{{value0}} · Pull request'ler ve build durumları",
-                  "6154b02093": "Bitbucket kimlik bilgileri yapılandırılmış ancak kimlik doğrulanamadı. Belirteci ve repository izinlerini kontrol edin, ardından ortam değişkenleri değiştiyse Orca'yı yeniden başlatın.",
-                  "24ac1c69dc": "Bitbucket durumu bu çalışma zamanında henüz kullanılamıyor.",
-                  "0fa5629dad": "Pull request'ler ve build durumları",
                   "statusConnected": "Bağlı",
                   "statusUnavailable": "Kullanılamıyor",
                   "statusNotConfigured": "Yapılandırılmadı",
@@ -13136,17 +12809,6 @@
         "ProviderHostScopeControl": {
           "scope_label": "{{value0}}: {{value1}}",
           "change_host": "Uzak Sunucuları Aç"
-        },
-        "computerUseSummary": {
-          "checkingTitle": "Computer Use erişimi kontrol ediliyor.",
-          "checkingDescription": "Orca, Computer Use yardımcısı için macOS gizlilik izinlerini kontrol ediyor.",
-          "unavailableTitle": "Computer Use kullanılamıyor.",
-          "unavailableDescription": "Computer Use izinleri şu nedenle kullanılamıyor: {{value0}}.",
-          "readyTitle": "Computer Use hazır.",
-          "readyDescription": "İstediğinizde ajanlar uygulama pencerelerini inceleyip çalıştırabilir.",
-          "permissionsTitle": "Yerel uygulamaları kullanmak için kurulumu tamamlayın.",
-          "permissionsRequired_one": "Ajanların uygulama pencerelerini çalıştırabilmesi için {{value0}} izin gerekiyor.",
-          "permissionsRequired_other": "Ajanların uygulama pencerelerini çalıştırabilmesi için {{value0}} izin gerekiyor."
         },
         "providerAccountScope": {
           "remoteServer": "Uzak sunucu: {{value0}}",
@@ -13278,19 +12940,6 @@
           "wslUnavailable": "Bu makinede WSL kullanılamıyor.",
           "distroRequired": "Projeler WSL'i devralabilmeden önce bir WSL dağıtımı seçin.",
           "wslDescription": "Çalışma zamanlarını geçersiz kılmayan projeler için WSL üzerinden {{value0}} içinde ajanları tespit edin ve başlatın."
-        },
-        "MobileEmulatorSdkStatus": {
-          "027cbf668a": "Android SDK",
-          "f6d080d128": "Yapılandırılmış yol kullanılıyor",
-          "7fe4bd5907": "Şurada tespit edildi",
-          "2784f0b22d": "Bulunamadı. Android Studio'yu yükleyin, ardından bir Sanal Cihaz oluşturun.",
-          "b94ff260e6": "Android Studio'yu İndir",
-          "18925b082d": "SDK klasörünü bul",
-          "8c52684db8": "Temizle",
-          "76eb88b88e": "iOS Simulator (Xcode)",
-          "c6f3ea4f12": "Hazır",
-          "e4f14b50d7": "Xcode'u yükleyin ve bir iOS Simulator runtime'ı ekleyin.",
-          "63fe73a1ea": "Android SDK klasörü güncellenemedi."
         },
         "AppearanceAdvancedDisclosure": {
           "advanced": "Gelişmiş"
@@ -13444,25 +13093,6 @@
               }
             }
           }
-        },
-        "GrokAccountsSection": {
-          "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Grok CLI oturumunuzdan (oturum dosyası ~/.grok/auth.json) haftalık kredi kullanımını gösterir.",
-          "0d8e77bc40": "Grok CLI belgeleri",
-          "ad47a33f72": "Yükleniyor…",
-          "b2c3d4e5f6": "Oturum açıldı",
-          "e5f6a7b8c9": "Grok CLI'de oturum açılmadı",
-          "f6a7b8c9d0": "Bir terminalde grok login komutunu çalıştırın, ardından buradan Kullanımı yenile'ye tıklayın.",
-          "3325d996cb": "Kullanımı yenile",
-          "a8f3e2c1b4": "Haftalık krediler",
-          "b7e2d9f0a3": "Terminaldeki grok /usage ekranıyla aynı haftalık kredi yüzdesi.",
-          "c6d1a8f4e2": "Sıfırlanma: {{when}}",
-          "e6dadc1e2b": "Aylık kullanım",
-          "75e396bf42": "Grok birleşik faturalandırma hesapları için dahil aylık kullanım.",
-          "b36fa2c908": "Oturum açıldı. Orca, diskte saklanan Grok CLI oturumunu okur.",
-          "f08c41de73": "Oturum süresi doldu; Orca'yı çalıştıran bilgisayarda grok komutunu çalıştırın ve başlamasını bekleyin. İstenirse girişi tamamlayın, ardından Kullanımı yenile'ye tıklayın. Sohbet mesajı gerekmez.",
-          "0bb18642b7": "Kullanım",
-          "a8f4139350": "Grok bu hesap için kullanım yüzdesi bildirmedi."
         },
         "AppearanceWindowSidebarSection": {
           "usagePercentageDisplayUsed": "Kullanılan",
@@ -14114,52 +13744,6 @@
           "57e360b791": "Beceriler bölümünde yönet",
           "c07ba8ab0b": "Beceriler bölümünü aç"
         },
-        "bitbucket": {
-          "credentials": {
-            "dialog": {
-              "title": "Bitbucket'ı bağla",
-              "authModeLabel": "Bitbucket kimlik doğrulama yöntemi",
-              "modeBasic": "E-posta ve API belirteci",
-              "modeToken": "Erişim belirteci",
-              "accessToken": "Erişim belirteci",
-              "apiToken": "API belirteci",
-              "scopeUser": "Hesap adınızı gösterme",
-              "scopeRepository": "Derleme durumlarını okuma",
-              "scopeReadPullRequest": "Pull request'leri okuma",
-              "scopeWritePullRequest": "Pull request oluşturma",
-              "scopesWriteNote": "Salt okunur kullanım için yazma kapsamını atlayın. Yazma, okumayı içermez; her kapsamı ayrı ayrı seçin.",
-              "cancel": "İptal",
-              "connect": "Bağlan",
-              "accessTokenPlaceholder": "Repository, proje veya çalışma alanı erişim belirteci",
-              "apiTokenPlaceholder": "Atlassian API belirteci",
-              "baseUrlPlaceholder": "https://api.bitbucket.org/2.0",
-              "connectFailed": "Bağlantı başarısız oldu",
-              "emailPlaceholder": "siz@ornek.com"
-            }
-          },
-          "integration": {
-            "card": {
-              "description": "Bitbucket Cloud için pull request'ler ve build durumları.",
-              "edit": "Kimlik bilgilerini düzenle",
-              "connect": "Bağlan",
-              "accountUnknown": "Bitbucket Cloud",
-              "authModeToken": "Erişim belirteci",
-              "authModeBasic": "E-posta ve API belirteci",
-              "disconnect": "Bitbucket bağlantısını kes",
-              "envManaged": "Ortam değişkenleri üzerinden yapılandırıldı. Bu kimlik bilgisini Orca'da yönetmek için ORCA_BITBUCKET_* değişkenlerinin ayarını kaldırın.",
-              "storedAuthFailed": "Kaydedilen Bitbucket kimlik bilgisi kimlik doğrulaması yapamadı. Düzenleyin veya belirtecin hâlâ pull request erişimine sahip olduğunu kontrol edin.",
-              "storedCredential": "Bu makinede Orca'da kaydedildi. Ayarlandığında ORCA_BITBUCKET_* ortam değişkenleri önceliklidir.",
-              "notConfigured": "Bir Atlassian API belirteci veya erişim belirteciyle bir Bitbucket Cloud hesabı bağlayın. ORCA_BITBUCKET_* ortam değişkenleri de çalışır ve önceliklidir.",
-              "disconnectFailed": "Kaydedilen Bitbucket kimlik bilgisi kaldırılamadı.",
-              "statusLoadFailed": "Kaydedilen bir Bitbucket kimlik bilgisi kontrol edilemedi.",
-              "replaceCredentials": "Kimlik bilgilerini yönet",
-              "credentialName": "Bitbucket kimlik bilginiz",
-              "storedCredentialRemote": "Seçili sunucudaki Orca'da kaydedildi. Ayarlandığında o sunucudaki ORCA_BITBUCKET_* ortam değişkenleri önceliklidir.",
-              "account_scope_prefix": "Hesap kapsamı",
-              "scopeFollowsWorkspace": "Açık çalışma alanını çalıştıran ana makinede kontrol edilir. Burada kaydedilen kimlik bilgileri o ana makinede saklanır."
-            }
-          }
-        },
         "GlobalWorktreeVisibilitySourcesSetting": {
           "saveFailed": "Görünürlük varsayılanları kaydedilemedi.",
           "updateServer": "Kaynak varsayılanlarını yapılandırmak için bu sunucuyu güncelleyin.",
@@ -14193,32 +13777,6 @@
         "TerminalRenderingSection": {
           "fffab5890b": "SIXEL, iTerm2 (IIP) ve Kitty grafik protokollerini kullanarak görüntüleri doğrudan terminalde gösterin.",
           "08db7947d8": "Satır İçi Görüntüler"
-        },
-        "CursorAccountsSection": {
-          "source": {
-            "keychain": "macOS Anahtar Zinciri (cursor-agent)",
-            "keyring": "Linux Anahtarlığı (cursor-agent)",
-            "cli": "Cursor CLI kimlik doğrulama dosyası",
-            "desktop": "Cursor IDE"
-          },
-          "title": "Cursor",
-          "subtitle": "Bu bilgisayardaki mevcut oturumdan Cursor plan kullanımınızı gösterir. Orca bu bilgiyi yalnızca okur — Cursor oturumunuzu asla değiştirmez.",
-          "dashboardLink": "Cursor panosu",
-          "loading": "Yükleniyor…",
-          "signedIn": "Oturum açıldı",
-          "signedInFrom": "Oturum açıldı. Orca, {{source}} içinde saklanan oturumu okur.",
-          "signedInGeneric": "Oturum açıldı. Orca, bu bilgisayarda saklanan Cursor oturumunu okur.",
-          "expired": "Oturumun süresi doldu — Orca'nın çalıştığı bilgisayarda cursor-agent login komutunu çalıştırın, ardından Kullanımı yenile'ye tıklayın.",
-          "signedOut": "Bu bilgisayarda Cursor oturumu bulunamadı",
-          "signedOutHelp": "Cursor IDE ile oturum açın veya bir terminalde cursor-agent login komutunu çalıştırın, ardından burada Kullanımı yenile'ye tıklayın.",
-          "refreshUsage": "Kullanımı yenile",
-          "usageTitle": "Plan kullanımı",
-          "usageDescription": "Cursor, fatura döneminizde sıfırlanan iki kullanım havuzunu ve bunlar tükendikten sonraki kullandıkça ödeme harcamalarını faturalandırır.",
-          "planTotal": "Plan",
-          "resets": "Sıfırlanma: {{when}}",
-          "usageLabel": "Kullanım",
-          "noAllowance": "Cursor bu hesap için kullanım hakkı bildirmedi.",
-          "staleUsage": "Son bilinen kullanım — en son yenileme başarısız: {{reason}}"
         },
         "UnsealedCredentialNotice": {
           "body": "{{credential}} şifrelenmeden saklanıyor — bu sistemde Orca'nın kullanabileceği bir işletim sistemi anahtarlığı yok. Diskinizi veya yedeğini okuyabilen herkes bu kimlik bilgisini okuyabilir. Şifrelemek için gnome-keyring veya kwallet yükleyip kilidini açın, ardından yeniden kaydedin."
@@ -14411,48 +13969,7 @@
           "oauthInstructions": "Oturum açma komutunu çalıştırmak için Enter'a basın, ardından ZCode'un gösterdiği yetkilendirme URL'sini açın. Oturum açma bilgisi bu terminalin çalıştığı ana makinede saklanır."
         },
         "ZcodePlanAccountsSection": {
-          "site": {
-            "bigmodel": "Zhipu · BigModel (open.bigmodel.cn)",
-            "zai": "Z.AI (z.ai)"
-          },
-          "window": {
-            "session": "5 saat",
-            "weekly": "Haftalık",
-            "mcp": "Aylık MCP"
-          },
-          "resetIn": " — {{value0}} sonra sıfırlanır",
-          "keySaved": "GLM Coding Plan API anahtarı kaydedildi.",
-          "keySaveFailed": "GLM Coding Plan kimlik bilgisi güncellenemedi.",
-          "title": "GLM Coding Plan",
-          "subtitle": "Durum çubuğunda Z.AI veya Zhipu (BigModel) GLM Coding Plan kullanımını takip edin. Plan API anahtarını buraya kaydedin — ZCode CLI kurulumu gerekmez.",
-          "consoleLink": "API anahtarı al",
-          "keyStored": "API anahtarı kaydedildi · {{value0}}",
-          "keyStoredHelp": "Yerel olarak saklanır ve yalnızca kullanım bilgilerini yenilemek için seçili siteye gönderilir. ZCode CLI oturumundan önceliklidir.",
-          "usingCli": "ZCode CLI oturumu kullanılıyor",
-          "usingCliHelp": "Orca, seçili Coding Plan'ı bu bilgisayardaki ZCode CLI kimlik bilgisi deposundan okur. Planı bunun yerine buradan bağlamak için aşağıya bir API anahtarı kaydedin.",
-          "notConfigured": "Bağlı GLM Coding Plan yok",
-          "notConfiguredHelp": "Plan API anahtarını aşağıya kaydedin veya bu bilgisayarda ZCode CLI ile oturum açın.",
-          "refreshUsage": "Kullanımı yenile",
-          "siteTitle": "Plan sitesi",
-          "siteDescription": "Coding Plan'ınızın ait olduğu konsolu seçin: uluslararası site için Z.AI, Çin ana karasındaki site için Zhipu BigModel.",
-          "keyTitle": "API anahtarı",
           "keyDescription": "Seçili konsolun API Keys sayfasındaki API anahtarını yapıştırın. Yerel olarak saklanır, işletim sistemi desteklediğinde şifrelenir ve yalnızca kullanım bilgilerini yenilemek için o siteye gönderilir.",
-          "saved": "Kaydedildi",
-          "notSaved": "Kaydedilmedi",
-          "keyPlaceholder": "GLM Coding Plan API anahtarınızı yapıştırın",
-          "replace": "Değiştir",
-          "save": "Kaydet",
-          "forgetKey": "Anahtarı unut",
-          "keyHelp": "Kodlama araçlarınızın plan için kullandığı aynı anahtardır (örneğin ANTHROPIC_BASE_URL değeri siteyi gösteren Claude Code). Yukarıdaki siteyi değiştirmek, anahtarın gönderildiği ana makineyi değiştirir.",
-          "usageTitle": "Plan kullanımı",
-          "usageDescription": "Bağlı Coding Plan için durum çubuğu kullanım döngüsüyle yenilenen canlı kota dönemleri.",
-          "planLevel": "Plan: {{value0}}",
-          "hostOnly": "Plan sitesini ve API anahtarını Orca'nın çalıştığı bilgisayardaki masaüstü uygulamasından değiştirin.",
-          "detailsUnavailable": "Plan kimlik bilgisi ayrıntıları yalnızca Orca'nın çalıştığı bilgisayarda okunabilir.",
-          "siteUnavailable": "Ana makinenin plan sitesi kullanılamıyor",
-          "keyStoredOnHostHelp": "{{host}} üzerinde saklanır ve kullanım bilgilerini yenilemek için yalnızca seçilen siteye buradan gönderilir. ZCode CLI oturum açma bilgisinden önceliklidir.",
-          "usingCliOnHostHelp": "Orca, seçilen Coding Plan bilgisini {{host}} üzerindeki ZCode CLI kimlik bilgisi deposundan okur. Bunun yerine planı orada bağlamak için aşağıya bir API anahtarı kaydedin.",
-          "notConfiguredOnHostHelp": "Aşağıya plan API anahtarını kaydedin veya {{host}} üzerinde ZCode CLI ile oturum açın.",
           "keyOnHostDescription": "Seçilen konsolun API Keys sayfasındaki API anahtarını yapıştırın. {{host}} üzerinde saklanır ve kullanım bilgilerini yenilemek için yalnızca o siteye buradan gönderilir."
         },
         "deltaMove": {
@@ -14542,15 +14059,9 @@
           "outdated": "Bu anahtarı oraya kaydetmek için {{host}} üzerindeki Orca'yı güncelleyin.",
           "unreachable": "{{host}} ana makinesine ulaşılamadığı için orada kayıtlı bir anahtar olup olmadığı bilinmiyor.",
           "storedOnHost": "{{host}} üzerinde saklanıyor",
-          "miniMaxStorage": "{{host}} üzerinde saklanır ve kullanım bilgilerini yenilemek için seçilen MiniMax uç noktasına buradan gönderilir.",
-          "cookieNeedsDesktop": "{{host}} üzerinde oturum çerezi gönderebilecek bir Orca masaüstü uygulaması yok. Bunun yerine bir API anahtarı kaydedin.",
           "checking": "{{host}} denetleniyor…",
           "sealedElsewhereForgettable": "{{host}} üzerindeki başka bir Orca uygulamasında kaydedilmiş; bu uygulama okuyamıyor. İlgili uygulamada değiştirin veya buradan unutun.",
-          "unreadableKey": "{{host}} üzerindeki Orca kayıtlı anahtarı okuyamıyor. Anahtarı değiştirin veya unutun.",
-          "miniMaxApiKeyDescription": "MiniMax konsolunuzun API keys bölümündeki API anahtarını yapıştırın. {{host}} üzerinde saklanır ve kullanım bilgilerini yenilemek için seçilen MiniMax uç noktasına buradan gönderilir. API anahtarı çerezden önceliklidir."
-        },
-        "useUsageHostSettings": {
-          "updateFailed": "{{host}} üzerindeki ayar güncellenemedi."
+          "unreadableKey": "{{host}} üzerindeki Orca kayıtlı anahtarı okuyamıyor. Anahtarı değiştirin veya unutun."
         },
         "nodeDistMirrorDialog": {
           "action": "Node.js yansı adresi kullan…",
@@ -16931,15 +16442,6 @@
           "options": "Seçenekler"
         }
       },
-      "pet": {
-        "pet": {
-          "models": {
-            "7433516faf": "Gremlin",
-            "a84d5677ff": "OpenCode",
-            "2528586aa7": "Claudino"
-          }
-        }
-      },
       "onboarding": {
         "AgentStep": {
           "e6a369bd04": "Popüler ajanlar",
@@ -17865,89 +17367,6 @@
             "55001880db": "Yeniden Dene",
             "34a189ae0f": "Uygulamanın geri kalanı çalışmaya devam ediyor. Bu yüzeyi yeniden deneyin veya başka bir yere geçip geri dönün.",
             "ab855c11f4": "Orca'nın bu bölümünde bir hata oluştu."
-          }
-        }
-      },
-      "emulator": {
-        "pane": {
-          "EmulatorPane": {
-            "59b08fa031": "Bağlı emülatör yok"
-          },
-          "emulator": {
-            "device": {
-              "frame": {
-                "9406c15775": "Emülatör ekranı",
-                "8f25ffaf8a": "Emülatör ekranı, klavye yakalandı. Bırakmak için Escape tuşuna basın."
-              }
-            },
-            "pane": {
-              "toolbar": {
-                "06e10d7356": "Emülatörü kapat",
-                "e7a0d1897e": "Ana Ekran",
-                "6bd8dff42a": "Döndür",
-                "81b3571a07": "Bağlan",
-                "868c0f2938": "İşleniyor…",
-                "statusConnected": "Bağlı",
-                "statusNotConnected": "Bağlı değil"
-              }
-            },
-            "screen": {
-              "stream": {
-                "content": {
-                  "8b1a0d8694": "Emülatör önizlemesi",
-                  "36841af608": "Yayın bağlantısı kesildi",
-                  "5f818f12ab": "Emülatöre bağlanılıyor…",
-                  "5ee64cd44e": "Emülatör ekranı"
-                }
-              }
-            }
-          },
-          "use": {
-            "emulator": {
-              "frame": {
-                "stream": {
-                  "f1c0179002": "Yayın kare üretmiyor."
-                }
-              }
-            },
-            "mobile": {
-              "emulator": {
-                "agent": {
-                  "setup": {
-                    "state": {
-                      "35dea1ae12": "Ajan kontrolü hazır.",
-                      "skillNotInstalled": "Orca CLI becerisi henüz yüklü değil.",
-                      "c94ff11e91": "Kurulum durumu yeniden kontrol edilemedi."
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "MobileEmulatorAgentSetupGuide": {
-            "2fda9ff015": "Ajan kontrolünü kurun",
-            "0ac0fef514": "Ajan kontrolü hazır.",
-            "2bdfff8763": "Ajan kontrolü (isteğe bağlı).",
-            "d10ae98046": "Bitti",
-            "3756cbeca7": "Şimdi değil",
-            "6d950431d2": "Gizle",
-            "ebceac65a4": "Kur",
-            "installSkillPrompt": "Ajanların bu simülatörü kullanmasını istediğinizde Orca CLI becerisini yükleyin.",
-            "3f003507f4": "Kurulumu aç"
-          },
-          "MobileEmulatorAgentSetupGuideSteps": {
-            "21f5687c07": "Orca CLI becerisi",
-            "64fb057667": "Ajanlara bu worktree için orca emulator komutlarını öğretir."
-          },
-          "MobileEmulatorTabIntroCallout": {
-            "1924982130": "Kapat",
-            "5789936d9a": "Ajanlar ekranı kullanırken iOS simülatörlerini önizleyin.",
-            "8014b4b80b": "Tut",
-            "6e051a40b7": "Gizle"
-          },
-          "useEmulatorScreenKeyboard": {
-            "pasteTooLarge": "Yapıştırılan içerik emülatör klavye girişi için çok büyük.",
-            "pasteTargetUnavailable": "Cihaz hazır olmadığı için emülatör klavye yapıştırma başarısız oldu."
           }
         }
       },
@@ -20366,22 +19785,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} tuşuna iki kez basın"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "Yıldızlandı, teşekkürler!",
-            "githubOpened": "GitHub açıldı",
-            "opening": "Açılıyor…",
-            "starring": "Yıldızlanıyor…",
-            "openGithub": "GitHub'ı aç",
-            "starOnGithub": "GitHub'da yıldızla",
-            "onboardingCompleted": "Kurulum tamamlandı!",
-            "body": "Orca'yı şu ana kadar beğendiyseniz bir GitHub yıldızı, diğer geliştiricilerin onu keşfetmesine yardımcı olur.",
-            "dismiss": "Kapat",
-            "later": "Daha sonra"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Kopyala"
@@ -20768,9 +20171,6 @@
       },
       "web": {
         "preloadApi": {
-          "cursorAccounts": {
-            "hostOnly": "Cursor oturum bilgileri yalnızca Orca'nın çalıştığı bilgisayarda okunabilir."
-          },
           "accounts": {
             "signInHostOnly": "Hesap ekleme veya bir hesapta yeniden oturum açma yalnızca Orca'nın çalıştığı bilgisayardaki masaüstü uygulamasında kullanılabilir.",
             "claudeWslDefaultUnavailable": "Bir WSL kanalını yeniden sistem varsayılanına geçirmek yalnızca masaüstü uygulamasında kullanılabilir."
@@ -21084,9 +20484,6 @@
       },
       "runtimeGitWorkingTreeClient": {
         "resolveConflictNeedsNewerHost": "Çakışmaları çözmek için bu ana makinede daha yeni bir Orca sürümü gerekir. Bu ana makinedeki Orca’yı güncelleyin."
-      },
-      "bitbucket": {
-        "credentialsNeedNewerServer": "Bitbucket kimlik bilgilerini uzak Orca sunucusuna kaydetmek için sunucuyu güncelleyin."
       },
       "remoteTerminal": {
         "connectionClosed": "Uzak çalışma ortamının bağlantısı kapandı.",
@@ -23991,21 +23388,6 @@
       "repositoryHooks": {
         "availableEnvVars": "Kullanılabilir ortam değişkenleri"
       },
-      "bitbucket": {
-        "credentials": {
-          "dialog": {
-            "createToken": "Oluştur",
-            "environmentManagedLine": "ORCA_BITBUCKET_* ortam değişkenleriyle ayarlandı. Burada kaydetmek için bunları kaldırın.",
-            "accessTokenNeeds": "Pull request'lere okuma erişimi gerekir.",
-            "atlassianEmail": "Atlassian e-postası",
-            "requiredScopes": "Gerekli kapsamlar",
-            "apiBaseUrl": "API temel URL'si",
-            "close": "Kapat",
-            "verifyingEllipsis": "Doğrulanıyor…",
-            "savedOnSelectedServer": "Seçili sunucuya gönderilir ve orada saklanır; sunucu destekliyorsa şifrelenir."
-          }
-        }
-      },
       "recoverServer": {
         "titleOnHost": "{{host}} üzerindeki eski kilit kaldırılsın mı?",
         "titleGeneric": "Eski kilit kaldırılsın mı?",
@@ -24470,7 +23852,6 @@
         "closePane": "Bölmeyi kapat",
         "files": "Dosyalar",
         "markdown": "Markdown",
-        "mobileEmulator": "Mobil Emülatör",
         "new": "Yeni",
         "newNamedAgent": "Yeni {{agent}} ajanı",
         "noMatches": "Eşleşme yok",
@@ -26962,16 +26343,8 @@
       "dashboardTitle": "Orca Ajan Panosu",
       "images": "Görseller",
       "importCookies": "Çerezleri İçe Aktar",
-      "importPetBundle": "Bir .codex-pet paketi seçin",
-      "importWarpFolder": "Warp Tema Klasörünü İçe Aktar",
-      "importWarpTheme": "Warp Temasını İçe Aktar",
-      "petImage": "Evcil hayvan görseli",
-      "pickPet": "Evcil hayvan seçin",
       "repoIconImages": "Repo simgesi görselleri",
       "spaceTitle": "Orca Space Beta",
-      "warpThemeYaml": "Warp teması YAML dosyası",
-      "importGhosttyConfig": "Ghostty yapılandırmasını içe aktar",
-      "importKittyConfig": "Kitty yapılandırmasını içe aktar",
       "pickAppIcon": "Uygulama simgesini seç",
       "appIconImage": "Uygulama simgesi görseli"
     }
@@ -27669,72 +27042,6 @@
       "packageManager": "paket yöneticisi"
     }
   },
-  "emulator": {
-    "errors": {
-      "disabled": "Mobil Emülatör, Ayarlar bölümünde devre dışı.",
-      "notAvailable": "Mobil Emülatör kullanılamıyor.",
-      "noSession": "Etkin emülatör oturumu yok",
-      "noDeviceSpecified": "Emülatör cihazı belirtilmedi. Ayarlar > Mobil Emülatör bölümünden varsayılan bir cihaz seçin veya bir cihaz belirtin.",
-      "workspaceChanged": "Emülatör başlatılırken çalışma alanı değişti. Emülatörü yeniden bağlayın.",
-      "noIosSimulators": "Hiç iOS Simulator bulunamadı. Xcode Settings > Platforms bölümünden bir tane ekleyin.",
-      "simctlUnavailable": "xcrun simctl kullanılamıyor.",
-      "simulatorToolsUnavailable": "Xcode Simulator araçları kullanılamıyor. Xcode'un tam sürümünü yükleyin, bir kez açın, ardından `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` komutuyla seçin.",
-      "requiresMacosXcode": "iOS Simulator için macOS ve Xcode Command Line Tools gerekir.",
-      "simulatorNotFound": "Simülatör {{udid}} bulunamadı. Xcode > Window > Devices and Simulators üzerinden bir tane oluşturun.",
-      "serveSimUnavailable": "serve-sim kullanılamıyor.",
-      "serveSimNoEndpoints": "serve-sim, akış uç noktalarını döndürmedi.",
-      "serveSimEndpointUnreachable": "serve-sim başladı ancak akış uç noktasına erişilemiyor.",
-      "deviceHubInputBlocked": "Xcode'un Device Hub uygulaması bu simülatörün girişini devraldığı için dokunmalar ve yazılanlar ona ulaşmıyor. Device Hub'dan çıkın, ardından simülatörü yeniden bağlayın.",
-      "androidSdkMissing": "Android SDK bulunamadı. Android Studio'yu yükleyin ve ANDROID_HOME değişkenini ayarlayın.",
-      "adbUnavailable": "adb kullanılamıyor.",
-      "noAndroidDevices": "Android cihazı veya AVD bulunamadı. Android Studio'da bir tane oluşturun.",
-      "androidDeviceNotRunning": "\"{{device}}\" adlı Android cihazı çalışmıyor. Önce başlatın.",
-      "unknownDeviceOrAvd": "\"{{device}}\", çalışan bir cihaz veya bilinen bir AVD değil.",
-      "avdBootTimeout": "\"{{avdName}}\" adlı AVD'nin açılışı zamanında tamamlanmadı.",
-      "avdExitedBeforeBoot": "\"{{avdName}}\" adlı AVD açılışı tamamlanmadan durdu: {{detail}}",
-      "scrcpyDownloadFailed": "scrcpy sunucusu indirilemedi: {{detail}}",
-      "scrcpyServerInvalid": "İndirilen scrcpy sunucusu geçersizdi veya eksikti."
-    },
-    "pane": {
-      "listDevicesFailed": "Emülatör cihazları listelenemedi.",
-      "noDevices": "Emülatör cihazı bulunamadı. Xcode'da bir iOS Simulator veya Android Studio'da bir Android Virtual Device ekleyin.",
-      "startFailed": "Emülatör başlatılamadı. Xcode (iOS) veya Android Studio (Android) kurulumunun tamamlandığından emin olun, ardından başka bir cihaz deneyin.",
-      "shutdownFailed": "Emülatör kapatılamadı. Yeniden deneyin veya emülatör yöneticinizden durdurun."
-    },
-    "settings": {
-      "availabilityCheckFailed": "Emülatörün kullanılabilirliği kontrol edilemedi."
-    },
-    "opening": {
-      "ask": "Her seferinde sor",
-      "notFound": "Bulunamadı",
-      "when": "Açarken",
-      "description": "Bu bilgisayardaki yeni emülatör sekmeleri için geçerlidir. Mevcut çalışma alanı oturumları bağlı kalır.",
-      "lastUsed": "Son kullanılan",
-      "specific": "Belirli bir cihaz",
-      "fixed": "Varsayılan cihaz",
-      "fixedDescription": "Mevcut bir cihaz seçin. Cihaz eksik veya kullanılamıyorsa farklı bir platform başlatmak yerine başka bir seçim yapmanız istenir.",
-      "choose": "Cihaz seç",
-      "missing": "Kayıtlı cihaz artık bu bilgisayarda değil. Başka bir cihaz seçin.",
-      "unavailable": "Kayıtlı cihazın çalışma zamanı kullanılamıyor. Başka bir cihaz seçin veya çalışma zamanını yükleyin.",
-      "askPrompt": "Açılacak bir cihaz seçin.",
-      "firstUse": "İlk cihazınızı seçin. Orca bu bilgisayarda başarılı seçimleri hatırlar.",
-      "missingOnServer": "Kayıtlı cihaz artık {{host}} üzerinde değil. Başka bir cihaz seçin.",
-      "firstUseOnServer": "İlk cihazınızı seçin. Orca {{host}} üzerinde seçip başarıyla bağlandığınız cihazları hatırlar."
-    },
-    "picker": {
-      "starting": "Başlatılıyor",
-      "stopped": "Durduruldu",
-      "otherOnServer": "{{host}} üzerindeki diğer cihazlar",
-      "choose": "Emülatör seç",
-      "search": "Cihazlarda ara…",
-      "empty": "Eşleşen cihaz yok",
-      "used": "Kullanılan cihazlar",
-      "other": "Bu bilgisayardaki diğer cihazlar",
-      "unavailable": "Kullanılamayan çalışma zamanları",
-      "runtimeUnavailable": "Çalışma zamanı kullanılamıyor",
-      "running": "Çalışıyor"
-    }
-  },
   "ephemeralVm": {
     "errors": {
       "repoNotFound": "Repo bulunamadı: {{repoId}}",
@@ -27774,40 +27081,6 @@
     "repairing": "Orca şu anda izinleri onarıyor.",
     "repairFailed": "İzinler Orca tarafından onarılamadı. Bu genellikle klasör için yönetici yetkisi gerektiği anlamına gelir.",
     "runCommands": "Yönetici olarak açılan Komut İstemi penceresinde bu komutları çalıştırın, ardından Orca'yı yeniden başlatın:"
-  },
-  "pet": {
-    "importErrors": {
-      "unsupportedFile": "Desteklenmeyen dosya. PNG, APNG, JPG, GIF, WebP veya SVG seçin.",
-      "fileUnreadable": "Seçilen dosya okunamadı.",
-      "notAFile": "Seçilen yol bir dosya değil",
-      "fileTooLarge": "Dosya çok büyük ({{size}} MB). En fazla {{max}} MB olabilir.",
-      "saveFailed": "Evcil hayvan kaydedilemedi.",
-      "pathUnreadable": "Seçilen yol okunamadı.",
-      "manifestMissing": "Pakette pet.json eksik.",
-      "manifestInvalid": "pet.json geçersiz.",
-      "manifestSymlink": "pet.json sembolik bağlantı olmamalıdır.",
-      "manifestParseFailed": "Geçersiz pet.json: {{detail}}",
-      "bundleSaveFailed": "Evcil hayvan paketi kaydedilemedi.",
-      "sheetPathNotRelative": "spritesheetPath, pakete göre göreli bir yol olmalıdır.",
-      "sheetPathIsRoot": "spritesheetPath, paket kökü yerine bir dosyayı göstermelidir.",
-      "sheetPathEscapes": "spritesheetPath paket dışına çıkıyor.",
-      "sheetSymlink": "Sprite sayfası sembolik bağlantı olmamalıdır.",
-      "sheetUnsupportedType": "Sprite sayfası PNG, APNG, JPG, GIF veya WebP olmalıdır.",
-      "sheetNotFound": "Sprite sayfası dosyası bulunamadı.",
-      "sheetNotAFile": "Sprite sayfasının yolu bir dosya değil.",
-      "sheetTooLarge": "Sprite sayfası çok büyük ({{size}} MB).",
-      "sheetSizeLimitExceeded": "Sprite sayfası boyut sınırını aştı.",
-      "sheetUndecodable": "Sprite sayfası görüntüsünün kodu çözülemedi.",
-      "sheetFrameMismatch": "Sprite sayfası boyutu {{sheetWidth}}×{{sheetHeight}}, kare boyutu {{frameWidth}}×{{frameHeight}} değerinin tam katı değil.",
-      "animationRowOutOfRange": "\"{{name}}\" animasyonu {{row}}. satıra başvuruyor, ancak sayfada {{rows}} satır var.",
-      "animationTooManyFrames": "\"{{name}}\" animasyonunda {{frames}} kare var, ancak sayfada yalnızca {{columns}} sütun var.",
-      "animationDurationMismatch": "\"{{name}}\" animasyonu {{durations}} kare süresi tanımlıyor, ancak {{frames}} kare içeriyor.",
-      "defaultAnimationMissing": "defaultAnimation \"{{name}}\", animations içinde yok."
-    },
-    "defaultLabels": {
-      "image": "Özel evcil hayvan",
-      "bundle": "Evcil hayvan paketi"
-    }
   },
   "diffComments": {
     "lineRangeMeta": "{{start}}-{{end}}. satırlar",
@@ -31319,14 +30592,6 @@
       "featureOff": "Kapalı",
       "turnOn": "Kapalı. Yeniden açmak için görünür hâle getirin.",
       "moreOptions": "Diğer seçenekler"
-    }
-  },
-  "emulatorPane": {
-    "tabIntro": {
-      "hiddenFromMenu": "Mobil Emülatör + menüsünden kaldırıldı",
-      "hiddenFromMenuHint": "Geri getirmek için simge sırasının sonundaki dişliyi kullanın.",
-      "undoHide": "Geri al",
-      "saveFailed": "+ menüsü güncellenemedi."
     }
   },
   "languages": {

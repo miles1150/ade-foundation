@@ -1,4 +1,7 @@
-import { afterEach, expect, it, vi } from 'vitest'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY,
   ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY
@@ -18,7 +21,18 @@ import type { OrchestrationWorkerServer } from '../environment-transport'
 import { OrchestrationError } from '../../orchestration-error'
 import { startRemoteOwnedWorker } from './remote-owned-start'
 
-afterEach(() => vi.restoreAllMocks())
+let userDataPath: string
+
+beforeEach(() => {
+  userDataPath = mkdtempSync(join(tmpdir(), 'orca-remote-owned-retry-'))
+  vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+  rmSync(userDataPath, { recursive: true, force: true })
+})
 
 const SERVER: OrchestrationWorkerServer = {
   environmentId: 'env_server',

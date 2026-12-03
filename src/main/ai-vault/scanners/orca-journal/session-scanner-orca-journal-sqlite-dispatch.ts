@@ -5,7 +5,7 @@ import {
 } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { extractString } from '../../../../shared/text/trimmed-string'
-import { tableExists } from '../../../opencode-usage/schema-helpers'
+import { tableExists } from '../../../sqlite/schema-inspection'
 import { asRecord } from '../../parsing/session-record-fields'
 import {
   openCodeDatabaseScanIssue,

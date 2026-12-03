@@ -13,9 +13,10 @@ import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-
 import type { TerminalCreateOptions } from './terminal-create-options'
 import { resolveBareAgentLaunchCommand } from './runtime-agent-launch-resolution'
 import {
-  buildExecutionHostAgentStartupPlan,
-  planExecutionHostStartupWithPromptCandidate
-} from '../../../opencode/model-launch/opencode-model-startup-plan'
+  buildAgentDraftLaunchPlan,
+  buildAgentStartupPlan
+} from '../../../../shared/agent-launch/startup/tui-agent-startup'
+import { planStartupWithPromptCandidate } from '../../../../shared/agent-launch/startup/startup-line-prompt-carry'
 import { agentPromptRidesLaunchCommand } from '../../../../shared/agent-launch/startup/tui-agent-startup'
 import {
   launchHostProvesAgentInFront,
@@ -209,24 +210,25 @@ async function buildRuntimeAgentTerminalStartupOptions(
   const { plan: startupPlan, promptCarried } =
     opts.startupPromptDelivery === 'draft' || forceLine
       ? {
-          plan: await buildExecutionHostAgentStartupPlan({
-            ...scope,
-            promptDelivery: opts.startupPromptDelivery
-          }),
+          plan:
+            opts.startupPromptDelivery === 'draft'
+              ? buildAgentDraftLaunchPlan({ ...scope.inputs, draft: scope.prompt })
+              : buildAgentStartupPlan({
+                  ...scope.inputs,
+                  prompt: scope.prompt,
+                  allowEmptyPromptLaunch: true
+                }),
           promptCarried: agentPromptRidesLaunchCommand(agent)
         }
-      : await planExecutionHostStartupWithPromptCandidate({
-          ...scope,
-          host: {
-            shellName: nameLocalTypedLineShell({
-              isRemote,
-              ...(runtime.pty.shellOverride ? { shellOverride: runtime.pty.shellOverride } : {})
-            }),
-            provesAgentInFront: launchHostProvesAgentInFront({
-              isRemote,
-              launchPlatform: runtime.platform
-            })
-          }
+      : planStartupWithPromptCandidate(scope.inputs, scope.prompt, {
+          shellName: nameLocalTypedLineShell({
+            isRemote,
+            ...(runtime.pty.shellOverride ? { shellOverride: runtime.pty.shellOverride } : {})
+          }),
+          provesAgentInFront: launchHostProvesAgentInFront({
+            isRemote,
+            launchPlatform: runtime.platform
+          })
         })
   if (!startupPlan) {
     // Explicit agents without plans must not become bare shells that never reach readiness.

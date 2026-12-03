@@ -16,7 +16,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { useAppStore } from '../../../store/index'
-import { OrcaUninstallSection } from './uninstall/OrcaUninstallSection'
 import { DeleteAccountSection } from './account-deletion/DeleteAccountSection'
 
 type AdvancedPaneProps = {
@@ -148,19 +147,6 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
         )}
       >
         <AdvancedNetworkSettingsSection settings={settings} updateSettings={updateSettings} />
-      </SettingsGroup>
-
-      {/* Hidden, not unmounted, so filtering mid-run keeps the run's progress. */}
-      <SettingsGroup
-        id="advanced-uninstall"
-        title={t('settings.uninstall.groupTitle', 'Uninstall')}
-        className={
-          matchesSettingsSearch(searchQuery, [getAdvancedSearchEntry().uninstall])
-            ? undefined
-            : 'hidden'
-        }
-      >
-        <OrcaUninstallSection />
       </SettingsGroup>
 
       {showAccountDeletion ? (

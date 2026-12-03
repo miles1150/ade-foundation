@@ -11,11 +11,11 @@ import {
 } from '../../../shared/execution-host/execution-host'
 import { isPathInsideOrEqual } from '../../../shared/file-access/cross-platform-path'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
-import { managedOpenCodeAccountDataDirs } from '../../opencode/accounts/opencode-managed-account-data-dirs'
+import { managedOpenCodeAccountDataDirs } from '../scanners/opencode/opencode-managed-account-data-dirs'
 import {
   resolveOpenCodeDataDirectory,
   resolveOpenCodeDatabasePath
-} from '../../opencode/accounts/opencode-data-directory'
+} from '../scanners/opencode/opencode-data-directory'
 import { isENOENT } from '../../filesystem/local-file-io/filesystem-path-containment'
 import {
   deleteOpenCodeSessionWithCli,

@@ -36,7 +36,6 @@ describe('sign-in honors the Command setting', () => {
     expect(signIn('codex', 'codex --profile x', 'powershell')).toBe(
       `${psBareLookup('codex')} --profile x login`
     )
-    expect(signIn('pi', 'my-pi', 'powershell')).toBe(psBareLookup('my-pi'))
     expect(signIn('codex', '"C:\\My Tools\\codex.exe"', 'powershell')).toBe(
       "& 'C:\\My Tools\\codex.exe' login"
     )

@@ -1,11 +1,11 @@
 import { dirname, join } from 'node:path'
 import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { WslTranscriptFsError } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-error'
-import { resolveOpenCodeStorageDirectory } from '../../../opencode/accounts/opencode-data-directory'
+import { resolveOpenCodeStorageDirectory } from './opencode-data-directory'
 import {
   listOpenCodeDatabases,
   listOpenCodeDatabasesInDirectory
-} from '../../../opencode-usage/opencode-database-discovery'
+} from './opencode-database-discovery'
 import { recordSessionScanIssue, scanIssueTextFromError } from '../../parsing/session-scan-issues'
 import { discoverOpenCodeSessions } from './sqlite/session-scanner-opencode-sqlite-discovery'
 import { listOpenCode2SqliteSessionsViaWorker } from './reader-transport/session-scanner-opencode-sqlite-worker-spawn'

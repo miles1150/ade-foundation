@@ -32,18 +32,10 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
       ...GOOGLE_WRITE_METHODS
     ]
   }),
-  prefixRpcMethodGroup(
-    ['emulator.'],
-    async () => (await import('./emulator/emulator')).EMULATOR_METHODS
-  ),
   prefixRpcMethodGroup(['speech.'], async () => (await import('./speech/speech')).SPEECH_METHODS),
   prefixRpcMethodGroup(
     ['gitlab.'],
     async () => (await import('./source-control/gitlab/gitlab')).GITLAB_METHODS
-  ),
-  prefixRpcMethodGroup(
-    ['bitbucket.'],
-    async () => (await import('./source-control/bitbucket/bitbucket')).BITBUCKET_METHODS
   ),
   prefixRpcMethodGroup(
     ['hostedReview.'],
@@ -60,10 +52,6 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ['jira.'],
     async () => (await import('./integrations/jira/jira')).JIRA_METHODS,
     { streamingNames: ['jira.attachmentImage', 'jira.getIssueStream', 'jira.issueCommentsStream'] }
-  ),
-  prefixRpcMethodGroup(
-    ['computer.'],
-    async () => (await import('./computer/computer')).COMPUTER_METHODS
   ),
   prefixRpcMethodGroup(['automation.', 'runtime.automaticWork.'], async () => {
     const [{ AUTOMATION_METHODS }, { AUTOMATIC_WORK_METHODS }] = await Promise.all([

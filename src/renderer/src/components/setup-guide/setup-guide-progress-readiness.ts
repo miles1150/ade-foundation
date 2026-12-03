@@ -1,5 +1,4 @@
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { ComputerUsePermissionStatusResult } from '../../../../shared/computer/computer-use-permissions-types'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 
@@ -91,16 +90,4 @@ export function getSetupGuideProgressReady(input: SetupGuideProgressReadinessInp
     input.setupScriptProbeReady &&
     (!input.computerUseSkillInstalled || input.computerUsePermissionStatusChecked)
   )
-}
-
-export function getComputerUsePermissionSetupState(
-  status: ComputerUsePermissionStatusResult | null
-): { ready: boolean; unavailable: boolean } {
-  return {
-    ready:
-      status !== null &&
-      status.helperUnavailableReason === null &&
-      status.permissions.every((permission) => permission.status !== 'not-granted'),
-    unavailable: status !== null && status.helperUnavailableReason !== null
-  }
 }

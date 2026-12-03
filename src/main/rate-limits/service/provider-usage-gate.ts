@@ -79,7 +79,12 @@ export class ProviderUsageGate {
     hasPairedViewer: boolean,
     nativeChatPreview?: ProviderUsagePolicyContext['nativeChatPreview']
   ): ProviderUsagePolicy {
-    if (provider === 'muse' && this.hasDisabledMuseOverride()) {
+    if (
+      provider !== 'codex' &&
+      provider !== 'claude' &&
+      provider !== 'antigravity' &&
+      provider !== 'deepseek'
+    ) {
       return 'disabled'
     }
     return (
@@ -94,7 +99,7 @@ export class ProviderUsageGate {
 
   isActiveForPolling(provider: ActiveRateLimitProvider, hasPairedViewer: boolean): boolean {
     if (provider === 'kimi') {
-      return true
+      return false
     }
     const policy = this.getPolicy(provider, hasPairedViewer)
     if (policy === 'disabled') {

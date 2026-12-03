@@ -17,7 +17,6 @@ import {
   closeTestJournalHostDatabases,
   openTestJournalHostDatabase
 } from '../../native-chat/agent-session-journal/store-lifecycle/journal-host-database-test-support'
-import { OPENCODE_ACP_DIALECT } from '../acp-dialects/opencode-dialect'
 import { AcpTimelineTranslator } from './acp-timeline-translator'
 
 const PNG = Buffer.from(
@@ -57,7 +56,7 @@ function toolBody(
 }
 
 it('keeps a pathless tool image once, by reference, through journal, wire, preview and sweep', async () => {
-  const lane = new AcpTimelineTranslator({ sessionId: 's', dialect: OPENCODE_ACP_DIALECT })
+  const lane = new AcpTimelineTranslator({ sessionId: 's', dialect: {} })
   lane.openPrompt('p', 1)
   const content = [
     {
@@ -108,7 +107,7 @@ it('keeps a pathless tool image once, by reference, through journal, wire, previ
 })
 
 it('leaves a read tool on its file path thumbnail', () => {
-  const lane = new AcpTimelineTranslator({ sessionId: 's', dialect: OPENCODE_ACP_DIALECT })
+  const lane = new AcpTimelineTranslator({ sessionId: 's', dialect: {} })
   lane.openPrompt('p', 1)
   const read = toolBody(lane, {
     sessionUpdate: 'tool_call',

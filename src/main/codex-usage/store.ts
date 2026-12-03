@@ -1,4 +1,4 @@
-import { codexOpenCodeTokenDays } from '../usage/reporting/token-usage/agent-token-usage'
+import { codexTokenDays } from '../usage/reporting/token-usage/agent-token-usage'
 import { join } from 'node:path'
 import type {
   CodexUsageBreakdownKind,
@@ -69,7 +69,7 @@ export class CodexUsageStore extends UsageProviderStoreLifecycle<
     super(host, {
       tokenUsage: {
         provider: 'codex',
-        selectDays: (state) => codexOpenCodeTokenDays(state.dailyAggregates)
+        selectDays: (state) => codexTokenDays(state.dailyAggregates)
       },
       logTag: '[codex-usage]',
       resolveCacheFile: () => join(host.userDataPath, 'orca-codex-usage.json'),

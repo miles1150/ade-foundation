@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -43,10 +43,6 @@ import { watchBotTurnEnds } from './bot-run-turn-watch'
 import { agentSessionFailureFact } from '../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../shared/agent-session/failures/agent-session-failure-words'
 import { structuredAgentSessionRefusalLine } from '../../shared/agent-session/requests/structured-agent-session-turn-failure'
-import { JsonlRpcTimelineLane } from '../jsonl-rpc/timeline-lane'
-import { PiRpcTurns } from '../pi/rpc/rpc-turns'
-import type { JsonlRpcRecord } from '../jsonl-rpc/peer'
-import { PiRpcJoinedTurns } from '../pi/rpc/rpc-joined-turns'
 
 const target = { sessionId: 'chat', epoch: 'epoch' }
 const cleanups: (() => void)[] = []
@@ -307,73 +303,6 @@ it('a Claude run steered into a turn waits for it, and fails when that turn fail
       }
       return receipt
     }
-  })
-})
-
-it('a Pi run steered into a turn waits for it, and fails when that turn fails', async () => {
-  // Frames Pi sent when a prompt arrived while its turn ran a tool (rpc/__fixtures__/steer-followup.jsonl).
-  const frames = readFileSync(
-    join(__dirname, '../pi/rpc/__fixtures__/steer-followup.jsonl'),
-    'utf8'
-  )
-    .trim()
-    .split('\n')
-    .map((line) => {
-      const { dir, raw }: { dir: 'in' | 'out'; raw: string } = JSON.parse(line)
-      const frame: JsonlRpcRecord = JSON.parse(raw)
-      return { dir, frame }
-    })
-  const accepted = new Map<string, AcceptedReceipt>()
-  let joined: PiRpcJoinedTurns | undefined
-  const lane = new JsonlRpcTimelineLane({
-    sink: { tryAppendTransition: () => ({ accepted: true }) },
-    sessionId: 'chat',
-    agent: 'pi',
-    generation: 'g',
-    namespace: 'chat',
-    pauseReading: () => {},
-    resumeReading: () => {},
-    onInputAccepted: (id) => accepted.set(id, joined!.accepted(id)),
-    onFailed: (reason) => {
-      throw new Error(reason)
-    }
-  })
-  const turns = new PiRpcTurns({
-    lane,
-    generation: 'g',
-    send: async () => {},
-    request: () => new Promise(() => {}),
-    settled: () => {},
-    accepting: (id, opener) => joined!.accepting(id, opener),
-    idle: () => {},
-    failed: (error) => {
-      throw error
-    }
-  })
-  joined = new PiRpcJoinedTurns(turns, lane)
-  // The person's prompt opens the turn; the run's is sent while it runs; a follow-up comes after.
-  const ids = ['person', 'run', 'later']
-  let turn: AgentJournalItemIdentity | null = null
-  for (const { dir, frame } of frames) {
-    if (dir === 'in' && frame.type === 'prompt') {
-      const { id: _requestId, ...prompt } = frame
-      void turns.submit(ids.shift()!, 1_800_000_000_000, prompt)
-      await Promise.resolve()
-    } else if (dir === 'out' && (frame.type !== 'response' || frame.command === 'prompt')) {
-      turns.receive(frame)
-      turn ??= lane.openTurnIdentity
-    }
-    if (accepted.has('run')) {
-      break
-    }
-  }
-  expect(turn).not.toBeNull()
-  // The idle send opened the turn; only the one sent while it ran joined it.
-  expect(accepted.get('person')?.answeredInTurn).toBeUndefined()
-  expect(accepted.get('run')).toMatchObject({ answeredInTurn: { turn, via: 'steer' } })
-  await steeredRunEndsWithFailedTurn(chatJournal('pi', turn!), {
-    person: accepted.get('person')!,
-    run: () => accepted.get('run')!
   })
 })
 

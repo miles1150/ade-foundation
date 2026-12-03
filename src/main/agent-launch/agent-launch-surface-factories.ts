@@ -1,3 +1,4 @@
+import { TUI_AGENT_AUTO_PICK_ORDER } from '../../shared/agent-launch/catalog/tui-agent-selection'
 import type { RuntimeTerminalCreate } from '../../shared/terminal/runtime/runtime-terminal-create-contract'
 /**
  * The factories `executeAgentLaunch` is handed: how a surface and a workspace are BUILT once the
@@ -15,13 +16,11 @@ import type { StructuredAgentSessionFirstMessage } from '../../shared/agent-sess
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import type { SetupTrustMismatch } from '../../shared/worktree/create-types'
 import type { AgentLaunchParams } from '../../shared/rpc-contract/agent-launch/agent-launch-params'
-import { toAgentLaunchPreferences } from '../../shared/agent-launch/choices/agent-launch-preferences'
 import {
   isStructuredOnlyWorkerLaunchPreferences,
   structuredOnlyModelLaunchRefusal
 } from '../../shared/agent-launch/choices/agent-launch-model-preferences'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
-import { assertOpenCodeModelLaunchPreferencesAbsent } from '../opencode/model-launch/opencode-model-startup-plan'
 
 /** Inject creation so orchestration can add subscriptions without duplicating launch sequencing. */
 export type AgentLaunchSurfaceFactory = {
@@ -155,6 +154,12 @@ export function assertTerminalLaunchAdmissible(
   intent: AgentLaunchIntent | AgentLaunchParams,
   mode: AgentLaunchMode
 ): void {
+  if (mode === 'terminal' && !TUI_AGENT_AUTO_PICK_ORDER.some((agent) => agent === intent.agent)) {
+    throw new OrchestrationError(
+      'agent_unconfigured',
+      `Agent ${intent.agent} is unavailable on this host.`
+    )
+  }
   if (
     mode === 'terminal' &&
     isStructuredOnlyWorkerLaunchPreferences(intent.agent) &&
@@ -164,11 +169,6 @@ export function assertTerminalLaunchAdmissible(
       'capability_unsupported',
       structuredOnlyModelLaunchRefusal(intent.agent)
     )
-  }
-  if (intent.reuseTerminal || intent.target.kind === 'create-worktree') {
-    const options = mode === 'terminal' ? terminalLaunchOptions(intent) : intent.sessionOptions
-    const preferences = toAgentLaunchPreferences(options, intent.agent)
-    assertOpenCodeModelLaunchPreferencesAbsent(intent.agent, preferences)
   }
 }
 

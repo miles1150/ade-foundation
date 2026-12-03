@@ -1,3 +1,4 @@
+import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import { RateLimitServiceResultPolicy } from './service-result-policy'
 import { withUsageReadingAccount } from '../providers/usage-reading-account'
 import {
@@ -67,13 +68,8 @@ export abstract class RateLimitServiceFetchTargets extends RateLimitServiceResul
         }
   }
 
-  // WSL home resolution probes wsl.exe; chain it so other providers start immediately.
   protected async fetchKimiWithResolvedHome(): Promise<ProviderRateLimits> {
-    const [home, { fetchKimiRateLimits }] = await Promise.all([
-      this.kimiHomeResolver?.(),
-      import('../providers/kimi/kimi-fetcher')
-    ])
-    return fetchKimiRateLimits({ home })
+    return providerDisabledUsageSnapshot('kimi')
   }
 
   protected isSameCodexTarget(

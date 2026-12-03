@@ -6,7 +6,7 @@ import { toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
 import {
   type DefaultHermesHomeInput,
   resolveDefaultHermesHome
-} from '../../hermes/hermes-default-home'
+} from '../../ai-vault/scanners/hermes/hermes-default-home'
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import type { SkillProviderRootOverrides } from './skill-provider-destinations'
 

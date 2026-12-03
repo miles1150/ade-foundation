@@ -11,7 +11,6 @@ import type { RateLimitService } from '../rate-limits/service/rate-limit-service
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { RelayHost } from '../runtime/mobile-cloud-relay/relay-host-install'
 import type { DesktopPushService } from '../runtime/push/desktop-push-service'
-import type { StarNagService } from '../star-nag/service'
 import type { AutomationService } from '../automations/automation-service'
 import type { PluginService } from '../plugins/plugin-service'
 import type { PluginKillListService } from '../plugins/catalog/plugin-kill-list-service'
@@ -22,7 +21,6 @@ import type { PluginMarketplaceService } from '../plugins/catalog/plugin-marketp
 import type { PluginMarketplaceInstaller } from '../plugins/catalog/plugin-marketplace-installer'
 import type { KeybindingService } from '../keybindings/keybinding-service'
 import type { MobileRelayStatusDetail } from '../../shared/remote-runtime/relay/mobile-relay-status'
-import type { EmulatorBridge } from '../emulator/emulator-bridge'
 import type { createCodexSessionMigrationScheduler } from '../codex/history/backfill/codex-session-migration-scheduler'
 import type { Store } from '../persistence/loading-store/store'
 import type { RendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
@@ -51,7 +49,6 @@ export class DesktopCore {
   desktopPushService: DesktopPushService | null = null
   desktopRelayStatus: MobileRelayStatusDetail = { status: 'offline' }
   pendingUnpairedDeviceAuthFailure = false
-  starNag: StarNagService | null = null
   uninstallRepoMaintenanceIdleGate: (() => Promise<void>) | null = null
   uninstallHookStatusRepublish: (() => void) | null = null
   repoMaintenanceShutdown: Promise<void> = Promise.resolve()
@@ -72,7 +69,6 @@ export class DesktopCore {
   pluginAutoUpdater: Pick<PluginAutoUpdater, 'getState' | 'dispose'> | null = null
   pluginUpdateReviewNotices: Pick<PluginUpdateReviewNotices, 'take'> | null = null
   keybindings: KeybindingService | null = null
-  emulatorBridge: EmulatorBridge | null = null
   skillTransactionRecovery: Promise<unknown> = Promise.resolve()
   rendererCheckpoint: RendererShutdownCheckpointService | null = null
 

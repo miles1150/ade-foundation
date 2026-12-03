@@ -47,8 +47,6 @@ export function resolveProviderUsagePolicy(
         (usageSurfaceShown && settings.codexManagedAccounts.length > 0)
         ? 'enabled'
         : 'disabled'
-    case 'grok':
-      return isTuiAgentEnabled('grok', disabled) ? 'enabled' : 'disabled'
     case 'antigravity':
       // Unchecking the Antigravity status item is the user's opt-out; paired viewers must not override it.
       return isTuiAgentEnabled('antigravity', disabled) &&
@@ -56,24 +54,9 @@ export function resolveProviderUsagePolicy(
         (context.hasPairedViewer || statusBarVisible)
         ? 'enabled'
         : 'disabled'
-    case 'cursor':
-      return isTuiAgentEnabled('cursor', disabled) || usageSurfaceShown ? 'enabled' : 'disabled'
-    case 'copilot':
-      return isTuiAgentEnabled('copilot', disabled) || usageSurfaceShown ? 'enabled' : 'disabled'
-    case 'muse':
-      return isTuiAgentEnabled('muse', disabled) && usageSurfaceShown ? 'enabled' : 'disabled'
-    case 'minimax':
     case 'deepseek':
       return usageSurfaceShown ? 'enabled' : 'disabled'
-    case 'zcode':
-      if (isTuiAgentEnabled('zcode', disabled)) {
-        return 'enabled'
-      }
-      return usageSurfaceShown ? 'configured-only' : 'disabled'
-    case 'opencode-go':
-      if (isTuiAgentEnabled('opencode', disabled) || isTuiAgentEnabled('opencode2', disabled)) {
-        return 'enabled'
-      }
-      return usageSurfaceShown ? 'configured-only' : 'disabled'
+    default:
+      return 'disabled'
   }
 }

@@ -1,5 +1,5 @@
 import type SyncDatabase from '../../../sqlite/sync-database'
-import { tableExists } from '../../../opencode-usage/schema-helpers'
+import { tableExists } from '../../../sqlite/schema-inspection'
 
 // What a Hermes state.db holds: columns differ across releases, so every read asks this first.
 

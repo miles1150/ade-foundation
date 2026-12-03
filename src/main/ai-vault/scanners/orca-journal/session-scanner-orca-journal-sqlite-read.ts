@@ -6,7 +6,7 @@ import {
 import { buildOrcaJournalSessionPath } from '../../../../shared/ai-vault/session-display/orca-journal-session-path'
 import { extractString } from '../../../../shared/text/trimmed-string'
 import type SyncDatabase from '../../../sqlite/sync-database'
-import { tableExists } from '../../../opencode-usage/schema-helpers'
+import { tableExists } from '../../../sqlite/schema-inspection'
 import { asRecord } from '../../parsing/session-record-fields'
 import {
   createAccumulator,

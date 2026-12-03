@@ -1,3 +1,4 @@
+import { filterWorkspaceSessionTabs } from '../../../../../shared/workspace-session/workspace-session-tab-filter'
 import { markFullResync } from '@/store/record-transitions/keyed-record-transitions'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import {
@@ -35,7 +36,11 @@ export function createWorkspaceTerminalHydrationActions(
   get: TerminalStoreGet
 ): Pick<TerminalSlice, 'hydrateWorkspaceSession'> {
   return {
-    hydrateWorkspaceSession: (session, options) => {
+    hydrateWorkspaceSession: (savedSession, options) => {
+      const session = filterWorkspaceSessionTabs(
+        savedSession,
+        (_owner, tab) => tab.contentType !== 'simulator'
+      )
       const ownershipTransferTabIds = options?.replaceWorkspaceKeys
         ? new Set(
             options.replaceWorkspaceKeys.flatMap((workspaceKey) =>

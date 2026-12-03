@@ -5,8 +5,6 @@ import type {
 import type { OrcaProfileAuthStatus } from '../../../../../../shared/orca-profiles/orca-profiles'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { OrcaUninstallPanel } from '../uninstall/OrcaUninstallSection'
-import type { OrcaUninstallModel } from '../uninstall/use-orca-uninstall'
 import { DeleteAccountDialog } from './DeleteAccountDialog'
 import { DeleteAccountSection } from './DeleteAccountSection'
 
@@ -43,45 +41,6 @@ const READY_PREVIEW: AccountDeletionPreviewResult = {
 
 const noop = (): void => {}
 
-const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
-  plan: {
-    installKind: 'mac-app',
-    agents: [
-      {
-        agent: 'claude',
-        paths: [{ path: '~/.claude/settings.json', orcaData: null }],
-        state: 'present',
-        detail: null
-      }
-    ],
-    cliCommand: {
-      commandName: 'orca',
-      location: '/usr/local/bin/orca',
-      state: 'present',
-      detail: null
-    },
-    backgroundService: null,
-    hookScripts: null,
-    hosts: [],
-    terminalDaemon: {
-      location: '~/Library/Application Support/orca/daemon',
-      state: 'present',
-      detail: null
-    },
-    otherOrcaBuildName: null,
-    appPath: '/Applications/Orca.app',
-    removeAppCommand: null
-  },
-  loadFailed: false,
-  phase: 'idle',
-  runningStep: null,
-  retrying: new Set(),
-  start: noop,
-  retry: noop,
-  reload: noop,
-  finish: noop
-}
-
 function stubAccountDeletionApi(
   preview: () => Promise<AccountDeletionPreviewResult>,
   start?: () => Promise<AccountDeletionStartResult>
@@ -116,9 +75,6 @@ export const advancedSection = defineFixture({
   store: { orcaProfileAuthStatus: CONNECTED_AUTH_STATUS },
   render: () => (
     <div className="settings-view-shell space-y-8 bg-background p-8 text-foreground">
-      <SettingsGroup title="Uninstall">
-        <OrcaUninstallPanel model={UNINSTALL_PREVIEW_MODEL} />
-      </SettingsGroup>
       <SettingsGroup title="Orca account">
         <DeleteAccountSection />
       </SettingsGroup>

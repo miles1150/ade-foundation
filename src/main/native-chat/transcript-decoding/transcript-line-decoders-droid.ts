@@ -3,7 +3,7 @@ import { extractString } from '../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../ai-vault/parsing/session-json-object'
 import { asRecord } from '../../ai-vault/parsing/session-record-fields'
 import { timestampMs } from '../../ai-vault/parsing/session-record-time'
-import { droidShellResult } from '../../acp/acp-dialects/droid-dialect'
+import { droidShellResult } from './droid-shell-result'
 import { claudeContentBlocks } from './transcript-record-blocks'
 
 /** One Droid session record as chat history: the person's prompts, the model's replies and tool

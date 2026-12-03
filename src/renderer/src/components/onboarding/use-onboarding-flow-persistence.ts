@@ -137,9 +137,7 @@ export function useCloseWith({ onOnboardingChange, startTimeRef, setError }: Clo
       }
       if (outcome === 'completed') {
         // Wait until the next commit can unmount onboarding before notifying star nag.
-        window.setTimeout(() => {
-          void window.api.starNag.onboardingCompleted()
-        }, 0)
+        window.setTimeout(() => {}, 0)
       } else if (outcome === 'dismissed') {
         trackOnboardingDismissed(lastStepReached, dismissedExtras)
       }

@@ -118,10 +118,7 @@ import {
   AntigravityLoginUnsubscribeParams,
   AntigravityUnheldTerminalsParams
 } from './accounts/antigravity-accounts-params'
-import {
-  UsageCredentialApiKeyParams,
-  UsageCredentialSessionCookieParams
-} from './accounts/usage-credentials-params'
+import { UsageCredentialApiKeyParams } from './accounts/usage-credentials-params'
 import {
   AgentActivityMarkParams,
   AgentActivityMarksParams
@@ -394,26 +391,6 @@ import {
   StartImageUpload
 } from './clipboard/clipboard-params'
 import {
-  ComputerCapabilitiesParams,
-  ComputerPermissionsStatusParams
-} from './computer/computer-params'
-import {
-  Click,
-  ComputerObserveTarget,
-  ComputerPermissions,
-  Drag as DragOfComputerSchemasParams,
-  Hotkey,
-  LaunchApp,
-  ListApps,
-  ListWindows,
-  PasteText,
-  PerformSecondaryAction,
-  PressKey,
-  Scroll as ScrollOfComputerSchemasParams,
-  SetValue,
-  TypeText
-} from './computer/computer-schemas-params'
-import {
   ConnectorAct,
   ConnectorLeaveThread,
   ConnectorReact,
@@ -423,26 +400,6 @@ import {
   ConnectorSlackMirrorStatus,
   ConnectorWakeReplyPlace
 } from './connectors/connector-params'
-import {
-  AttachParams as AttachParamsOfEmulatorParams,
-  AxParams,
-  ButtonParams,
-  EmulatorAvailabilityParams,
-  EmulatorListDevicesParams,
-  EmulatorListSimulatorsParams,
-  EmulatorUnregisterActiveParams,
-  ExecParams,
-  GestureParams,
-  KillParams,
-  LaunchParams,
-  ListParams,
-  LogcatParams,
-  PermissionsParams,
-  RotateParams,
-  ShutdownParams,
-  TapParams,
-  TypeParams
-} from './emulator/emulator-params'
 import {
   FileCommitUpload,
   FileCopy,
@@ -897,7 +854,6 @@ import {
   SkillsDiscoverParams,
   SkillsGetInstallProgressParams
 } from './skills/skills-params'
-import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
   GitAbortOperation,
   GitBlame,
@@ -1224,11 +1180,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.hostSignInWait': HostAccountSignInWaitParams,
   'accounts.list': ListAccountsParams,
   'accounts.listData': null,
-  'accounts.minimaxClearApiKey': null,
-  'accounts.minimaxClearSessionCookie': null,
-  'accounts.minimaxCredentialsStatus': null,
-  'accounts.minimaxSaveApiKey': UsageCredentialApiKeyParams,
-  'accounts.minimaxSaveSessionCookie': UsageCredentialSessionCookieParams,
   'accounts.removeClaude': RemoveAccountParams,
   'accounts.removeCodex': RemoveAccountParams,
   'accounts.removeData': RemoveDataAccountParams,
@@ -1241,9 +1192,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.setHostLaunchEnv': HostAccountLaunchEnvParams,
   'accounts.subscribe': null,
   'accounts.unsubscribe': AccountsUnsubscribeParams,
-  'accounts.zcodePlanClearApiKey': null,
-  'accounts.zcodePlanCredentialsStatus': null,
-  'accounts.zcodePlanSaveApiKey': UsageCredentialApiKeyParams,
   'agent.launch': AgentLaunch,
   'agent.launchReplay': AgentLaunchReplay,
   'agent.list': AgentListParams,
@@ -1357,9 +1305,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'automation.runs': AutomationRuns,
   'automation.show': AutomationId,
   'automation.update': AutomationUpdate,
-  'bitbucket.connect': BitbucketConnectParams,
-  'bitbucket.disconnect': null,
-  'bitbucket.status': null,
   'bots.access.decide': BotAccessDecide,
   'bots.access.list': null,
   'bots.access.redeem': BotAccessRedeem,
@@ -1640,22 +1585,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'clipboard.commitImageUpload': CommitImageUpload,
   'clipboard.saveImageAsTempFile': SaveImageAsTempFile,
   'clipboard.startImageUpload': StartImageUpload,
-  'computer.capabilities': ComputerCapabilitiesParams,
-  'computer.click': Click,
-  'computer.drag': DragOfComputerSchemasParams,
-  'computer.getAppState': ComputerObserveTarget,
-  'computer.hotkey': Hotkey,
-  'computer.launchApp': LaunchApp,
-  'computer.listApps': ListApps,
-  'computer.listWindows': ListWindows,
-  'computer.pasteText': PasteText,
-  'computer.performSecondaryAction': PerformSecondaryAction,
-  'computer.permissions': ComputerPermissions,
-  'computer.permissionsStatus': ComputerPermissionsStatusParams,
-  'computer.pressKey': PressKey,
-  'computer.scroll': ScrollOfComputerSchemasParams,
-  'computer.setValue': SetValue,
-  'computer.typeText': TypeText,
   'connector.act': ConnectorAct,
   'connector.leaveThread': ConnectorLeaveThread,
   'connector.react': ConnectorReact,
@@ -1672,26 +1601,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'desktopBrowserBridge.result': DesktopBrowserBridgeResultParams,
   'desktopBrowserBridge.resultChunk': DesktopBrowserBridgeResultChunkParams,
   'diagnostics.memory': null,
-  'emulator.attach': AttachParamsOfEmulatorParams,
-  'emulator.availability': EmulatorAvailabilityParams,
-  'emulator.ax': AxParams,
-  'emulator.button': ButtonParams,
-  'emulator.checkInput': ListParams,
-  'emulator.exec': ExecParams,
-  'emulator.gesture': GestureParams,
-  'emulator.kill': KillParams,
-  'emulator.launch': LaunchParams,
-  'emulator.list': ListParams,
-  'emulator.listDevices': EmulatorListDevicesParams,
-  'emulator.listSimulators': EmulatorListSimulatorsParams,
-  'emulator.logcat': LogcatParams,
-  'emulator.permissions': PermissionsParams,
-  'emulator.rotate': RotateParams,
-  'emulator.shutdown': ShutdownParams,
-  'emulator.syncKeyboardLayout': ListParams,
-  'emulator.tap': TapParams,
-  'emulator.type': TypeParams,
-  'emulator.unregisterActive': EmulatorUnregisterActiveParams,
   'environment.doctor': EnvironmentDoctorParams,
   'files.browseServerDir': ServerDirectoryBrowse,
   'files.commitUpload': FileCommitUpload,
@@ -2449,7 +2358,6 @@ export const RPC_PARAMS_BY_METHOD = {
 // Why: these methods bind a schema the shared contract cannot hold because its value
 // graph reaches into src/main. Listing them keeps the gap visible instead of absent.
 export const RPC_METHODS_WITHOUT_SHARED_PARAMS: readonly string[] = [
-  'emulator.install',
   'orchestration.send',
   'orchestration.taskUpdate'
 ]

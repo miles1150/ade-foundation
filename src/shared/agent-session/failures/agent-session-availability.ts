@@ -40,9 +40,5 @@ export function agentSessionSignInCopyId(provider: string, account?: AgentSessio
         ? account === 'system'
           ? 'antigravitySystemNotSignedIn'
           : 'antigravityNotSignedIn'
-        : signIn && 'slashCommand' in signIn
-          ? 'interactiveAgentNotSignedIn'
-          : signIn?.loginCommand.length
-            ? 'agentCommandNotSignedIn'
-            : 'agentNotSignedIn'
+        : 'agentNotSignedIn'
 }

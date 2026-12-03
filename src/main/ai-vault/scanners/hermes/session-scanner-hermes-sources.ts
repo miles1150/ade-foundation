@@ -2,7 +2,7 @@ import { listHermesSqliteSessionsViaWorker } from './session-scanner-hermes-work
 import { join } from 'node:path'
 import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { throwIfSignalAborted } from '../../../../shared/concurrency/abort-signal-reason'
-import { getHermesHome } from '../../../hermes/hermes-default-home'
+import { getHermesHome } from './hermes-default-home'
 import {
   HERMES_PROFILE_NAME,
   hermesProfileRoot

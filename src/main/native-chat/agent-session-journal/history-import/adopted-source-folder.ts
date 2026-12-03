@@ -4,7 +4,7 @@ import {
   normalizeRuntimePathForComparison,
   relativePathInsideRoot
 } from '../../../../shared/file-access/cross-platform-path'
-import { samePiDirectory } from '../../../pi/rpc/launch/rpc-launch-resolution'
+import { samePiDirectory } from '../../../native-chat/agent-session-journal/history-import/pi-session-header'
 import { adoptedDirectoryProbes } from './adopted-directory-probe'
 
 /** The folder a conversation recorded in `cwd` resumes in under this workspace: the workspace

@@ -2,8 +2,6 @@ import { lstatSync } from 'node:fs'
 import { join } from 'node:path'
 import { AGENT_HOOK_TARGETS } from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
 import { ANTIGRAVITY_MANAGED_SCRIPT_FILE_NAMES } from '../../antigravity/hook-events'
-import { DSH_MANAGED_HOOKS_FILE_NAME } from '../../dsh/hook-settings'
-import { MUSE_MANAGED_HOOKS_FILE_NAME } from '../../muse/hook-settings'
 import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from './commands/windows-native-hook-executable'
 import {
   combineAgentHookFootprints,
@@ -20,8 +18,8 @@ const SHARED_HOOK_NAMES = new Set([
   ),
   ...ANTIGRAVITY_MANAGED_SCRIPT_FILE_NAMES,
   'antigravity-hook-post.cjs',
-  DSH_MANAGED_HOOKS_FILE_NAME,
-  MUSE_MANAGED_HOOKS_FILE_NAME,
+  'dsh-hooks.json',
+  'muse-hooks.json',
   WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME.toLowerCase()
 ])
 
