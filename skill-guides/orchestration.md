@@ -1,193 +1,102 @@
 ---
 name: orchestration
 description: >-
-  Run work in separate Orca worker agents and get their results back. Use when
-  the user invokes /orchestration, asks for Orca workers or supervision
-  (monitor, task DAGs, ask/reply, decision gates), or asks to split,
-  parallelize or fan out code changes across agents, worktrees or branches;
-  use Orca workers for those. Also use when the work needs a different agent
-  (such as Codex from Claude) or its own Orca workspace: "Have Codex (or
-  Claude) review this and report back" means an Orca worker of that agent.
-  Also use when you are a dispatched worker (a prompt with Task and Dispatch
-  IDs: ask, worker_done). Unless the user asks for Orca workers or a named
-  agent, searches, reads and research in your workspace stay with your own
-  subagents, even in parallel. Use `orca-cli` to hand work off
-  with nothing expected back ("hand off", "handover", "give this to another
-  agent", "another worktree"), and for terminal control, shell commands,
-  worktree management, and reading or waiting on terminals.
+  在独立的 Orca Worker Agent 中执行工作并接收结果。用户调用 /orchestration，要求 Orca Worker
+  或监督功能（monitor、Task DAG、ask/reply、Decision Gate），或要求把代码修改拆分给多个 Agent、
+  Worktree 或分支并行处理时，使用 Orca Worker。需要其他 Agent（例如让 Claude 调用 Codex）或独立
+  Orca 工作区时也适用。“Have Codex (or Claude) review this and report back” 表示启动相应的 Orca Worker。
+  收到带 Task 和 Dispatch ID 的分派前言时也使用本技能，处理 ask 和 worker_done。除非用户要求 Orca Worker
+  或明确指定 Agent，否则工作区内的搜索、阅读和研究由自己的子 Agent 完成，即使它们是并行的。
+  移交工作且无需接收结果时（hand off、handover、give this to another agent、another worktree），
+  以及控制终端、执行 shell 命令、管理 Worktree、读取或等待终端时，使用 `orca-cli`。
 ---
 
-# Orca orchestration
+<a id="orca-orchestration"></a>
 
-If your prompt has a preamble with Task and Dispatch IDs, you are a worker:
-follow the preamble. To ask your coordinator, run `ask`, then end your turn;
-Orca wakes you with the answer. To hand work off with nothing back, use `orca-cli`.
-When you report your effort, take it from the dispatch's `--effort` or your process
-argv, not from a numeric `reasoning_effort`: that number is not on a 0–100 scale
-(claude-opus-5-5: low=5, medium=10, high=15, xhigh=40).
+# Orca 编排
 
-## Recipe
+如果提示词前言含 Task 和 Dispatch ID，你就是 Worker，按前言执行。要向 Coordinator 提问，运行 `ask` 后结束本轮，Orca 会在收到回答时唤醒你。移交工作且无需接收结果时用 `orca-cli`。汇报推理强度时，从 Dispatch 的 `--effort` 或进程的 argv 获取，不要用数字 `reasoning_effort`。这个数字并非 0–100 的刻度（claude-opus-5-5: low=5, medium=10, high=15, xhigh=40）。
 
-`ORCA` stands for the executable you used to run `skills get`; type it in its
-place and use it for every command.
+<a id="recipe"></a>
 
-Write multiline text to a file with your file tool, then pass that file: --body-file, --spec-file, git commit -F, gh ... --body-file.
-Never use heredocs (<<) or here-strings (<<<); they can hang the shell.
-If send, reply or worker-start fails, do only what the CLI prints and keep that file unchanged. Never retry on your own or with a new ID.
+## 操作流程
+
+`ORCA` 代表用于运行 `skills get` 的可执行文件。执行本页各条命令前都要替换。
+
+多行文本用文件工具写入文件，再用 --body-file、--spec-file、git commit -F 或 gh ... --body-file 传入。
+切勿使用 heredoc (<<) 或 here-string (<<<)，以免 shell 挂起。
+send、reply 或 worker-start 失败时，只按 CLI 输出的步骤恢复，并保持原文件内容。不得擅自重试或改用新 ID。
 
 ```text
 ORCA orchestration worker-start --environment local --spec "<task>" --worktree current --agent <agent>
 ```
 
-`--environment local` keeps a command on this machine's Orca whatever
-`ORCA_ENVIRONMENT` or a pairing code in your shell selects. Put it on every
-start you mean to run here, and on the commands that create or list that
-Run's Tasks and workers (`run-create`, `task-create`, `task-list`,
-`worker-list`) so they reach the same Orca; a start on a paired server takes
-`--on <server>` instead.
+无论 shell 中的 `ORCA_ENVIRONMENT` 或配对码选中哪里，`--environment local` 都使目标保持为本机的 Orca。在本机启动，以及创建或列出对应 Run 的 Task 和 Worker 时，都带上这个标志（`run-create`、`task-create`、`task-list`、`worker-list`），确保命令到达同一个 Orca 实例。在配对服务器上启动时改用 `--on <server>`。
 
-`<agent>` is an Orca agent id: one the user named, else the agent you are
-running as when the worker shares your execution host. Otherwise, such as a
-different SSH/WSL host or `--on`, ask the user. `worker-start` does not check
-that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
+`<agent>` 是 Orca Agent ID。用户已指定时用指定的 ID。同一执行主机上，如果用户没指定，就选你自己正在运行的 Agent。其他情况，例如不同的 SSH/WSL 主机或 `--on`，先询问用户。`worker-start` 不会检查 CLI 是否已安装，缺少 CLI 会导致 `agent_readiness` 超时。
 
-- Start independent workers at the same time, up to about 4 at once, and
-  start the rest as those return. Separate tool calls often run one after
-  another, so start each group from one shell command: load
-  `references/parallel-start.md` for the POSIX and PowerShell forms.
-  Then **end your turn**. "Report back" and
-  "tell me when it's done" still mean end your turn; Orca wakes you and you
-  report then.
-- If a receipt has `next`, follow it. When Orca has nothing for you, end your
-  turn.
-- `--worktree current` uses your workspace (folder projects stay in `current` or
-  an existing workspace selector; `new-child` and `new-top-level` create Git
-  worktrees only). For another existing workspace—when the user names or passes
-  one, when work is expected to continue on an existing workspace already in
-  progress (such as a branch, PR or lane from `ORCA worktree ps` with no live
-  worker to message), or when `SOUL.md` says to—pass `--worktree <selector>`
-  and omit `--repo` (add `--on <server>` on a paired server); message a live
-  worker already running there rather than starting a second one, and never
-  touch unrelated active workspaces. Use a new Git worktree only when the user
-  asks or sharing would conflict (or by default for fresh, unrelated Git code
-  work from a bot): `--worktree new-child --name <short-name>` nests it under
-  yours (bots and multi-repo folder workspaces add `--repo <git-repo>`). For
-  one with no parent, use
-  `--worktree new-top-level --repo id:<repoId> --name <short-name>`
-  (`ORCA repo list --json` gives the id). If nothing needs to come back to you
-  (the user will work in those chats), don't start workers; per workspace run
-  `ORCA worktree create --name <name> --no-parent --agent <agent> --prompt "<brief>" --json`
-  and end your turn.
-- Pick the machine before you start when the user named another machine for
-  this project, now or earlier in this Run, when the work is for another
-  project, or when your workspace has no project: load
-  `references/placement-and-remote.md` ("Which machine"). Otherwise your
-  current workspace's project runs where you are, with no host check.
-- Add `--model` only if the user named one.
-- If `worker-start` fails, do not rerun it; read `failedStage` and load
-  `references/recovery-and-cleanup.md`.
-- To talk to a worker, use
-  `ORCA orchestration send --to dispatch:<dispatch_id> --subject "<topic>" --body "<message>"`
-  in any state: a working worker gets it when its current turn ends; add
-  `--interrupt` to stop a busy supported chat worker's (Claude/Codex) current
-  turn so the message arrives as its next turn after any prompts already queued
-  (an idle worker or a provider-refused interrupt gets normal mail; unsupported
-  agents and terminal workers refuse `--interrupt`); a finished or closed one
-  gets it as a follow-up Task and reports with `worker_done` (do not pass `--on`
-  for a Dispatch follow-up). The receipt says which.
-  If a legacy paired-server attachment refuses `send --to dispatch:<id>` with
-  `dispatch_inactive`, start new work there with `worker-start --on <server>`
-  (load `references/placement-and-remote.md` first).
-- Bots: status never wakes. A bot's `--type status` to another bot or to its
-  own other chat goes on an item, and the other bot reads it there. To answer a
-  bot waiting on you, use `ORCA orchestration reply --id <message_id>`; to make
-  one act, send `--type question` or `--type handoff`. While that bot waits on
-  your answer to its question or handoff (24 hours, or until its item closes),
-  a status to it is refused: reply to it instead. A reply can follow an earlier
-  acceptance, and each reply wakes the asker.
+- 并行启动互不依赖的 Worker，每次约 4 个。这组启动命令返回后，再启动剩余的 Worker。分开的工具调用通常串行执行，因此每组在同一条 shell 命令中启动。POSIX 和 PowerShell 写法见 `references/parallel-start.md`。然后**结束本轮**。即使用户说“完成后汇报”或“做完告诉我”，也先结束本轮，等 Orca 唤醒后再汇报。
+- 回执有 `next` 时，按其指示执行。Orca 无待处理事项时，结束本轮。
+- `--worktree current` 使用当前工作区。Folder Workspace 项目用 `current` 或已有工作区选择器；`new-child` 和 `new-top-level` 只创建 Git Worktree。如果用户指定或传入了其他现有工作区、工作应在已有进展的工作区继续（例如 `ORCA worktree ps` 中的分支、PR 或任务线，且没有仍在执行的 Worker 可以联系），或 `SOUL.md` 要求这样做，请传入 `--worktree <selector>` 并省略 `--repo`（配对服务器上加 `--on <server>`）。若已有 Worker 在那里运行，给它发消息即可，避免重复启动。不得碰无关的活跃工作区。仅在用户要求、共享工作区会产生冲突，或机器人接到独立的新 Git 代码任务时创建新 Worktree。`--worktree new-child --name <short-name>` 会把它挂在当前工作区下（机器人和多仓库 Folder Workspace 还要传 `--repo <git-repo>`）。没有父工作区时，使用 `--worktree new-top-level --repo id:<repoId> --name <short-name>`（`ORCA repo list --json` 可查到 ID）。如果无需接收结果、用户会在那些聊天中接着工作，则不启动 Worker，为每个工作区执行 `ORCA worktree create --name <name> --no-parent --agent <agent> --prompt "<brief>" --json`，然后结束本轮。
+- 如果用户本次或在此 Run 中为项目指定了另一台机器、工作涉及其他项目，或当前工作区没有项目，启动前先选机器。加载 `references/placement-and-remote.md` 中的“选择机器”。否则项目就在当前工作区所属机器上运行，无需检查主机。
+- 仅在用户指定模型时加 `--model`。
+- `worker-start` 失败时不要重新运行。读取 `failedStage` 并加载 `references/recovery-and-cleanup.md`。
+- 用 `ORCA orchestration send --to dispatch:<dispatch_id> --subject "<topic>" --body "<message>"` 联系处于任意状态的 Worker。工作中的 Worker 会在当前轮结束时收到消息。对受支持且忙碌的聊天 Worker（Claude 或 Codex），加 `--interrupt` 可中断当前轮，消息会作为下一轮到达，排在已入队的提示之后。空闲的 Worker 或服务方拒绝中断的情况会收到普通消息，不受支持的 Agent 和终端 Worker 会拒绝 `--interrupt`。已完成或关闭的 Worker 会把消息作为后续 Task 收到并通过 `worker_done` 汇报（Dispatch 后续 Task 不传 `--on`）。查看回执可确认采用了哪种方式。如果旧版配对服务器的挂接模式用 `dispatch_inactive` 拒绝 `send --to dispatch:<id>`，先加载 `references/placement-and-remote.md`，再用 `worker-start --on <server>` 在该服务器上启动新任务。
+- 机器人的状态消息不会唤醒接收方。机器人向其他机器人或自己的另一个聊天发送 `--type status` 时，消息会附到 Item 上，供对方读取。要回复正在等你的机器人，使用 `ORCA orchestration reply --id <message_id>`；要让它采取行动，发送 `--type question` 或 `--type handoff`。在机器人等待你答复问题或移交期间（最长 24 小时，或到相应 Item 关闭为止），给它发状态消息会被拒绝。请用回复。先前已经接受的请求仍可继续回复，每次回复都会唤醒提问方。
 
-Never:
+禁止的操作
 
-- Poll or run watch scripts: a script's plain `check` takes your mail, so it is
-  hidden from you and Orca has nothing to wake you with. Orca wakes you.
-- Steer or read through a worker's terminal: a worker may be a chat with none.
-  Use `send` to steer and
-  `ORCA orchestration worker-read --dispatch <dispatch_id>` to read its recent
-  output; both work for every worker.
-- Make checkouts yourself; let `worker-start` create a worker's workspace.
+- 不要轮询或运行监视脚本。脚本用普通 `check` 会取走消息，你将看不到消息，Orca 也无法用它唤醒你。等待 Orca 唤醒即可。
+- 不要通过 Worker 的终端发送指令或读输出。聊天 Worker 可能没有终端。用 `send` 发送指令，用 `ORCA orchestration worker-read --dispatch <dispatch_id>` 读取近期输出；两条命令适用于所有 Worker。
+- 不要自行检出仓库，让 `worker-start` 创建 Worker 的工作区。
 
-## When Orca wakes you
+<a id="when-orca-wakes-you"></a>
 
-- In a chat, each message arrives whole as its own message: act on it. A wake
-  that names a `check` command (a terminal, or one message too large for a chat
-  message) means run that command. Answer a `question` with
-  `ORCA orchestration reply --id <message_id> --body "<answer>"` when the answer
-  follows from the task or the user's instructions; otherwise ask the user first.
-- An `escalation` with `stopReason` means the worker stopped without
-  `worker_done`: for `lost`, inspect `worker-show` first — the original agent
-  may still be running, and `unverifiable` liveness does not authorize sending
-  mail or retrying (report the uncertainty instead); for `exited`, process exit
-  is confirmed — stop if needed, then retry it or tell the user; for other stop
-  reasons, steer it with `send`, stop and retry it, or tell the user.
-- A `worker_done` settles its Task; never mark a reported failure completed.
-- When every worker has settled, report to the user per Task: outcome,
-  evidence, open blockers.
-- Lost track? `ORCA orchestration inbox --terminal run:<run_id> --limit 50`
-  shows mail `check` already handled.
+## Orca 唤醒之后
 
-Finished workers close on their own unless `worker-list` gives one a `next`; follow
-it. Kept-open workers, including new-workspace ones, stay open for the user.
-A closing worker also closes the setup terminal and startup tabs its start opened,
-and terminals it created without `--keep-open` (workers started before this version,
-or on a legacy paired host, have none); a failed setup stays open.
-`send` reopens a closed worker when you need it again.
-Start a worker in your workspace with `--keep-open` when the user will keep using
-its chat after it reports: they want to watch it or talk to it. To keep one already
-started, run
-`ORCA orchestration worker-keep-open --dispatch <dispatch_id>`.
+- 在聊天中，每条消息会作为完整消息单独到达，按内容处理。唤醒消息如果给出 `check` 命令（终端中，或消息太长无法放进一条聊天消息），就执行该命令。如果能从 Task 或用户指示中确定答案，用 `ORCA orchestration reply --id <message_id> --body "<answer>"` 回复 `question`，否则先问用户。
+- 带有 `stopReason` 的 `escalation` 表示 Worker 未发送 `worker_done` 就停止。收到 `lost` 时先检查 `worker-show`，原 Agent 可能仍在运行。如果存活状态是 `unverifiable`，不得发送消息或重试，应报告不确定性。收到 `exited` 时，进程已确认退出。按需执行停止，再重试或告知用户。其余停止原因可用 `send` 调整 Worker 的工作，或停止后重试，也可告知用户。
+- `worker_done` 会结案对应的 Task。报告为失败的 Task 不可标记为已完成。
+- 所有 Worker 结案后，按 Task 向用户报告结果、证据和仍未解决的阻塞项。
+- 如果忘了处理到哪里，`ORCA orchestration inbox --terminal run:<run_id> --limit 50` 可以显示 `check` 已经处理过的消息。
 
-## Task spec
+已完成的 Worker 会自动关闭。如果 `worker-list` 给某个 Worker 指明了 `next`，按指示处理。配置为保持打开的 Worker（包括新工作区里的 Worker）会留给用户。Worker 关闭时，也会关闭启动过程打开的设置终端和初始标签页，以及它创建时未加 `--keep-open` 的终端。旧版本或旧配对主机启动的 Worker 没有这些启动终端和标签页。设置失败的会继续打开。需要再次联系已关闭的 Worker 时，`send` 会重新打开它。如果用户会在 Worker 汇报后继续用它的聊天，想查看进展或与之交谈，在当前工作区用 `--keep-open` 启动。要保留已经启动的 Worker，执行 `ORCA orchestration worker-keep-open --dispatch <dispatch_id>`。
 
-Make each spec self-contained: the target, the change, constraints, what the
-worker may edit, and the evidence that proves it is done. Say what the
-deliverable is. A failing command or check the worker runs is a result to
-report (succeeded), not a failed Task, unless it keeps the worker from
-finishing. A Task that succeeds unblocks its dependents even when its report
-lists problems; if a later Task should start only on good results, start it
-yourself after reading the report instead of making it depend on this one.
-Send fixes to a worker unless the user gave them to you.
+<a id="task-spec"></a>
 
-If the user said which machine to use, this one ("here") included, or "Which
-machine" picked it, a new Task's spec ends with a second line, either a line
-break inside the quotes or the last line of a `--spec-file`:
+## Task 说明
+
+每份说明都应自包含，写明目标、要做的修改、约束、Worker 可改的范围、证明完成所需的证据以及交付物。只要 Worker 能完成任务，运行命令或检查失败也应当作为结果汇报，并以 succeeded 结案。成功结案会解除对后续 Task 的阻塞，即使报告中列出问题。如果后续 Task 只有在结果良好时才能启动，读取报告后自行启动，不要把这项 Task 配成依赖。修正工作交回给 Worker，除非用户明确把它交给你。
+
+如果用户指定了运行机器（包括“这里”），或按“选择机器”一节定了位置，新 Task 的说明以单独一行收尾，可以在引号中换行，也可以作为 `--spec-file` 的最后一行。
 
 ```text
 --spec "<task>
 Placement: <machine name> (<kind> <id>), <reason>."
 ```
 
-This machine is `this machine (local)`; a reason is `the user named it`.
+本机的写法是 `this machine (local)`，理由可以写 `the user named it`。
 
-Fetch this guide once. Summarize the worker's evidence; rerun checks only for a
-gap or contradiction.
+获取本指南一次即可。汇总 Worker 提供的证据，只有证据缺失或相互矛盾时才重新检查。
 
-## Safety
+<a id="safety"></a>
 
-Silence, a timeout, or `unverifiable` liveness alone never proves exit or authorizes
-autonomous recovery. For explicit user cancellation or assignment abandonment,
-load `references/recovery-and-cleanup.md`: requesting a guarded stop or fencing an
-assignment does not prove its agent stopped.
+## 安全
 
-## References
+无消息、超时或存活状态是 `unverifiable`，都不能单独证明 Worker 已退出，也不能作为自主恢复的依据。用户明确取消或任务分派被放弃时，加载 `references/recovery-and-cleanup.md`。请求带保护的停止操作或隔离该分派，仍不能证明 Agent 已停止。
+
+<a id="references"></a>
+
+## 参考
 
 `ORCA skills get orchestration --reference references/<file>.md`
 
-| Situation                                                                 | Reference                            |
-| ------------------------------------------------------------------------- | ------------------------------------ |
-| Task DAGs, several Runs                                                   | `references/coordinator-loop.md`     |
-| Another project or machine, child worktrees, SSH, WSL, a connected server | `references/placement-and-remote.md` |
-| Group messages                                                            | `references/messaging-and-gates.md`  |
-| A failed or unknown worker; retry, stop, reset                            | `references/recovery-and-cleanup.md` |
-| How a worker ends: settled, ended, destroyed                              | `references/worker-teardown.md`      |
-| Several independent workers at once                                       | `references/parallel-start.md`       |
-| Custom argv or terminal layout                                            | `references/low-level-topology.md`   |
+| 使用场景 | 参考 |
+| --- | --- |
+| Task 依赖图、多个 Run | `references/coordinator-loop.md` |
+| 其他项目或机器、子 Worktree、SSH、WSL、配对服务器 | `references/placement-and-remote.md` |
+| 群组消息 | `references/messaging-and-gates.md` |
+| Worker 失败或状态未知；重试、停止、重置 | `references/recovery-and-cleanup.md` |
+| Worker 的终止流程：结案、结束、销毁 | `references/worker-teardown.md` |
+| 同时启动多个互不依赖的 Worker | `references/parallel-start.md` |
+| 自定义 argv 或终端布局 | `references/low-level-topology.md` |

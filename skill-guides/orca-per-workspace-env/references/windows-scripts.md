@@ -1,10 +1,10 @@
-# Windows local-side scripts
+<a id="windows-local-side-scripts"></a>
 
-Load this when the user's desktop is Windows and you are scaffolding the local-side scripts. A bare
-`.sh` will not execute there. Either require WSL or Git Bash and point `orca.yaml` at a launcher such
-as `bash ./scripts/orca-vm/<name>.sh` through a `.cmd` file, or scaffold PowerShell equivalents.
+# Windows 本地脚本
 
-The remote-side commands you run inside the Linux environment stay bash regardless of the desktop OS.
+用户的桌面端在 Windows 上且需要搭建本地脚本时，加载此参考。单独的 `.sh` 无法直接执行。可以要求使用 WSL 或 Git Bash，并通过 `.cmd` 文件让 `orca.yaml` 指向类似 `bash ./scripts/orca-vm/<name>.sh` 的启动命令，也可以编写等效的 PowerShell 脚本。
+
+无论桌面端使用什么操作系统，Linux 环境中的远端命令仍用 Bash 执行。
 
 ```powershell
 #requires -Version 5
@@ -18,6 +18,4 @@ $ErrorActionPreference = 'Stop'
 # progress/errors → Write-Error / the error stream, never stdout.
 ```
 
-The doctor's executable-bit check is a POSIX concept and is skipped on Windows, so a script that is
-unusable on the user's machine for a different reason still has to be caught by the `--provision`
-self-test.
+doctor 的可执行位检查属于 POSIX 机制，在 Windows 上会跳过。因此，脚本因其他原因无法在用户机器上运行时，仍要靠 `--provision` 自检发现。

@@ -1,9 +1,12 @@
-# Coordinator loop
+<a id="coordinator-loop"></a>
 
-## Task DAGs
+# Coordinator 工作循环
 
-A Task needs a Run, so create one first. Workers editing the same files at once
-need separate workspaces.
+<a id="task-dags"></a>
+
+## Task 依赖图
+
+Task 必须归属一个 Run，因此先创建 Run。需要同时改动同一批文件的 Worker 应分配到不同工作区。
 
 ```text
 ORCA orchestration run-create --environment local --objective "<goal>"
@@ -12,10 +15,10 @@ ORCA orchestration task-list --environment local --ready --brief
 ORCA orchestration worker-start --environment local --task <task_id> --worktree current --agent <agent>
 ```
 
-On every wake, start the Tasks `task-list --ready` shows.
+每次被唤醒时，启动 `task-list --ready` 列出的 Task。
 
-## Several Runs
+<a id="several-runs"></a>
 
-A later `run-create` keeps your earlier Runs: their mail still wakes you, but
-commands without `--run` use the newest Run, so pass `--run <id>` for an earlier
-one. `run-use` keeps only the Run it names.
+## 同时处理多个 Run
+
+再次执行 `run-create` 会保留此前的 Run，之前 Run 的消息仍能唤醒你。省略 `--run` 的命令默认使用最新的 Run，操作较早的 Run 时请传入 `--run <id>`。`run-use` 只保留指定的 Run。

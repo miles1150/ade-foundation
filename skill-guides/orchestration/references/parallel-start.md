@@ -1,21 +1,17 @@
-# Start independent workers in parallel
+<a id="start-independent-workers-in-parallel"></a>
 
-Each `worker-start` waits until its agent is ready (often about 10 seconds). Many agents run their
-own tool calls one after another, so separate tool calls do not overlap. Start a group of up to
-about 4 from one shell command instead, then start the rest as that group returns.
+# 并行启动互不依赖的 Worker
 
-Rules:
+每次执行 `worker-start` 都会等对应的 Agent 就绪，通常约 10 秒。许多 Agent 会依次执行各次工具调用，因此拆成多次调用也无法重叠启动。用同一条 shell 命令一组启动约 4 个，等这组命令返回后再启动剩余的 Worker。
 
-- Put each spec in its own file and pass `--spec-file`, so no argument needs quoting.
-- Give each start its own receipt file and error file, and collect each exit status.
-- Read every receipt, including after a failure: a receipt with `next`, `failedStage` or recovery
-  steps is handled exactly as for a single start. A missing or cut-off receipt is an unknown
-  outcome: check `ORCA orchestration worker-list --environment local` before anything else, and
-  never start that spec again blindly.
-- Use the form for the shell that runs the CLI. `ORCA` stands for the executable path you resolved;
-  quote it if it contains spaces.
+操作规则
 
-POSIX shells (bash, zsh; also WSL and SSH hosts):
+- 每份任务说明单独放在一个文件中，并通过 `--spec-file` 传入，无需处理参数内的引号转义。
+- 为每次启动分别保存回执和错误输出，并收集各自的退出状态。
+- 即使启动失败也要读完每份回执。含有 `next`、`failedStage` 或恢复步骤的回执，与单独启动时的处理方式相同。回执缺失或截断时，启动结果未知。先执行 `ORCA orchestration worker-list --environment local` 确认情况，切勿直接用同一份任务说明再启动一次。
+- 按执行 CLI 的 shell 选择对应写法。`ORCA` 代表已确认的可执行文件路径，路径含空格时需要加引号。
+
+POSIX shell（bash、zsh，也适用于 WSL 和 SSH 主机）
 
 ```sh
 d=$(mktemp -d)
@@ -26,7 +22,7 @@ s=0; wait "$p2" || s=$?; echo "w2 exit $s"
 for f in "$d"/*; do echo "== $f"; cat "$f"; done
 ```
 
-Windows PowerShell (5.1 or later; from cmd, run `powershell -NoProfile -Command` with this):
+Windows PowerShell 5.1 或更新版本（从 cmd 启动时，用 `powershell -NoProfile -Command` 执行以下内容）
 
 ```powershell
 $d = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid()))
