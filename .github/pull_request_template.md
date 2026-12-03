@@ -1,77 +1,100 @@
-## ELI5
+<a id="eli5"></a>
 
-<!-- Simple high-level explanation, in plain language. No jargon. -->
+## 通俗概述（ELI5）
 
-## What Changed
+<!-- 用通俗语言简述改动，无需使用专业术语。 -->
 
-<!-- Describe the change clearly and keep scope tight. Cover the before and after as the user experiences it, and the mechanism you changed — not just the symptom. -->
+<a id="what-changed"></a>
 
-## Why
+## 改动内容
 
-<!-- What problem does this solve, and why is this approach better than the alternatives you considered? -->
+<!-- 清楚说明改动，并将范围限定在当前主题。交代用户在改动前后的体验和实际变更的机制，避免只描述表面现象。 -->
 
-## Linked Issue
+<a id="why"></a>
 
-_If you do not have one and are an outside contributor, your PR **will** be ignored. Refs is not sufficient. Link an actual issue_
-<!-- Link the issue this PR addresses, there should ALWAYS be one (for outside contributors) -->
-<!-- SPECIAL CASE: If you are a maintainer (member of stablyai org) AVOID opening needless issues. Only attach pre-existing ones -->
+## 改动原因
+
+<!-- 说明改动解决的问题，以及与考虑过的其他方案相比为何选择当前方案。 -->
+
+<a id="linked-issue"></a>
+
+## 关联 Issue
+
+_外部贡献者须关联实际的 Issue，否则 PR **将被忽略**。仅填写 Refs 不符合要求。_
+<!-- 关联此 PR 解决的 Issue。外部贡献者必须填写。 -->
+<!-- 特殊情况：维护者（stablyai 组织成员）应避免新建不必要的 Issue，只关联已有的 Issue。 -->
 
 Fixes #
 
-## Visual Proof
+<a id="visual-proof"></a>
 
-<!-- REQUIRED for UI / behavior changes. Please attach a BEFORE and AFTER that can easily be tabbed/switched. Use videos for when appropriate over screenshots -->
-<!-- If there is truly no visual or interaction change, write exactly: `N/A` and briefly say why. -->
-<!-- For attachments NEVER add directly to the PR files (do not commit to files), use `gh image` extension or drag + drop (works for any attachment) -->
+## 界面效果
 
-## Testing
+<!-- UI 或行为变更必填。请附上便于来回切换查看的改动前后效果。适合用视频展示时，请用视频。 -->
+<!-- 确实没有视觉或交互变化时，原样填写 `N/A`，并简述原因。 -->
+<!-- 禁止将附件直接加入 PR 文件或提交到仓库。请使用 `gh image` 扩展，或将附件拖入编辑框（支持任意类型的附件）。 -->
 
-<!-- How did you verify this? Steps a reviewer can follow. Which platforms did you actually test (macOS / Linux / Windows / SSH)? -->
+<a id="testing"></a>
 
-- [ ] I manually tested these changes locally
-- [ ] Automated tests added/updated, or explained why not below
-- [ ] Every added test fails without this change and avoids the [test anti-patterns](https://github.com/stablyai/orca/blob/main/docs/agents-md-refs/test-antipatterns.md)
+## 测试
+
+<!-- 写明如何验证，提供评审者可照做的步骤，并列出实际测试的平台（macOS / Linux / Windows / SSH）。 -->
+
+- [ ] 已在本地手动验证改动
+- [ ] 已添加或更新自动化测试，或在下方说明省略的原因
+- [ ] 所有新增测试在撤销此改动后都会失败，并且未触及[测试反模式](https://github.com/stablyai/orca/blob/main/docs/agents-md-refs/test-antipatterns.md)
 
 ## Performance
 
-<!-- Required. Does this change make anything run more often, do more work, or use more memory? Consider:
-- Hot paths: startup, rendering, typing, terminal output, IPC, polling
-- Disk reads and writes, git and other subprocesses
-- Scale: many chats, projects, worktrees or files, and very large ones
-- How you measured it, or how you reasoned about it
-- The trade-off, if any, and why it is worth it
-If you find a real performance problem, fix it in this PR rather than only describing it.
-Most PRs need one line: finish the sentence below, e.g. "None, because this only runs when the settings page opens." -->
+<!-- 必填。说明改动是否增加了执行频率、工作量或内存占用。考虑以下方面。
+- 启动、渲染、输入、终端输出、IPC 和轮询等热路径
+- 磁盘读写、Git 和其他子进程
+- 大量或超大规模的聊天、项目、Worktree 或文件
+- 测量方法或判断依据
+- 所做取舍及其原因
+发现实际性能问题就在本 PR 内修复。多数 PR 补全下句即可，例如「无性能影响，因为这只在打开设置页时运行」。 -->
 
 None, because
 
-## Risk
+## 风险
 
-<!-- What could this break, and for whom? Name the riskiest part of the change and what users would see if it went wrong. Call out anything that crosses a boundary: saved data or settings, older paired phones or SSH servers, other platforms, agents, or performance. Say how to back it out: a plain revert, or what a revert would not undo. -->
+<a id="risk"></a>
 
-**Level:** <!-- Low, Medium, or High -->
+<!-- 说明什么可能出故障、会影响哪些用户，以及最有风险的环节出错时用户会看到什么。注明涉及的边界，包括已保存数据或设置、较旧的配对手机或 SSH 服务端、其他平台、Agent 或性能。说明如何回退，普通的 revert 是否足够，以及它无法撤销哪些影响。 -->
 
-## AI Disclosure
+**级别** <!-- 低、中或高 -->
 
-<!-- DO NOT FILL IN IF YOU ARE STABLYAI TEAM MEMBER (INTERNAL CONTRIBUTOR), IGNORE SECTION: -->
-<!-- Which AI model if anyone was used, please state the details -->
+<a id="ai-disclosure"></a>
 
-## Review
+## AI 使用披露
 
-## Agent skill upstream boundary
+<!-- STABLYAI 团队成员（内部贡献者）可忽略本节，无需填写。 -->
+<!-- 如使用了 AI，请注明模型和相关详情。 -->
 
-- [ ] Not applicable, or this change copies or mechanically translates no upstream skill-installer source, tests, fixtures, registry entries, path tables, comments, or documentation.
+<a id="review"></a>
 
-## Notes
+## 评审
 
-Ensure no issues in: Security, Cross-platform support (Linux, Windows, Mac), Remote SSH, Mobile, general backwards compatibility, performance
+<a id="agent-skill-upstream-boundary"></a>
 
-## Checklist
+## Agent 技能的上游边界
 
-- [ ] This PR is small and focused
-- [ ] I explained what changed and why (ELI5, the user-facing before/after, the mechanism, and why over the alternatives)
-- [ ] I stated the risk: what could break, for whom, and how to back it out
-- [ ] Before/after screenshots or videos attached for UI changes, or `N/A` with reason
-- [ ] Self-reviewed for correctness, security, and performance
-- [ ] Cross-platform, SSH/remote, and path/shortcut impact considered (or N/A)
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` pass (or CI will cover; local preferred)
+- [ ] 此项不适用，或本改动未复制或机械翻译上游技能安装器的源码、测试、Fixture、注册表条目、路径表、注释和文档。
+
+<a id="notes"></a>
+
+## 注意事项
+
+确认安全性、跨平台支持（Linux、Windows、Mac）、远程 SSH、移动端、整体向后兼容性和性能均无问题。
+
+<a id="checklist"></a>
+
+## 检查清单
+
+- [ ] 本 PR 改动小、主题单一
+- [ ] 已说明改了什么及原因，涵盖通俗概述、用户感知的变化、实现机制和方案选择依据
+- [ ] 已说明风险，包括可能破坏什么、影响哪些用户及如何回退
+- [ ] UI 改动附有前后截图或视频，或已填写 `N/A` 并说明原因
+- [ ] 已自行审查正确性、安全性和性能
+- [ ] 已考虑跨平台、SSH 和远程环境、路径及快捷键的影响，或填写 `N/A`
+- [ ] `pnpm lint`、`pnpm typecheck`、`pnpm test` 和 `pnpm build` 均通过，或交由 CI 验证（优先在本地运行）

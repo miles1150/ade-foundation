@@ -1,18 +1,18 @@
-# Cross-Platform Support
+# 跨平台支持
 
-Orca targets macOS, Linux, and Windows. Keep all platform-dependent behavior behind runtime checks:
+Orca 支持 macOS、Linux 和 Windows。所有平台相关行为都须在运行时检查平台。
 
-- **Keyboard shortcuts**: Never hardcode `e.metaKey`. Use a platform check (`navigator.userAgent.includes('Mac')`) to pick `metaKey` on Mac and `ctrlKey` on Linux/Windows. Electron menu accelerators should use `CmdOrCtrl`.
-- **Shortcut labels in UI**: Display `⌘` / `⇧` on Mac and `Ctrl+` / `Shift+` on other platforms.
-- **File paths**: Use `path.join` or Electron/Node path utilities — never assume `/` or `\`.
-- **Windows terminal shells**: `--shell` picks the shell a terminal _is_; `--command` is typed into whatever shell the host spawned, so a shell choice routed through `command` silently becomes a child process.
-- **Windows setup scripts**: the setup/issue-command runner is a `.cmd` batch file unless the script starts with a `#!` line — never derive that from the user's terminal-shell preference, and never launch a `.cmd` runner with a bare `cmd.exe /c` from a Git Bash pane (MSYS rewrites the `/c`).
-- **Windows child processes**: start them through `runProcess`/`spawnProcess` from `@orca/process-host` — never `child_process` directly. It pins `windowsHide`, refuses `shell: true`, and encodes `.cmd`/`.bat` arguments so neither `CommandLineToArgvW` nor `cmd.exe` mangles them. Recognised npm/pnpm `.cmd` shims are resolved to their real target so the spawn skips `cmd.exe` entirely.
-- **Ripgrep**: Orca bundles `rg` for every platform, WSL, and SSH remotes. Spawn it through `spawnBundledRipgrep` (main) or `resolveRelayRipgrepCommand` (relay), never a bare `'rg'` — Windows resolves a bare name in the spawn cwd before PATH. Don't add git/readdir fallbacks locally; the relay's chain exists only for hosts an upload never reached.
-- **Windows process enumeration**: read the table through `src/main/windows/windows-process-table.ts`, never by forking `powershell.exe`.
-- **Windows MSYS/Git Bash panes**: their children break away from the per-PTY job unless it is created without `JOB_OBJECT_LIMIT_BREAKAWAY_OK`, and a `conpty.node` built before that fix passes every existing gate.
-- **Windows daemon-host relocation**: the terminal daemon runs from a copy of the app runtime under `%LOCALAPPDATA%`, which is what survives an auto-update.
-- **macOS daemon launch**: packaged macOS runs the terminal daemon from a copy of the signed terminal host helper through launchd, so an update cannot sever its privacy grants. Before touching that copy, its cleanup, or the fork fallback, read [`macos-daemon-tcc-attribution.md`](./macos-daemon-tcc-attribution.md).
-- **Windows EDR signal**: don't add `-ExecutionPolicy Bypass`, `-EncodedCommand`, `cmd.exe /c` with escaped free text, per-operation interpreter spawning, or runtime `Add-Type` compilation without reviewing the EDR impact first — behavioural EDR scores each of those, and being signed does not clear them.
-- **WSL commands**: build argv with `buildWslExecArgs` (always `--exec` — under `--`, `wsl.exe` expands `$name` in every argument and silently rewrites the script), and fence anything whose stdout you parse with `buildWslCapturedLoginShellCommand`, because the interactive login shell prints the distro banner to stdout.
-- **Linux native modules**: keep the glibc floor at Ubuntu 20.04 / glibc 2.31. A module compiled from source on a newer runner can reference symbol versions absent on the floor and crash the app on startup. Packaging fails if a bundled native binary needs newer glibc.
+- **键盘快捷键**　切勿写死 `e.metaKey`。使用平台判断（`navigator.userAgent.includes('Mac')`），在 Mac 上选择 `metaKey`，在 Linux 和 Windows 上选择 `ctrlKey`。Electron 菜单快捷键使用 `CmdOrCtrl`。
+- **界面快捷键标签**　在 Mac 上显示 `⌘` / `⇧`，其他平台显示 `Ctrl+` / `Shift+`。
+- **文件路径**　使用 `path.join` 或 Electron/Node 的路径工具，切勿假定分隔符是 `/` 或 `\`。
+- **Windows 终端 Shell**　`--shell` 选择终端本身使用的 Shell。`--command` 会把命令输入主机已经启动的 Shell，因此通过 `command` 指定 Shell 会在其中另起子进程。
+- **Windows 初始化脚本**　初始化或执行命令的运行器默认使用 `.cmd` 批处理，脚本首行为 `#!` 时例外。切勿依据用户的终端 Shell 偏好作此判断，也不要在 Git Bash 面板中用裸 `cmd.exe /c` 启动 `.cmd` 运行器，因为 MSYS 会改写 `/c`。
+- **Windows 子进程**　通过 `@orca/process-host` 的 `runProcess` / `spawnProcess` 启动，禁止直接使用 `child_process`。封装固定启用 `windowsHide`，拒绝 `shell: true`，并对 `.cmd` / `.bat` 的参数编码，避免被 `CommandLineToArgvW` 或 `cmd.exe` 错误解析。已识别的 npm/pnpm `.cmd` 垫片会解析至实际目标，启动时完全跳过 `cmd.exe`。
+- **Ripgrep**　Orca 为各平台、WSL 和 SSH 远端自带 `rg`。主进程用 `spawnBundledRipgrep`，Relay 用 `resolveRelayRipgrepCommand`。禁止直接使用裸名称 `'rg'`，因为 Windows 启动进程时会先在当前工作目录查找，再查 PATH。本地禁止添加 Git 或 readdir 回退。Relay 的回退链只适用于上传未能到达的主机。
+- **Windows 进程枚举**　通过 `src/main/windows/windows-process-table.ts` 读取进程表，禁止另起 `powershell.exe`。
+- **Windows MSYS/Git Bash 面板**　每个 PTY 的作业对象创建时须禁用 `JOB_OBJECT_LIMIT_BREAKAWAY_OK`，否则其子进程会脱离该作业。修复前构建的 `conpty.node` 也能通过现有全部关卡。
+- **Windows Daemon 主机搬迁**　终端 Daemon 从 `%LOCALAPPDATA%` 下的应用 Runtime 副本运行，该副本不会在自动更新时被清除。
+- **macOS 启动 Daemon**　打包版 macOS 应用通过 launchd，从签名终端宿主辅助程序的副本运行终端 Daemon，保证更新后隐私授权继续有效。修改副本、清理逻辑或 Fork 回退前，请阅读 [`macos-daemon-tcc-attribution.md`](./macos-daemon-tcc-attribution.md)。
+- **Windows EDR 信号**　添加 `-ExecutionPolicy Bypass`、`-EncodedCommand`、传入已转义自由文本的 `cmd.exe /c`、逐操作启动解释器或运行时 `Add-Type` 编译之前，先评估 EDR 影响。基于行为的 EDR 会对这些行为评分，签名无法消除这些信号。
+- **WSL 命令**　用 `buildWslExecArgs` 构造 argv，并始终使用 `--exec`。在 `--` 下，`wsl.exe` 会展开每个参数中的 `$name`，悄悄改写脚本。对需要解析 stdout 的命令，用 `buildWslCapturedLoginShellCommand` 隔离输出，因为交互式登录 Shell 会把发行版横幅写入 stdout。
+- **Linux 原生模块**　将 glibc 最低支持版本保持为 Ubuntu 20.04 / glibc 2.31。较新 Runner 从源码编出的模块可能引用最低版本所没有的符号版本，导致应用启动崩溃。随包附带的原生二进制文件若要求更高版本的 glibc，打包会失败。

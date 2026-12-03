@@ -1,266 +1,143 @@
-# Timing-based CI shards
+# 按耗时均衡 CI 分片
 
-Unit shards and general E2E shards use longest-processing-time
-assignment of whole files to the currently lightest shard. Ties use file path and
-then shard index, independent of filesystem enumeration and locale. Unknown,
-zero, or invalid durations use the baseline's positive median (1 second when no
-positive evidence exists). Deleted files never enter discovery. Unit weights
-include measured environment startup, preparation, setup, imports and test execution;
-no uniform overhead is added.
+单元测试和通用 E2E 分片按预计耗时从长到短，将整个文件依次分配给当前负载最轻的分片。耗时相同时先按文件路径、再按分片索引决定顺序，结果与文件系统枚举顺序及语言环境无关。未知、为零或无效的耗时使用 Baseline 中正耗时的中位数。没有有效正耗时时用 1 秒。已删除文件不会进入发现结果。单元测试权重已计入实测的环境启动、准备、初始化、导入和执行时间，无需统一附加开销。
 
-Unit assignment runs inside Vitest's sequencer after discovery and CLI exclusions;
-Vitest's default sort, workers and isolation remain intact. It is enabled only by
-`ORCA_BALANCE_UNIT_SHARDS=1`; ordinary local runs and explicit file filters retain
-their existing behavior. E2E uses Playwright's native `--list` and `--test-list`,
-retaining project filters, skipped tests and complete serial groups within files.
-The workflow verifies selected test IDs against full discovery before executing.
-Dedicated SSH, native IME, WSL and first-paint lanes are unchanged.
+单元测试在完成测试发现和 CLI 排除后，由 Vitest 的 sequencer 执行分配。Vitest 的默认排序、Worker 和隔离方式均沿用原设置。只有 `ORCA_BALANCE_UNIT_SHARDS=1` 才启用分配，普通本地运行和显式文件过滤继续沿用原行为。E2E 使用 Playwright 原生的 `--list` 和 `--test-list`，保留项目过滤、跳过的用例，以及文件内完整的串行组。工作流在执行前根据完整发现结果验证选中的测试 ID。专用 SSH、原生 IME、WSL 和首次绘制流水线沿用原方案。
 
-## Evidence and limits
+<a id="evidence-and-limits"></a>
 
-`ci-shard-timings.json` records source runs. Unit report provenance and contributing
-job IDs for the current refresh appear below; E2E job IDs remain in the JSON.
+## 数据依据与局限
 
-- Original unit run **34675583768**, Node 24, all eight successful shards: 8,484 completed
-  file durations. The summed transform/setup/import/environment durations divided
-  by measured file count give a rounded-up **526ms** per-file overhead allowance.
-  The original shard weighted loads were **764–849 worker-seconds**, versus
-  **792–792** after balancing the identical measured files. File counts change
-  from **1,056–1,065** to **1,060–1,061**.
-- General E2E run **34652504501**, all fourteen shard logs: 291 files with completed
-  headless test durations, including failures. Headful benchmark reruns are not
-  counted. Original completed test loads were **540–1,727 seconds**, versus
-  **1,083–1,093** after whole-file balancing on the same measured files. The longest
-  measured file is **528 seconds**, below the balanced shard load.
-- Original checkout discovery at validation contained **8,553 unit files** after the
-  workflow's exact exclusions and **733 headless E2E tests in 340 files**. New and
-  unmeasured files remain selected. Projected current loads were about **797
-  worker-seconds** per unit shard (1,068–1,070 files) and **1,190–1,200 seconds** per
-  E2E shard (22–25 files).
+`ci-shard-timings.json` 记录源 Run。当前刷新的单元测试报告来源和贡献作业 ID 见下文，E2E 作业 ID 仍在 JSON 中。
 
-These are scheduling projections, not measured post-change wall-clock gains.
-Unit durations overlap across workers. The original average overhead has now been
-replaced by per-file module measurements. E2E evidence includes failed shards and can omit
-unfinished tests; unknowns receive a deterministic estimate. Historical timings
-age as specs change. Full CI runs on the existing runner classes are required to
-measure elapsed-time and occupancy improvements, including discovery overhead.
-No retries, assertions, coverage exclusions, runner classes or shard counts changed.
+- 初始单元测试 Run **34675583768** 使用 Node 24，八个分片全部成功，共记录 8,484 个已完成文件的耗时。转换、初始化、导入和环境耗时之和除以已测文件数，向上取整后得到每文件 **526 ms** 的额外开销。按权重计算，旧分片为 **764–849 Worker 秒**，对同一批实测文件重新均衡后为 **792–792**。文件数由 **1,056–1,065** 变为 **1,060–1,061**。
+- 通用 E2E Run **34652504501** 的十四个分片日志共记录 291 个文件的已完成无头测试耗时，包含失败结果。带界面的基准重跑不计入。对同一批实测文件按整文件重新均衡后，已完成测试的负载由 **540–1,727 秒** 变为 **1,083–1,093 秒**。实测耗时最长的文件为 **528 秒**，低于均衡后的分片负载。
+- 校验时，在最初检出的版本上应用工作流的确切排除条件后，发现 **8,553 个单元测试文件**，以及 **340 个文件中的 733 项无头 E2E 测试**。新文件和未测文件依然选中。按当时数据推算，每个单元测试分片约 **797 Worker 秒**（1,068–1,070 个文件），每个 E2E 分片约 **1,190–1,200 秒**（22–25 个文件）。
 
-## Current unit refresh: November 2, 2026
+上述数字为调度推算，改动后的实际总耗时仍需测量。单元测试文件耗时在不同 Worker 间会重叠。原来的平均额外开销现已改用逐文件模块实测值。E2E 数据涵盖失败分片，可能缺少尚未完成的测试，未知耗时采用确定性估算。历史耗时会随用例改变而失效。要测量实际耗时和占用的改善，仍须用现有 Runner 规格执行完整 CI，并计入发现开销。重试、断言、覆盖率排除、Runner 规格及分片数量均沿用原设置。
 
-The baseline averages each file over five complete, successful twelve-shard full runs on
-`blacksmith-4vcpu-ubuntu-2404` with four workers, Node 24.22.2 and Bun 1.4.4:
-[41403569437](https://github.com/stablyai/orca/actions/runs/41403569437),
-[41406098648](https://github.com/stablyai/orca/actions/runs/41406098648),
-[41406030210](https://github.com/stablyai/orca/actions/runs/41406030210),
-[41405874918](https://github.com/stablyai/orca/actions/runs/41405874918) and
-[41405380104](https://github.com/stablyai/orca/actions/runs/41405380104), all attempt 1 and
-all after the November 1 test-time fixes. The October 25 baseline came from five eight-worker
-shards, lacked 1,595 measured files and kept 374 deleted ones.
+<a id="current-unit-refresh-november-2-2026"></a>
 
-One run is not enough: per-file durations vary between runs, and a baseline taken from
-41403569437 alone left PR run 41406120225 at 1,244–1,515 worker-seconds (21.8%). Assigning the
-held-out run 41406120225 with the averaged baseline and evaluating it with that run's own
-measurements projects 1,336–1,387 worker-seconds per shard (3.8%), against 1,297–1,430
-(10.2%) for the October 25 baseline. Leaving out each of six post-fix runs in turn, the
-average of the other five projects 1.9–8.6% spread, against 8.8–21.2% for the October 25
-baseline. Runs from before the fixes are not comparable, because their `pty-subprocess-*`
-files still carried 5-second waits.
+## 当前单元测试数据刷新（2026 年 11 月 2 日）
+
+Baseline 对每个文件取五轮完整且成功的十二分片全量 Run 的平均值。环境为 `blacksmith-4vcpu-ubuntu-2404`、四个 Worker、Node 24.22.2 和 Bun 1.4.4。五轮均为第 1 次尝试，且在 11 月 1 日修复测试耗时之后运行。
+[41403569437](https://github.com/stablyai/orca/actions/runs/41403569437)、
+[41406098648](https://github.com/stablyai/orca/actions/runs/41406098648)、
+[41406030210](https://github.com/stablyai/orca/actions/runs/41406030210)、
+[41405874918](https://github.com/stablyai/orca/actions/runs/41405874918)、
+[41405380104](https://github.com/stablyai/orca/actions/runs/41405380104)。
+10 月 25 日的 Baseline 来自五个各有八个 Worker 的分片，缺少 1,595 个文件的实测值，并保留了 374 个已经删除的文件。
+
+各轮的逐文件耗时会波动，仅凭一轮不足以建立 Baseline。仅用 41403569437 得到的 Baseline，会使 PR Run 41406120225 各片负载为 1,244–1,515 Worker 秒（相差 21.8%）。用平均 Baseline 分配留出的 Run 41406120225，并以该 Run 自身的实测值验证，预测每片为 1,336–1,387 Worker 秒（相差 3.8%），用 10 月 25 日 Baseline 则为 1,297–1,430（相差 10.2%）。依次留出修复后六轮中的任意一轮，其余五轮的平均预测差幅为 1.9–8.6%，10 月 25 日 Baseline 的差幅为 8.8–21.2%。修复前各轮的 `pty-subprocess-*` 文件仍有 5 秒等待，无法直接比较。
 
 ```sh
 node config/scripts/ci/sharding/ci-unit-timing-import.mjs RUN_DIR... config/scripts/ci/sharding/ci-shard-timings.json
 ```
 
-Each directory holds one run's twelve `unit-shard-node-*` artifacts. Every run is validated
-as before, the runs must be distinct and share one runtime version, and a single directory
-keeps the previous single-run output.
+每个目录包含一轮 Run 的十二份 `unit-shard-node-*` 产物。各轮均按现有方式验证，须互不重复并使用同一 Runtime 版本。传入单个目录时继续输出原来的单轮结果。
 
-## Historical unit refresh: October 25, 2026
+<a id="historical-unit-refresh-october-25-2026"></a>
 
-The baseline imports all five successful unit shards from
-[run 40276310369, attempt 1](https://github.com/stablyai/orca/actions/runs/40276310369/attempts/1),
-the runner class PR shards use: `blacksmith-8vcpu-ubuntu-2404`, eight workers, Node
-24.22.1, Bun 1.4.4, source `085cfad2cb3b883c975d5630d94fb2900d0bed05`. The previous ARM
-four-worker baseline lacked 1,976 current files and left PR shards 13–44% apart.
-Balancing two later full runs (40276227094, 40275768715) with each baseline, the fresh one
-cut the heaviest shard from 2,129 to 2,008 and from 2,564 to 2,134 worker-seconds, with a
-spread of 3–4% instead of 13–44%.
+## 历史单元测试数据刷新（2026 年 10 月 25 日）
 
-| Shard | Job ID       | Measured worker-seconds | Job seconds |
-| ----- | ------------ | ----------------------: | ----------: |
-| 1     | 121420433743 |               2,476.887 |         381 |
-| 2     | 121420433755 |               2,069.007 |         329 |
-| 3     | 121420433825 |               2,144.439 |         339 |
-| 4     | 121420433749 |               2,050.086 |         322 |
-| 5     | 121420433831 |               2,151.221 |         338 |
+Baseline 导入 [Run 40276310369，第 1 次尝试](https://github.com/stablyai/orca/actions/runs/40276310369/attempts/1) 中全部五个成功的单元测试分片。Runner 与 PR 分片相同，使用 `blacksmith-8vcpu-ubuntu-2404`、八个 Worker、Node 24.22.1、Bun 1.4.4，源版本为 `085cfad2cb3b883c975d5630d94fb2900d0bed05`。此前四 Worker ARM Baseline 缺少 1,976 个现有文件，导致 PR 分片相差 13–44%。用两份 Baseline 分别重新均衡后续两轮全量 Run（40276227094、40275768715），新 Baseline 将最重分片分别从 2,129 降到 2,008 Worker 秒、从 2,564 降到 2,134 Worker 秒，差幅由 13–44% 降至 3–4%。
 
-## Historical unit refresh: October 14, 2026
+| 分片 | 作业 ID | 实测 Worker 秒 | 作业耗时（秒） |
+| --- | --- | ---: | ---: |
+| 1 | 121420433743 | 2,476.887 | 381 |
+| 2 | 121420433755 | 2,069.007 | 329 |
+| 3 | 121420433825 | 2,144.439 | 339 |
+| 4 | 121420433749 | 2,050.086 | 322 |
+| 5 | 121420433831 | 2,151.221 | 338 |
 
-The baseline imports all five successful ARM unit shards from
-[run 38646706136, attempt 1](https://github.com/stablyai/orca/actions/runs/38646706136/attempts/1).
-The tested merge was `8d7f46198b99432efd104ac7803174173b367c66`, using Node
-24.21.0, Bun 1.4.3, `ubuntu-24.04-arm`, and four workers per shard. All 12,314
-files appear exactly once: 12,163 passed and 151 skipped, with zero unhandled
-errors. Artifact digests, all 20 report hashes, source/runtime provenance, full
-discovery, and each saved assignment were checked before importing. The E2E
-weights remain unchanged.
+<a id="historical-unit-refresh-october-14-2026"></a>
 
-| Shard | Job ID       | Measured worker-seconds | Job seconds |
-| ----- | ------------ | ----------------------: | ----------: |
-| 1     | 116137259336 |               1,966.470 |         568 |
-| 2     | 116137259460 |               2,080.624 |         604 |
-| 3     | 116137259318 |               2,121.495 |         611 |
-| 4     | 116137259783 |               2,094.487 |         614 |
-| 5     | 116137259540 |               2,190.636 |         641 |
+## 历史单元测试数据刷新（2026 年 10 月 14 日）
 
-Retrospectively assigning those measurements projects 2,090.726–2,090.747
-worker-seconds per shard, instead of 1,966.470–2,190.636. That is a scheduling
-projection, not a hosted speedup: module times overlap across workers, and total
-runner occupancy was 50.63 minutes. Runner capacity, selection, workers, and the
-assignment algorithm are unchanged. Later source changes need fresh validation.
+Baseline 导入 [Run 38646706136，第 1 次尝试](https://github.com/stablyai/orca/actions/runs/38646706136/attempts/1) 中全部五个成功的 ARM 单元测试分片。测试的合并提交为 `8d7f46198b99432efd104ac7803174173b367c66`，使用 Node 24.21.0、Bun 1.4.3、`ubuntu-24.04-arm`，每片四个 Worker。12,314 个文件无重无漏，其中 12,163 个通过、151 个跳过，未处理错误为零。导入前核验了产物摘要、全部 20 份报告的哈希、源码与 Runtime 来源、完整发现结果以及每份已保存的分配结果。E2E 权重继续沿用原值。
 
-## Historical unit refresh: September 27, 2026
+| 分片 | 作业 ID | 实测 Worker 秒 | 作业耗时（秒） |
+| --- | --- | ---: | ---: |
+| 1 | 116137259336 | 1,966.470 | 568 |
+| 2 | 116137259460 | 2,080.624 | 604 |
+| 3 | 116137259318 | 2,121.495 | 611 |
+| 4 | 116137259783 | 2,094.487 | 614 |
+| 5 | 116137259540 | 2,190.636 | 641 |
 
-The baseline imports every successful Node 24 shard from
-[run 36294142683, attempt 1](https://github.com/stablyai/orca/actions/runs/36294142683/attempts/1).
-The recorded checkout was `cc35c1b422e9c20197bc59aa27a71019ffc18b5b`, with Node
-24.21.0 and unchanged Linux workers. All 9,847 report entries match their saved
-assignments and current discovery exactly once, with no unhandled errors. The old
-baseline lacked 165 files and retained one deleted path. The E2E weights are unchanged.
+用这些实测值回算分配，预计每片为 2,090.726–2,090.747 Worker 秒，原先为 1,966.470–2,190.636。这仍是调度推算。各 Worker 的模块耗时有重叠，实际 Runner 总占用为 50.63 分钟。Runner 容量、选择范围、Worker 和分配算法都沿用原配置。后续源码变更需重新验证。
 
-Using these measurements for both assignments, the maximum projected load falls
-from 1,043.811 to 919.695 worker-seconds (11.9%); each shard selects 1,230–1,231 files.
-Observed source-run test steps ranged from 282 to 429 seconds. The fastest runner's
-common-file durations were broadly lower than its prior measurements, so runner
-variation may contribute to that spread. The projection does not establish a
-hosted wall-clock improvement. No worker, shard-count, or algorithm change is made.
+<a id="historical-unit-refresh-september-27-2026"></a>
 
-## Previous unit refresh: September 26, 2026
+## 历史单元测试数据刷新（2026 年 9 月 27 日）
 
-The previous baseline imported all eight successful unit shards from
-[run 36221874572, attempt 1](https://github.com/stablyai/orca/actions/runs/36221874572/attempts/1).
-They ran Node **24.21.0** on `ubuntu-latest` with Vitest's default Linux worker
-count and isolation. The checked-out merge was
-`f68ecf8c4aeb396795a8f0f9dbd8ef58fd634d43`, whose second parent is the run's PR
-head `5a26cfa83d7542f9f4545b7a7c4c4174ff213b18`. The workflow failed in another
-lane; every contributing unit job and test step succeeded. No failed reports or
-four-worker trial measurements contributed.
+Baseline 导入 [Run 36294142683，第 1 次尝试](https://github.com/stablyai/orca/actions/runs/36294142683/attempts/1) 中所有成功的 Node 24 分片。记录的检出版本为 `cc35c1b422e9c20197bc59aa27a71019ffc18b5b`，使用 Node 24.21.0，Linux Worker 沿用原配置。9,847 个报告条目与已保存的分配结果、当前发现结果逐一匹配，无未处理错误。旧 Baseline 缺少 165 个文件，并保留了一个已删除的路径。E2E 权重继续沿用原值。
 
-| Shard | Job ID       | Completed files | Measured worker-seconds | Test step seconds | Job seconds |
-| ----- | ------------ | --------------- | ----------------------- | ----------------- | ----------- |
-| 1     | 108348885240 | 1,209           | 1,019.941               | 420               | 446         |
-| 2     | 108348885231 | 1,210           | 1,000.547               | 413               | 447         |
-| 3     | 108348885289 | 1,211           | 933.332                 | 386               | 419         |
-| 4     | 108348885241 | 1,211           | 1,022.838               | 418               | 453         |
-| 5     | 108348885283 | 1,211           | 1,016.000               | 417               | 448         |
-| 6     | 108348885237 | 1,211           | 980.988                 | 407               | 440         |
-| 7     | 108348885275 | 1,210           | 810.367                 | 326               | 355         |
-| 8     | 108348885261 | 1,210           | 973.722                 | 407               | 445         |
+两套分配均使用此次实测值计算，预测最大负载从 1,043.811 降至 919.695 Worker 秒（11.9%），每片选中 1,230–1,231 个文件。源 Run 测试步骤实测 282–429 秒。最快 Runner 的共用文件耗时普遍低于以往记录，因此 Runner 波动可能也是差距的一部分。托管环境实际耗时是否改善，仍需实测。Worker、分片数和算法都沿用原配置。
 
-All reports have `status: passed`, zero unhandled errors and identical source,
-run, attempt, Node version and shard count. Each report's file keys exactly match
-its selected assignment; all eight assignments describe the same plan, with no
-missing or duplicate files across **9,683** measurements. Replaying the old
-baseline reproduces that complete plan. Its SHA-256 is
-`9042d8f1d2420b301ee5d9e56d768ad7d38530897dce0d641f362333aa194ad8`.
-The importer sets overhead to zero; the E2E baseline is unchanged.
+<a id="previous-unit-refresh-september-26-2026"></a>
 
-Discovery at checkout `80ff6c4e3e66de46e41c75856fd1fb6d77d515de`, using the unit
-workflow's exact exclusions, contains **9,732 files**. All 9,683 measurements
-still apply; the **49** unmeasured files receive the new **230ms** median. Both
-plans select every current file exactly once. To compare assignments fairly,
-the following loads evaluate both plans using the same new measurements and
-fallback, rather than comparing two different timing metrics:
+## 上一次单元测试数据刷新（2026 年 9 月 26 日）
 
-| Current discovery projection | Previous assignment | Refreshed assignment  |
-| ---------------------------- | ------------------- | --------------------- |
-| Files per shard              | 1,216–1,217         | 1,215–1,217           |
-| Worker-seconds per shard     | 816.045–1,049.604   | 971.124–971.126       |
-| Largest load                 | 1,049.604           | 971.126 (7.48% lower) |
+此前的 Baseline 导入 [Run 36221874572，第 1 次尝试](https://github.com/stablyai/orca/actions/runs/36221874572/attempts/1) 中全部八个成功的单元测试分片。它们在 `ubuntu-latest` 上使用 Node **24.21.0**，沿用 Vitest 默认的 Linux Worker 数及隔离模式。检出的合并提交为 `f68ecf8c4aeb396795a8f0f9dbd8ef58fd634d43`，其第二个父提交是该 Run 的 PR HEAD `5a26cfa83d7542f9f4545b7a7c4c4174ff213b18`。工作流的另一条流水线失败，但参与计算的单元测试作业和测试步骤均成功。失败报告和四 Worker 试运行数据均未纳入。
 
-The combined projected work is unchanged at **7,769.005 worker-seconds**.
-Reassignment redistributes measured work; it does not itself reduce test work.
-These are projections from one successful unit run, not a measured wall-clock
-improvement. The source test steps took **326–420 seconds**, totaling **3,194
-seconds (53.233 runner-minutes)**. Full unit jobs took **355–453 seconds**, totaling
-**3,453 seconds (57.550 runner-minutes)**. These durations exclude queue time;
-hosted before/after runs are needed to measure the refreshed assignment's elapsed
-time and occupancy.
+| 分片 | 作业 ID | 完成文件数 | 实测 Worker 秒 | 测试步骤耗时（秒） | 作业耗时（秒） |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 | 108348885240 | 1,209 | 1,019.941 | 420 | 446 |
+| 2 | 108348885231 | 1,210 | 1,000.547 | 413 | 447 |
+| 3 | 108348885289 | 1,211 | 933.332 | 386 | 419 |
+| 4 | 108348885241 | 1,211 | 1,022.838 | 418 | 453 |
+| 5 | 108348885283 | 1,211 | 1,016.000 | 417 | 448 |
+| 6 | 108348885237 | 1,211 | 980.988 | 407 | 440 |
+| 7 | 108348885275 | 1,210 | 810.367 | 326 | 355 |
+| 8 | 108348885261 | 1,210 | 973.722 | 407 | 445 |
 
-## Reproduction and refresh
+所有报告均为 `status: passed`，未处理错误为零，且源码、Run、尝试次数、Node 版本以及分片数一致。各报告的文件键与其选中的分配结果完全一致。八个分配结果描述的是同一个计划，**9,683** 份实测值所涉及的文件无遗漏、无重复。重放旧 Baseline 可复现完整计划。其 SHA-256 为 `9042d8f1d2420b301ee5d9e56d768ad7d38530897dce0d641f362333aa194ad8`。导入器将额外开销设为零，E2E Baseline 沿用原值。
 
-Every shard uploads an artifact named with its shard, Node version where relevant,
-and run attempt. `assignment.json` contains the checked-out source SHA, run ID,
-attempt, baseline SHA-256, algorithm, fallback, all shard files and chosen shard.
-E2E also retains both discovery reports and `selected.txt`. Artifacts live for
-14 days. A rerun of the same source uses the same checked-in baseline rather than
-mutable timing caches; a GitHub job rerun therefore keeps its assignment.
+在检出版本 `80ff6c4e3e66de46e41c75856fd1fb6d77d515de` 时，按单元测试工作流的确切排除条件，共发现 **9,732 个文件**。9,683 份实测值仍然适用，**49** 个未测文件使用新的中位数 **230 ms**。两套计划均完整选中所有当前文件，且每个文件只出现一次。为了公平比较，下表使用同一组新实测值及回退值计算两套计划的负载。
 
-Unit artifacts also contain `unit-timings.json`, measured through Vitest's reporter
-API. Each file's weight includes environment startup, test harness preparation,
-setup files, imports and test execution. Imports are often more expensive than the
-assertions: run **36212793136**, shard 4, spent **535 worker-seconds importing**
-and **357 running tests**. The refreshed baseline replaces the old uniform import
-allowance with the complete successful measurements described above.
+| 按当前发现结果推算 | 旧分配 | 刷新后分配 |
+| --- | --- | --- |
+| 每片文件数 | 1,216–1,217 | 1,215–1,217 |
+| 每片 Worker 秒 | 816.045–1,049.604 | 971.124–971.126 |
+| 最大负载 | 1,049.604 | 971.126（低 7.48%） |
 
-For E2E reproduction, check out the recorded source and pass the saved list to the
-existing command: `pnpm run test:e2e --test-list=/path/to/selected.txt` with the same
-CI environment/build inputs. For unit reproduction, use the unchanged workflow
-command and exclusions with `ORCA_BALANCE_UNIT_SHARDS=1` and the recorded
-`--shard=INDEX/8`. Direct test-file reruns remain supported.
+合计预测工作量仍为 **7,769.005 Worker 秒**。重新分配只改变了实测工作量在不同分片间的分布。以上来自一轮成功的单元测试 Run，实际耗时改善仍待验证。源 Run 的测试步骤各耗时 **326–420 秒**，合计 **3,194 秒（53.233 Runner 分钟）**。完整单元测试作业各耗时 **355–453 秒**，合计 **3,453 秒（57.550 Runner 分钟）**。上述耗时不包含排队时间。要测量刷新后的总耗时及 Runner 占用，须在托管 Runner 上执行调整前后的对照 Run。
 
-To refresh unit weights, download all `unit-shard-node-*` artifacts from one
-complete successful unit shard set, run attempt and Node version into a directory,
-preserving their shard subdirectories. An unrelated workflow lane may fail;
-every contributing unit job and report must pass. Check the attempt-specific jobs
-API, source workflow/config, report provenance and exact file coverage against the
-saved assignments, then run:
+<a id="reproduction-and-refresh"></a>
+
+## 复现与刷新
+
+每个分片上传一份命名产物，名称包含分片、适用时的 Node 版本，以及 Run 尝试次数。`assignment.json` 记录检出的源码 SHA、Run ID、尝试次数、Baseline 的 SHA-256、算法、回退值、所有分片的文件清单以及选中的分片。E2E 另外保留两份发现报告和 `selected.txt`。产物保存 14 天。重跑同一源码时使用同一份已经提交的 Baseline，避免使用可变的耗时缓存。因此 GitHub 作业重跑会保持原分配。
+
+单元测试产物还包含 `unit-timings.json`，通过 Vitest Reporter API 测得。文件权重包括环境启动、测试框架准备、初始化文件、导入和测试执行。导入经常比断言贵。Run **36212793136** 的第 4 片花了 **535 Worker 秒导入**，执行测试花了 **357 秒**。刷新后的 Baseline 用上述完整且成功的测量值替换旧的统一导入余量。
+
+复现 E2E 时，检出记录的源码，使用相同 CI 环境和构建输入，将已保存的列表传入现有命令 `pnpm run test:e2e --test-list=/path/to/selected.txt`。复现单元测试时，沿用原工作流的命令和排除条件，并加上 `ORCA_BALANCE_UNIT_SHARDS=1` 和记录中的 `--shard=INDEX/8`。仍支持直接重跑测试文件。
+
+刷新单元测试权重时，从一套完整且成功的单元测试分片中下载全部 `unit-shard-node-*` 产物到同一目录，并保留分片子目录。产物须来自同一次 Run 尝试并使用相同 Node 版本。无关的工作流流水线可以失败，所有贡献数据的单元测试作业和报告都须通过。检查对应尝试的作业 API、源工作流和配置、报告来源，并对照保存的分配核对文件覆盖范围，然后运行以下命令。
 
 ```sh
 node config/scripts/ci/sharding/ci-unit-timing-import.mjs ARTIFACT_DIRECTORY config/scripts/ci/sharding/ci-shard-timings.json
 ```
 
-The importer rejects missing or duplicate shards, duplicate files, failed unit reports,
-unhandled errors and mixed source revisions, run attempts or Node versions. It
-preserves E2E weights and sets unit overhead to zero because the per-file measurements
-already include it. Timing artifacts remain diagnostic; failed or interrupted unit runs
-are retained for investigation but cannot replace the scheduling baseline.
+导入器拒绝遗漏或重复的分片、重复文件、失败的单元测试报告、未处理错误，以及混用的源码版本、Run 尝试或 Node 版本。它保留 E2E 权重，并将单元测试额外开销设为零，因为逐文件测量已包含该开销。耗时产物仍可用于诊断。失败或中断的单元测试 Run 保留供调查，不能用来替换调度 Baseline。
 
-For older unit runs without reporter artifacts, and E2E refreshes, download
-`log-JOB_ID.txt` files into one directory from
-exactly one eight-shard unit run and one fourteen-shard general E2E run. Use the
-job IDs from the Actions jobs API and fetch each with
-`gh api repos/stablyai/orca/actions/jobs/JOB_ID/logs`. Do not include dedicated
-lanes or multiple attempts. Then run:
+对于没有 Reporter 产物的旧单元测试 Run，以及刷新 E2E 权重的情况，将 `log-JOB_ID.txt` 文件下载到同一目录。来源须恰好为一个八分片单元测试 Run 和一个十四分片通用 E2E Run。通过 Actions 作业 API 获取作业 ID，再用 `gh api repos/stablyai/orca/actions/jobs/JOB_ID/logs` 获取每份日志。不要纳入专用流水线，也不要混入多次尝试的日志。然后运行以下命令。
 
 ```sh
 node config/scripts/ci/sharding/ci-shard-timing-import.mjs LOG_DIRECTORY UNIT_RUN_ID E2E_RUN_ID config/scripts/ci/sharding/ci-shard-timings.json
 ```
 
-The initial source logs are in `/tmp/orca-ci-shard-logs`; two were reused from
-`/tmp/orca-ci-audit`, and the remaining twenty were fetched read-only. Reimporting
-those logs reproduced the original baseline byte-for-byte. Review file-count and
-load projections before adopting a new baseline; no network access is needed to
-plan or run shards.
+初始源日志在 `/tmp/orca-ci-shard-logs`，两份复用了 `/tmp/orca-ci-audit` 中的日志，另外二十份以只读方式获取。重新导入这些日志逐字节复现了原 Baseline。使用新 Baseline 前请复核文件数量及负载推算。规划或执行分片均无需网络访问。
 
-## Validation
+<a id="validation"></a>
 
-- 74 focused tests passed across the two new test files and existing PR
-  parallelism, E2E gate and release E2E dispatch contracts.
-- The pinned Playwright CLI selected the real 733-test suite across all fourteen
-  saved test lists with exact-once identity coverage and no missing tests.
-- A temporary native Playwright fixture checks fourteen shards, serial groups,
-  skipped cases, headful filtering and mismatch rejection without launching UI.
-- Real Vitest discovery with all workflow exclusions yielded 8,553 files; the
-  sequencer's eight assignments covered each exactly once. An actual opt-in
-  Vitest shard executed successfully and persisted its manifest.
-- Focused TypeScript checking of `config/vitest.config.ts` and imported modules,
-  oxlint, formatting and baseline reimport checks passed.
-- The September 26 refresh matched all eight reports to their saved assignments,
-  checked successful attempt-specific job results and source worker settings,
-  reproduced the old assignment, and preserved the E2E baseline exactly. All 12
-  importer/reporter and shard-assignment tests passed; importing the artifacts
-  reproduced the refreshed JSON byte-for-byte.
+## 验证
 
-All local tests used `ORCA_BACKGROUND_LAUNCH=1` in background tool sessions. No app
-windows or full E2E test bodies were launched.
+- 两个新测试文件和已有的 PR 并行度、E2E 关卡及发布 E2E Dispatch 契约中，共有 74 项针对性测试通过。
+- 固定版本的 Playwright CLI 使用十四份已保存的测试列表选出了真实的 733 项测试，每个 ID 只选中一次，没有遗漏。
+- 临时使用 Playwright 原生 Fixture 验证了十四个分片、串行组、跳过用例、可见窗口用例的过滤，以及不匹配时的拒绝行为，全程无需启动 UI。
+- 真实 Vitest 发现应用全部工作流排除条件后得到 8,553 个文件。Sequencer 的八份分配结果每个文件恰好覆盖一次。实际启用该功能的一份 Vitest 分片成功执行，并保存了清单。
+- `config/vitest.config.ts` 及导入模块的针对性 TypeScript 检查、oxlint、格式检查、Baseline 重新导入检查均通过。
+- 9 月 26 日刷新时，八份报告均匹配已保存的分配结果，并检查了指定尝试的成功作业结果及源 Worker 设置。旧分配可以复现，E2E Baseline 完全沿用原内容。12 项导入器、Reporter 及分片分配测试全部通过。重新导入产物可逐字节复现刷新后的 JSON。
+
+本地测试均在后台工具会话中使用 `ORCA_BACKGROUND_LAUNCH=1`，未启动应用窗口或执行完整 E2E 测试主体。
