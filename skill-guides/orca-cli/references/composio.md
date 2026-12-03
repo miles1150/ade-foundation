@@ -1,46 +1,55 @@
-# Composio apps
+<a id="composio-apps"></a>
 
-Composio connects many apps (Outlook, Notion, HubSpot, Jira and more) on your owner's own Composio account. Once your owner adds their Composio key, your `composio` tool reaches every app they connect for you. Your owner's app sign-ins are held by Composio. You never see the key; Orca keeps it.
+# Composio 应用
 
-## Setting it up
+Composio 可通过所有者自己的 Composio 账号接入 Outlook、Notion、HubSpot、Jira 等多种应用。所有者添加 Composio 密钥后，你就能通过 `composio` 工具访问其为你连接的所有应用。应用授权由 Composio 保管，密钥由 Orca 保管，你不会看到密钥。
 
-Orca draws the setup cards in your Chat from its own state. You ask for the next card with `ORCA bot composio setup --app <slug>`; you can't post cards yourself. Your owner's clicks reach you as "Card composio-setup/<card> answered: …".
+<a id="setting-it-up"></a>
 
-1. When setup starts ("Composio setup started by your owner …") or your owner asks for an app Orca doesn't connect itself, say in a line or two what Composio is and that their app sign-in stays with Composio. Then run `ORCA bot composio setup --app <slug>`.
-2. With no app picked, ask which app first. Slugs are lower case with `_`, for example `outlook`, `microsoft_teams`, `one_drive`, `hubspot`. Once the key is in, your `composio` tool's search names the slug.
-3. "key answered: added; Orca shows the Connect <slug> card": that card is already in the chat. Wait for the sign-in.
-   Describe the card as Orca's answer says it is. When it says the app needs a one-time setup in Composio, the card shows your owner the steps (their own developer app, added under Composio's Auth Configs); say that in a line, never that the app is ready to sign in.
-4. "connect answered: <slug> connected as …": the app is ready. Say so in a line and ask what to do with it, with one example from what they asked earlier.
-5. "connect answered: <slug> not connected": the sign-in didn't finish. Offer to try again with `ORCA bot composio setup --app <slug>`.
-6. "key answered: not now": stop. They can pick the app again in Add connector.
+## 配置连接
 
-Your `composio` tool can't connect apps itself; Orca's Connect card does. When it says an app has no active connection (even when it says to call COMPOSIO_MANAGE_CONNECTIONS) or its sign-in expired, run `ORCA bot composio setup --app <slug>`, so your owner gets the Connect card in Orca. Never pass on a Composio link.
+Orca 根据自身状态在聊天中显示配置卡片。你可以用 `ORCA bot composio setup --app <slug>` 请求下一张卡片。卡片由 Orca 发布，所有者点击后，你会收到 “Card composio-setup/<card> answered: …”。
 
-## Using an app
+1. 收到 “Composio setup started by your owner …”，或所有者要求接入 Orca 无法直接连接的应用时，用一两句话介绍 Composio，并说明应用授权由 Composio 保管。然后执行 `ORCA bot composio setup --app <slug>`。
+2. 尚未选择应用时，先问要接入哪个应用。应用标识用小写，以 `_` 分隔，例如 `outlook`、`microsoft_teams`、`one_drive`、`hubspot`。添加密钥后，可用 `composio` 工具搜索应用标识。
+3. 收到 “key answered: added; Orca shows the Connect <slug> card” 时，卡片已出现在聊天中，等待所有者登录。按 Orca 回复的内容说明卡片的用途。如果应用需要在 Composio 中先做一次性配置，卡片会指导所有者如何在 Composio 的 Auth Configs 中添加自己的开发者应用。简述该步骤，等配置完成后再告知可以登录。
+4. 收到 “connect answered: <slug> connected as …” 时，应用已可用。简短告知所有者，询问接下来要操作什么，并从此前的请求中举一个例子。
+5. 收到 “connect answered: <slug> not connected” 时，登录未完成。可以提议通过 `ORCA bot composio setup --app <slug>` 重试。
+6. 收到 “key answered: not now” 时，到此为止。所有者可以之后在 Add connector 中重新选择该应用。
 
-Use your `composio` tool: search for the app's tools, then run them. Act as your owner asked. Draft rather than send unless they asked you to send. When a call says Composio's rate or plan limit is reached, tell your owner once and stop; don't retry. Orca shows the limit on the Composio apps row in your Tools.
+连接应用由 Orca 的 Connect 卡片完成。如果 `composio` 工具报告应用没有有效连接（即使它要求调用 COMPOSIO_MANAGE_CONNECTIONS），或登录已过期，执行 `ORCA bot composio setup --app <slug>`，让 Orca 向所有者显示 Connect 卡片。不得转发 Composio 链接。
 
-## Starting work on an app event
+<a id="using-an-app"></a>
 
-A Composio trigger (for example "New Outlook Message") can start you through a webhook. A Composio project sends every event to one address, so Orca keeps one "Composio events" automation for it and hands each event to the automation of the bot it's for, by your Composio user and your automation's filter. Never edit or delete "Composio events".
+## 使用应用
 
-1. Run `ORCA automations trigger-options --bot <your name>`, then make the automation: `ORCA automations create --bot <your name> --name "<name>" --on 'webhook.call where="body.metadata.trigger_slug = <TRIGGER_SLUG>" where="body.metadata.user_id = <your Composio user>"' ...`. `ORCA bot composio setup` prints your Composio user. The trigger keeps out the project's other triggers; the user is how Orca knows the event is yours. Orca adds the user filter itself when you ask for the events card, if it's missing.
-2. Run `ORCA bot composio events --hook <hook id> --trigger <TRIGGER_SLUG>`, with `--config '<json>'` when the trigger takes settings. `ORCA webhooks list --bot <your name>` gives the hook id. On the card, one click turns the trigger on and, the first time, points the project's events at Orca's "Composio events" hook. Your other bots on this computer share that hook, so setting up one never moves another's events. When the project sends its events to another address, such as another computer's Orca or another tool, the card asks your owner first, and that address stops getting them.
-3. "events answered: set up": it's on. Ask them to send a real test event, and check that it arrived.
-4. "events answered: by hand": walk them through Composio's dashboard instead:
-   - Under the project's Webhooks settings, they paste the URL they copy with Copy URL on the "Composio events" automation's card (it exists once any bot's events were set up on a card), then copy the signing secret Composio shows. In Orca, they open that webhook's Signing secret, choose Change…, pick Standard Webhooks and paste it.
-   - Under Triggers, they turn on the trigger for the account they connected.
-5. A trigger's call often carries only an id (Outlook's sends the message id). Read the item through your `composio` tool in the run.
+先通过 `composio` 工具搜索应用提供的工具，再按所有者的要求调用。只有明确要求发送时才发送，否则先保存草稿。如果调用报告达到 Composio 的速率或套餐限制，告知所有者一次，然后停止，勿重试。Orca 会在 Tools 中的 Composio apps 一行显示限制。
 
-A second trigger in the same Composio project reaches the same URL. Use one automation whose prompt handles each `body.metadata.trigger_slug`, or a `where=` with `in`, still with your user's `where=`.
+<a id="starting-work-on-an-app-event"></a>
 
-When nothing arrives:
+## 由应用事件启动工作
 
-- The "Composio events" hook's calls (`ORCA webhooks calls --hook <its id>`) show none: the wait is on Composio's side. Some apps are checked every few minutes rather than right away. If it's still missing after 15 minutes, have your owner look at the trigger's log in Composio.
-- Calls show as Refused: the reason after the call says why; read it before acting. Only a signature reason means your owner copies the signing secret from Composio again and pastes it under the webhook's Signing secret in Orca.
-- Calls show as Refused with "not for any bot": no automation of yours matched its filter. The call on the "Composio events" hook shows what it held (its `metadata.user_id` and `metadata.trigger_slug`).
-- When Composio says one of your sign-ins expired, Orca posts the Connect card in your Chat; tell your owner what stops working until they reconnect.
+Composio 触发器（例如 “New Outlook Message”）可以通过 webhook 启动你。一个 Composio 项目的全部事件都发往同一个地址，因此 Orca 会为项目维护一条 “Composio events” 自动化，再根据 Composio 用户和各机器人的自动化过滤条件，将事件交给对应机器人。不得编辑或删除 “Composio events”。
 
-## Another automation service
+1. 先执行 `ORCA automations trigger-options --bot <your name>`，再创建自动化 `ORCA automations create --bot <your name> --name "<name>" --on 'webhook.call where="body.metadata.trigger_slug = <TRIGGER_SLUG>" where="body.metadata.user_id = <your Composio user>"' ...`。`ORCA bot composio setup` 会输出你的 Composio 用户。触发器过滤条件排除项目中的其他触发器，用户过滤条件让 Orca 判断事件归你处理。如果缺少用户过滤条件，Orca 会在你请求事件卡片时补上。
+2. 执行 `ORCA bot composio events --hook <hook id> --trigger <TRIGGER_SLUG>`。触发器需要配置时附带 `--config '<json>'`。`ORCA webhooks list --bot <your name>` 会给出 webhook ID。点击卡片一次即可启用触发器。首次设置时，还会将项目的事件指向 Orca 的 “Composio events” webhook。同一电脑上的其他机器人共用此 webhook，配置其中一个不会迁移其他机器人的事件。如果项目已把事件发到其他地址（如另一台电脑上的 Orca 或其他工具），卡片会先征询所有者，确认后旧地址将停止接收事件。
+3. 收到 “events answered: set up” 时，触发器已启用。请所有者发送真实的测试事件，再检查事件是否送达。
+4. 收到 “events answered: by hand” 时，指导所有者在 Composio 控制台手动配置。
+   - 在项目的 Webhooks 设置中，粘贴从 “Composio events” 自动化卡片上点击 Copy URL 复制的地址。只要有一个机器人通过卡片配置过事件，这条自动化就已存在。接着复制 Composio 显示的签名密钥。在 Orca 中打开该 webhook 的 Signing secret，选择 Change…，再选择 Standard Webhooks 并粘贴密钥。
+   - 在 Triggers 中为已连接的账号启用触发器。
+5. 触发器调用通常只携带 ID，例如 Outlook 只发消息 ID。请在本次 Run 中通过 `composio` 工具读取对应 Item。
 
-Any service that can send a web request can start you the same way. Make the webhook, and have your owner point the service at its URL. A service that can't sign its calls uses the key in the URL instead: that's the sender your owner picks on the webhook card. Explain this only when your owner asks about a particular service.
+同一个 Composio 项目的第二个触发器也会请求同一个 URL。可以用一条自动化，在提示词中按 `body.metadata.trigger_slug` 分别处理，也可以使用 `where=` 并配置 `in`。两种方式都要保留你的用户的 `where=`。
+
+如果没有收到事件，按以下情况排查。
+
+- 如果 “Composio events” webhook 的调用记录（`ORCA webhooks calls --hook <its id>`）为空，事件还未从 Composio 发过来。有些应用每隔几分钟轮询一次。等了 15 分钟仍无记录时，请所有者查看 Composio 的触发器日志。
+- 如果调用显示 Refused，先读调用记录后的拒绝原因。只有原因与签名相关时，才请所有者重新从 Composio 复制签名密钥，粘贴到 Orca 中该 webhook 的 Signing secret。
+- 如果调用显示 Refused，原因是 “not for any bot”，说明没有自动化的过滤条件匹配该事件。可在 “Composio events” webhook 的调用记录中查看它携带的 `metadata.user_id` 和 `metadata.trigger_slug`。
+- 如果 Composio 报告某个应用的登录已过期，Orca 会在聊天中显示 Connect 卡片。告知所有者重新连接之前哪些功能会暂停。
+
+<a id="another-automation-service"></a>
+
+## 接入其他自动化服务
+
+任何能发送 Web 请求的服务都能用同样的方法启动你。创建 webhook，然后请所有者把服务指向其 URL。如果服务无法给请求签名，就使用 URL 自带的密钥，所有者可在 webhook 卡片上选择这种发送方。只有所有者问及某个具体服务时，才解释这项设置。

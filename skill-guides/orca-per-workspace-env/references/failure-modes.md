@@ -1,12 +1,14 @@
-# Failure modes
+<a id="failure-modes"></a>
 
-Load this when a doctor, provision, clone, login, or snapshot step failed. Each entry maps a
-symptom to its cause; the rule that prevents it lives in the guide next to the step.
+# 常见故障
 
-## Reading a failed `--provision` result
+doctor 检查、置备、克隆、登录或快照步骤失败时，加载此参考。每条说明都给出故障现象和原因，对应步骤旁的指南提供预防方法。
 
-The JSON result carries a `provisionTranscript` with each stage's captured output, so you can
-diagnose without asking the user for logs:
+<a id="reading-a-failed---provision-result"></a>
+
+## 解读失败的 `--provision` 结果
+
+JSON 结果中的 `provisionTranscript` 包含各阶段捕获的输出，可直接据此排查，无需请用户提供日志。
 
 ```json
 {
@@ -19,48 +21,34 @@ diagnose without asking the user for logs:
 }
 ```
 
-Streams are redacted and capped at both ends, keeping the start and the failure. Two common reads:
+各输出流先做脱敏，再按长度截取，保留开头和出错的部分。以下是两种常见情况。
 
-- A non-empty `stderr` with `exitCode 0` plus a `parseError` means `create` ran but printed something
-  other than the single recipe-result JSON object on stdout. The offending stdout is in the
-  transcript; the usual cause is a stray `echo`.
-- A non-zero `exitCode` is a provider or script failure, described in `stderr`.
+- `stderr` 非空，同时出现 `exitCode 0` 和 `parseError`，说明 `create` 已经运行，但向 stdout 打印了单个置备结果 JSON 对象以外的内容。可在记录中找到出问题的 stdout，通常是多余的 `echo` 所致。
+- `exitCode` 非零说明服务商或脚本出错，详见 `stderr`。
 
-## Build and clone
+<a id="build-and-clone"></a>
 
-- **Build exceeds the plan timeout**, for example Vercel Hobby's 45 minutes. Use enough vCPUs and a
-  timeout that covers the build, or split the work, or move to a higher plan. The same cap limits
-  per-workspace runtime, so surface it to the user.
-- **Build exceeds plan RAM.** Building the headless main only, dropping the renderer, is the single
-  biggest fit.
-- **Private-repo clone hangs or fails.** The token is wrong or missing. `GIT_ASKPASS` plus
-  `GIT_TERMINAL_PROMPT=0` makes it fail fast instead of prompting.
-- **The `GIT_ASKPASS` helper aborts the clone with `$1: unbound variable`.** The `printf` or heredoc
-  that wrote the helper inside `bash -lc` under `set -u` expanded `$1` and `$GH_TOKEN` at write time
-  instead of leaving them for git-runtime. The same mistake writes the real token into the file.
+## 构建与克隆
 
-## Agent auth
+- **构建耗时超过套餐上限。** 例如，Vercel Hobby 的上限是 45 分钟。分配足够的 vCPU 和能覆盖构建的超时，或拆分工作，也可以升级套餐。每个工作区的 Runtime 时长同样受此限制，应告知用户。
+- **构建内存超过套餐上限。** 最有效的办法是只构建无头主进程，跳过渲染进程。
+- **克隆私有仓库时挂起或失败。** 令牌有误或缺失。配置 `GIT_ASKPASS` 和 `GIT_TERMINAL_PROMPT=0`，让克隆立即失败并返回错误，避免停在交互提示上。
+- **`GIT_ASKPASS` 辅助程序中止克隆，报错 `$1: unbound variable`。** 在 `bash -lc` 中启用 `set -u` 时，用 `printf` 或 heredoc 写入辅助程序，导致 `$1` 和 `$GH_TOKEN` 在写文件时提前展开。本应等 Git 实际执行时才展开。这个错误还会把真实令牌写进文件。
 
-- **The agent verifies as "not logged in" despite a good login.** `codex login status` and similar
-  print their success line to stderr, so a check that reads stdout only misses it.
-- **A headless agent login hangs.** Plain OAuth `login` started a loopback callback server on a port
-  the host browser cannot reach.
-- **Agent auth did not persist.** Confirm `snapshotId` points at the authenticated snapshot rather
-  than the base, and re-run the auth phase. If the agent's credentials are short-lived, the snapshot
-  needs periodic re-auth; warn the user.
-- **Agent auth copied from the host breaks.** A bind-mounted or copied host agent home carries sqlite
-  files that can be unwritable or host-specific, hooks that need approval again, and config that
-  references local-only environment variables. Authenticate inside the runtime and snapshot or commit
-  that layer instead.
+<a id="agent-auth"></a>
 
-## Environment lifecycle
+## Agent 认证
 
-- **`known_hosts` mismatch on local Docker.** A new container may reuse an old container's port.
-  Read its public key through trusted local Docker access, verify the container identity, then
-  replace only that endpoint's recorded key. Never reuse private host keys across workspace images.
-- **Snapshot expired or evicted.** `create` hit an unknown snapshot id. Re-run the base and auth
-  snapshot phases and update `snapshotId` in state.
-- **Docker auth image exits immediately.** Read `docker image inspect … .Config.Entrypoint` and
-  `docker logs`. An image committed from an interactive shell keeps that shell as its entrypoint.
-- **A paid resource leaked.** A long script created an environment and then failed without a trap
-  that removes it.
+- **登录成功后，验证仍显示未登录。** `codex login status` 等命令将成功信息打印到 stderr，只读 stdout 的检查会漏掉这条信息。
+- **无头环境中的 Agent 登录挂起。** 普通 OAuth`login` 启动了回环回调服务器，宿主机浏览器无法访问该端口。
+- **Agent 的认证状态没有保留。** 确认 `snapshotId` 指向已认证快照，并重新执行认证阶段。如果 Agent 凭证的有效期较短，快照需要定期重新认证，应提前告知用户。
+- **从宿主机复制的 Agent 认证失效。** 绑定挂载或复制宿主机上的 Agent 主目录会带入可能不可写或绑定到宿主机的 SQLite 文件、需要重新批准的钩子，以及引用本机专有环境变量的配置。应在目标 Runtime 内完成认证，再为该层创建快照或提交镜像。
+
+<a id="environment-lifecycle"></a>
+
+## 环境生命周期
+
+- **本地 Docker 的 `known_hosts` 记录不匹配。** 新容器可能复用了旧容器的端口。通过可信的本地 Docker 访问读取公钥，验证容器身份后只替换该端点记录的密钥。不同工作区的镜像不得复用主机私钥。
+- **快照已过期或被回收。** `create` 拿到了未知的快照 ID。重新执行基础和认证两个快照阶段，并更新状态中的 `snapshotId`。
+- **Docker 认证镜像启动后立即退出。** 查看 `docker image inspect … .Config.Entrypoint` 和 `docker logs`。从交互式 shell 提交的镜像会把该 shell 保留为入口点。
+- **付费资源未回收。** 脚本创建环境后才出错，而且没有设置删除环境的 trap。

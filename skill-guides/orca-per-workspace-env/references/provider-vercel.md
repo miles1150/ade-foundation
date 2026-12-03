@@ -1,21 +1,19 @@
-# Worked example — Vercel Sandbox
+<a id="worked-example--vercel-sandbox"></a>
 
-Load this when writing the base-snapshot, auth, or `create` script for a snapshot-capable cloud
-provider. It fills section 7's skeletons with a real surface, `vercel sandbox
-create|exec|snapshot|remove`. Adapt the names and verify every flag against
-`vercel sandbox --help` for the user's CLI version.
+# 实例：Vercel Sandbox
 
-This is the Orca-server connection mode: the recipe emits a pairing URL. If the user chose SSH in
-the interview, use `references/ssh-host.md` instead.
+为支持快照的云服务商编写基础快照、认证或 `create` 脚本时，加载此参考。它用真实命令`vercel sandbox
+create|exec|snapshot|remove`实现第 7 节的脚本框架。按需调整名称，并用用户所用 CLI 版本的 `vercel sandbox --help` 核对每个标志。
 
-## Snapshot cleanup
+本例采用 Orca 服务器连接模式，置备方案会输出一个配对 URL。如果用户在沟通时选择了 SSH，改用 `references/ssh-host.md`。
 
-The base and auth excerpts each belong to one `set -euo pipefail` script. Include this function
-in both scripts and arm the trap before creating their temporary sandbox. Keep it armed through
-verification, snapshot creation, and writing state; cleanup failure must remain visible.
+<a id="snapshot-cleanup"></a>
 
-Use the guarded array expansion below so an empty `vercel_args` array works under `set -u`
-on stock macOS Bash 3.2 while preserving each configured argument.
+## 清理快照所用的临时环境
+
+基础快照和认证快照的片段各自属于一个 `set -euo pipefail` 脚本。两个脚本都要包含下面的函数，并在创建临时沙箱前设置 trap。验证、创建快照和写入状态期间都要保留 trap，同时确保清理失败可以被发现。
+
+按下方所示对数组展开做兼容处理，确保 macOS 自带的 Bash 3.2 在启用 `set -u` 时也能处理空的 `vercel_args` 数组，同时原样保留每个已配置的参数。
 
 ```bash
 cleanup_snapshot() {
@@ -29,11 +27,13 @@ cleanup_snapshot() {
 }
 ```
 
-Use fresh sandbox names for these scripts so cleanup cannot remove an existing environment.
+这些脚本要用全新的沙箱名称，以免清理时误删现有环境。
 
-## Base snapshot
+<a id="base-snapshot"></a>
 
-Provision, install tools and clone, build headless, then snapshot.
+## 基础快照
+
+创建环境、安装工具并克隆仓库，做无头构建，然后创建快照。
 
 ```bash
 # provision a fresh build sandbox (retain a couple of snapshots)
@@ -52,10 +52,11 @@ snapshot_id="$(printf '%s\n' "$out" | sed -nE 's/.*(snap_[A-Za-z0-9]+).*/\1/p' |
 # merge { baseName, snapshotId, scope, project, port, repoUrl, repoRef, projectRoot } into state; print state JSON
 ```
 
-## Agent-auth snapshot
+<a id="agent-auth-snapshot"></a>
 
-Boot the base, let the user log the agent in, verify, then re-snapshot. `codex` here is an example;
-substitute the user's chosen agent's login and status verbs.
+## Agent 认证快照
+
+从基础快照启动，让用户登录 Agent，验证后重新创建快照。这里的 `codex` 仅供示例，请换成用户选用的 Agent 的登录和状态命令。
 
 ```bash
 trap 'cleanup_snapshot "$auth"' EXIT
@@ -64,8 +65,7 @@ vercel sandbox create --name "$auth" --snapshot "$snapshot_id" --timeout 30m --p
 vercel sandbox exec --interactive --tty "$auth" ${vercel_args[@]+"${vercel_args[@]}"} -- bash -lc 'codex login --device-auth'
 ```
 
-Verify by exit code. The remote command prints a sentinel instead of relying on the exit code,
-because a provider CLI may not propagate remote exit codes:
+按退出码验证。服务商的 CLI 可能不转发远端退出码，因此远端命令会打印一个标记，供本地检查。
 
 ```bash
 verdict="$(vercel sandbox exec "$auth" ${vercel_args[@]+"${vercel_args[@]}"} --timeout 30s \
@@ -76,9 +76,7 @@ case "$verdict" in
 esac
 ```
 
-Fallback for an agent whose `status` exit code says nothing about auth: capture the output with
-stderr folded in and match the agent's exact success line. Match a variable, not a pipe, so the
-provider process cannot take SIGPIPE:
+如果 Agent 的 `status` 退出码不能反映认证状态，把 stderr 合并到输出中捕获，再精确匹配 Agent 的成功提示行。对变量做匹配，避免用管道导致服务商进程收到 SIGPIPE。
 
 ```bash
 status="$(vercel sandbox exec "$auth" ${vercel_args[@]+"${vercel_args[@]}"} --timeout 30s -- bash -lc 'codex login status 2>&1')"
@@ -86,7 +84,7 @@ grep -Eq 'Logged in using ChatGPT|Logged in via device' <<<"$status" \
   || { echo "agent not logged in; not snapshotting" >&2; exit 1; }
 ```
 
-Then re-snapshot and record the new id:
+然后重新创建快照并记录新 ID。
 
 ```bash
 out="$(vercel sandbox snapshot "$auth" --stop --expiration 30d ${vercel_args[@]+"${vercel_args[@]}"} 2>&1)"; printf '%s\n' "$out" >&2
@@ -95,7 +93,9 @@ new_id="$(printf '%s\n' "$out" | sed -nE 's/.*(snap_[A-Za-z0-9]+).*/\1/p' | tail
 # overwrite state.snapshotId = new_id, record authSourceSnapshotId = snapshot_id; remove the auth sandbox
 ```
 
-## Per-workspace `create`
+<a id="per-workspace-create"></a>
+
+## 每个工作区的 `create`
 
 ```bash
 #!/usr/bin/env bash
@@ -159,9 +159,6 @@ node -e 'const p=JSON.parse(process.argv[1]); console.log(JSON.stringify({...p, 
 trap - EXIT
 ```
 
-`suspend`, `resume`, and `destroy` run `vercel sandbox stop|...|remove "$resource_id"`, reading
-`userData.resourceId` from the lifecycle payload on stdin.
+`suspend`、`resume` 和 `destroy` 会执行 `vercel sandbox stop|...|remove "$resource_id"`，从 stdin 传入的生命周期载荷中读取 `userData.resourceId`。
 
-The `128` in `max_recipe_id_length` is Vercel's sandbox name cap. Confirm it against
-`vercel sandbox create --help` or Vercel's docs for the user's CLI version before relying on it; a
-wrong cap silently truncates recipe ids in resource names.
+`max_recipe_id_length` 中的 `128` 是 Vercel 沙箱名称的长度上限。采用前请按用户实际使用的 CLI 版本，通过 `vercel sandbox create --help` 或 Vercel 文档核对。上限填错会导致资源名称中的置备方案 ID 被悄悄截断。
