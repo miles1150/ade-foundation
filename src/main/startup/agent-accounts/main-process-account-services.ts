@@ -3,14 +3,8 @@ import { createDesktopCodexSessionMigration } from '../../codex/history/backfill
 import { KeybindingService } from '../../keybindings/keybinding-service'
 import { getUnavailableKeybindingActionIds } from '../../keybindings/keybinding-feature-gates'
 import { createProviderAccountServices } from '../../providers/accounts/provider-account-services'
-import {
-  hasOpenCodeGoApiKey,
-  readOpenCodeGoApiKey,
-  saveOpenCodeGoApiKey
-} from '../../opencode/accounts/opencode-go-api-key-store'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import { setAgentBrowserUseEnabledResolver } from '../../browser/browser-team-policy'
-import { setGiteaApiBaseUrlResolver } from '../../gitea/auth-config'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
@@ -74,11 +68,6 @@ export async function initializeMainProcessAccountServices(
   // Defer shared-home migration; compatibility launches re-arm non-destructive scans for new rollouts (#4444, #8612, #12480).
   core.codexSessionMigration.scheduleInitialRun()
   installProviderAccountCatalogWarmup(store)
-  await store.migrateLegacyOpenCodeGoApiKey({
-    has: hasOpenCodeGoApiKey,
-    read: readOpenCodeGoApiKey,
-    save: saveOpenCodeGoApiKey
-  })
   core.keybindings = new KeybindingService({
     homePath,
     getLegacyOverrides: () => store.getSettings().keybindings,
@@ -97,5 +86,4 @@ export async function initializeMainProcessAccountServices(
     floatingWorkspaceShortcutsActive: core.keybindings?.committedFloatingWorkspaceShortcutsActive()
   }))
   setAgentBrowserUseEnabledResolver(() => store.getSettings().agentBrowserUseEnabled !== false)
-  setGiteaApiBaseUrlResolver(() => store.getSettings().giteaApiBaseUrl)
 }

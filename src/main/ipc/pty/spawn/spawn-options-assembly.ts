@@ -5,7 +5,6 @@ import { resolveEffectiveWindowsTerminalShellAsync } from '../../../pty/shell-st
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { withCodexStartupImageCommand } from '../../../../shared/agent-launch/startup/codex-startup-image-command'
-import { prepareOpenCodePtyLaunch } from '../../../opencode/opencode-pty-launch'
 import { planCodexNoDaemonLaunch } from '../../../pty/shell-startup/codex-no-daemon-launch-command'
 import { applyAgentWorkspaceTrustToSpawn } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
@@ -38,7 +37,6 @@ export type PtySpawnLaunchOptionsInput = {
     telemetry?: { agent_kind?: unknown }
   }
   env: Record<string, string> | undefined
-  /** Mutated: OpenCode prep may add the keys its launch must drop. */
   envToDelete: string[]
   launchCommand: string | undefined
   cwd: string | undefined
@@ -56,7 +54,6 @@ export type PtySpawnLaunchOptionsInput = {
   sessionId: string | undefined
   /** Each lane's own admission rule for which caller intents reach the provider. */
   spawnIntent: PtySpawnOptions['spawnIntent']
-  /** Host history is sampled before preparation; otherwise read it after OpenCode preparation. */
   historyIsolationEnabled?: boolean
   headlessHost?: boolean
   getSettings?: () => GlobalSettings | undefined
@@ -93,21 +90,8 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
       terminalWindowsShell: effectiveWindowsShell
     })
   )
-  const openCodeLaunch = await prepareOpenCodePtyLaunch({
-    command: input.launchCommand,
-    agent: launchAgent,
-    env: input.env,
-    envToDelete: input.envToDelete,
-    cwd: input.cwd,
-    connectionId,
-    isFreshLaunch: !input.preAdoptedStablePane && input.launchCommand !== undefined,
-    shell,
-    ...(input.codexRuntime === 'wsl'
-      ? { wsl: { distro: input.expectedWslDistro ?? undefined } }
-      : {})
-  })
   const settings = input.getSettings?.()
-  const env = { ...openCodeLaunch.env }
+  const env = { ...input.env }
   const inlineImagesEnabled = applyTerminalImageEnvironment(
     env,
     input.envToDelete,
@@ -117,7 +101,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   )
   const mcp = await withSpawnTerminalMcpServers(input, {
     launchAgent,
-    command: openCodeLaunch.command,
+    command: input.launchCommand,
     env,
     shell,
     connectionId

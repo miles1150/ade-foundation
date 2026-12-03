@@ -1826,7 +1826,6 @@
       "invalidArchive": "檔案存在，但 Orca 找不到有效的設定或封存指令碼。"
     },
     "uninstall": {
-      "groupTitle": "解除安裝",
       "title": "解除安裝 Orca",
       "searchDescription": "移除代理程式鉤子、orca 指令、orca serve 伺服器，以及 SSH 主機上的鉤子。",
       "keywords": {
@@ -1835,69 +1834,7 @@
         "delete": "刪除",
         "cleanup": "清理",
         "hooks": "鉤子"
-      },
-      "copyCommand": "複製指令",
-      "quit": "結束 Orca",
-      "next": {
-        "unknown": "結束 Orca，然後刪除應用程式。",
-        "macApp": "結束 Orca，然後將它從「應用程式」資料夾拖到垃圾桶。",
-        "homebrew": "Orca 是透過 Homebrew 安裝的。執行以下指令來移除應用程式：",
-        "linuxPackage": "執行以下指令來移除套件：",
-        "windows": "請在 Windows 解除安裝程式中完成。解除安裝程式開啟時，Orca 會結束。",
-        "appImage": "結束 Orca，然後刪除 <path>{{path}}</path>。"
-      },
-      "openUninstaller": "開啟解除安裝程式",
-      "agentStatusOff": "「代理程式狀態鉤子」已關閉。除非你到「設定 → 代理程式」重新開啟，否則 Orca 不會再加入鉤子。",
-      "loadFailed": "Orca 無法檢查它安裝了哪些項目。",
-      "tryAgain": "再試一次",
-      "keeps": "專案、工作樹和 Orca 設定會保留。",
-      "keepsShared": "{{name}} 也已安裝，因此它共用的鉤子也會保留。",
-      "closesTerminals": "開啟中的終端機將會關閉。",
-      "removing": "正在移除…",
-      "button": "解除安裝",
-      "uninstalling": "正在解除安裝…",
-      "rows": {
-        "hooksIn": "{{targets}} 中的鉤子",
-        "cliCommand": "PATH 中的 <cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> 伺服器",
-        "hookScripts": "鉤子指令碼",
-        "terminalDaemon": "終端機背景行程"
-      },
-      "retry": "重試",
-      "hookTargets": {
-        "agents_other": "{{count}} 個代理程式",
-        "sshHosts_other": "{{count}} 個 SSH 主機"
-      },
-      "path": {
-        "codexAccount": "Orca 管理的 Codex 帳戶",
-        "appData": "Orca 應用程式資料"
-      },
-      "host": {
-        "ssh": "SSH",
-        "connected": "已連線",
-        "notConnected": "未連線。",
-        "notConnectedRetry": "未連線。請連線此主機，然後按「重試」。"
-      },
-      "summary": {
-        "hooksIn": "{{targets}} 中的鉤子",
-        "cliCommand": "<cmd>{{name}}</cmd> CLI",
-        "service": "<cmd>orca serve</cmd> 伺服器",
-        "terminalDaemon": "終端機背景行程",
-        "hookScripts": "鉤子指令碼",
-        "nothing": "應用程式以外沒有需要移除的項目。",
-        "loading": "正在檢查 Orca 安裝了哪些項目…",
-        "done": "已移除。刪除應用程式即可完成。",
-        "problems_other": "刪除應用程式前，還有 {{count}} 個項目需要你處理。",
-        "stillInUse": "部分 Orca 檔案仍在使用中，因此暫時保留。"
-      },
-      "status": {
-        "running": "移除中",
-        "done": "完成",
-        "problem": "需要處理",
-        "kept": "已保留"
-      },
-      "stepFailed": "Orca 無法完成此步驟。",
-      "finishFailed": "Orca 無法執行此操作。"
+      }
     },
     "notifications": {
       "perfNotices": {
@@ -1934,9 +1871,6 @@
     },
     "mobile": {
       "teamDisabledRelay": "你的團隊已關閉 Orca Relay。請使用區域網路。"
-    },
-    "computerUse": {
-      "teamDisabled": "你的團隊已關閉電腦控制。"
     },
     "browserUse": {
       "teamDisabled": "你的團隊已關閉代理程式使用瀏覽器的功能。"
@@ -2866,13 +2800,6 @@
               "173553f73a": "VS Code"
             }
           }
-        },
-        "mobile": {
-          "emulator": {
-            "tab": {
-              "bf4f2a8a72": "無法啟動模擬器。請檢查 iOS 或 Android 模擬器設定，然後嘗試其他裝置。"
-            }
-          }
         }
       },
       "orchestration": {
@@ -3329,10 +3256,6 @@
         "serverSshUpdateRequired": "請更新伺服器以查看其 SSH 主機上的連接埠。",
         "hostMismatch": "伺服器掃描的主機與此工作區執行所在的主機不同。"
       },
-      "emulator": {
-        "androidSdkNotFound": "找不到 Android SDK。請安裝 Android Studio 並設定 ANDROID_HOME。",
-        "xcodeSimulatorToolsUnavailable": "無法使用 Xcode Simulator 工具。請安裝完整版 Xcode，開啟一次，然後使用 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` 選取它。"
-      },
       "rateLimits": {
         "errors": {
           "chatgptAuthRequired": "需要 ChatGPT 驗證才能讀取速率限制",
@@ -3424,17 +3347,6 @@
         "linkedIssue": "連結的議題",
         "listeningPort": "監聽連接埠"
       },
-      "simulator": {
-        "runtime": {
-          "emulatorRuntimeAttach": {
-            "serverAndroid": "尚不支援 {{host}} 上的 Android 模擬器。請選擇 iOS 模擬器。",
-            "updateServer": "無法在此顯示 {{host}} 的模擬器。請更新 {{host}} 上的 Orca 後再試一次。"
-          },
-          "emulatorRuntimeTarget": {
-            "ambiguousOwner": "無法判斷是哪一部電腦在執行這個工作區。請重新開啟後再試一次。"
-          }
-        }
-      },
       "updateCheckClickOptions": {
         "releaseHint": "按住 {{rcKey}} 並點一下可檢查最新候選版本（RC），按住 {{perfKey}} 並點一下可檢查最新效能測試版。",
         "localMacBuildHint": "按住 ⌥ 並點一下可選擇本機的 macOS 版本。"
@@ -3513,8 +3425,6 @@
         "93d88d20bf": "外觀",
         "2d0659f6f0": "全域終端機、瀏覽器和 Markdown 分頁。",
         "65b19f5bde": "浮動工作區",
-        "3d65d3f1b9": "設定 Orca 和程式開發代理程式的手機模擬器支援。",
-        "1e761cff2b": "手機模擬器",
         "e815fd01bd": "首頁、連結路由和工作階段 Cookie。",
         "8c197f74a1": "瀏覽器",
         "42ae40842f": "已儲存的終端機命令，可套用至全域或個別專案。",
@@ -3536,8 +3446,6 @@
         "5f32ac08f3": "完成 Orca 核心工作流程的入門清單。",
         "8ac3de82f5": "使用裝置端模型進行本機語音轉文字聽寫。",
         "6a50cdcd7c": "語音",
-        "0059bd17f3": "使代理程式能夠控制你電腦上的任何應用程式。",
-        "b35e92364b": "電腦控制",
         "cd50cec5d7": "透過 Orca 協調多個程式開發代理程式。",
         "58a868e8e4": "編排",
         "7c79d3b7bf": "可選",
@@ -4319,16 +4227,6 @@
         "activitySubagentCount_other": "{{count}} 個子代理程式正在執行",
         "activityMonitorCount_other": "正在監控 {{count}} 個背景工作"
       },
-      "StarNagCard": {
-        "30c36231c1": "Orca 是開放原始碼專案。如果它今天幫到了你，在 GitHub 上給顆星能幫助其他開發者找到它。",
-        "b5e685e4d9": "關閉",
-        "5f6df21046": "喜歡 Orca 嗎？",
-        "2d67b6c849": "在 GitHub 上給星",
-        "af3c9bbb37": "正在給星…",
-        "d32015fec7": "正在開啟...",
-        "157bb5ecbb": "開啟 GitHub",
-        "8c967b4d15": "稍後"
-      },
       "TaskPage": {
         "issueFilterState": "狀態",
         "issueFilterPreset": "預設集",
@@ -4755,7 +4653,6 @@
         "c4afa68159": "可搜尋工作樹、專案、設定、操作、分頁標題、代理程式提示詞、URL、PR 或連接埠。",
         "dbd9d87eec": "沒有結果符合你的搜尋",
         "2c38630a01": "工作區不再存在",
-        "7726ce9970": "手機模擬器分頁不再存在",
         "d7d496a451": "瀏覽器頁面不再存在",
         "50a1d11d5b": "已開啟的分頁",
         "088d66d980": "操作與設定",
@@ -5953,26 +5850,6 @@
       },
       "status": {
         "bar": {
-          "PetStatusSegment": {
-            "3668339495": "刪除 {{value0}}",
-            "cd8c6c654c": "寵物設定…",
-            "ed176ad68f": "匯入 .codex-pet 套件…",
-            "59b5955621": "上傳你自己的…",
-            "0608ad02a2": "選擇寵物",
-            "b75484a01a": "寵物尺寸",
-            "c6aa805b1b": "像素",
-            "2f7bbaa457": "尺寸",
-            "34c25dfe9c": "寵物",
-            "aec479308a": "寵物選單",
-            "cef0ab4636": "匯入寵物套件失敗",
-            "2021d4f6db": "匯入寵物套件需要完全重新啟動應用程式（不僅是重新載入）。",
-            "f395c9a685": "匯入檔案失敗",
-            "e6234bcc17": "自訂寵物上傳需要完全重新啟動應用程式（不僅是重新載入）。",
-            "6d0a8cd179": "顯示寵物",
-            "1fbc51cc77": "隱藏寵物",
-            "petFallbackLabel": "寵物",
-            "petHiddenLabel": "{{pet}} 已隱藏"
-          },
           "PortsStatusSegment": {
             "4ebf90c12e": "未偵測到外部連接埠",
             "7dac3ecc9d": "外部連接埠",
@@ -8888,20 +8765,6 @@
           "dbb9626ed1": "取消",
           "63843e37e2": "移除 Claude 帳戶？",
           "0d47394635": "移除 Codex 帳戶？",
-          "ae3b21eb6c": "opencode.ai/workspace/wrk_…/go",
-          "51c9104e13": "登入 opencode.ai 後在 URL 中找到此內容（例如",
-          "b398b834c9": "清除",
-          "316ca4e610": "清除 Cookie",
-          "a122332371": "wrk_…（留空自動查詢）",
-          "dbdb0b0bd8": "工作區 ID 覆寫",
-          "d70a5287a4": "自動查詢失敗時，可選擇覆寫工作區 ID。",
-          "d5267cce63": "）。auth Cookie 仍可用於尋找工作區；僅有 auth 不足以取得用量。OpenCode Go 透過網頁進行身分驗證，並在 Windows 和 WSL 終端機之間共用驗證資訊。",
-          "62ab430f94": "從瀏覽器的開發人員工具 → 網路 → 任一 opencode.ai 請求貼上完整的 Cookie 標頭，包括 __Host-console_session（例如",
-          "37b4b4a3f7": "auth=…; __Host-console_session=…",
-          "67e3c33670": "OpenCode Go 工作階段 Cookie",
-          "0335bd31d5": "貼上完整的 opencode.ai Cookie 標頭，包括 __Host-console_session，以進行速率限制擷取。",
-          "ea631977b5": "設定 OpenCode Go 供應商設定。",
-          "4ac10b4d08": "OpenCode Go",
           "db209ee572": "移除",
           "8a0f870153": "重新驗證",
           "3d245ef7d9": "Codex 報告此登入已過時",
@@ -8935,38 +8798,7 @@
           "e4a28e8894": "Codex 報告 {{value0}} 需要重新登入。請先重新登入，再啟動新的 Codex 工作階段。",
           "75ca9b718e": "Codex 報告目前使用的帳戶需要重新登入。請先重新進行身分驗證，再啟動新的 Codex 工作階段。",
           "e05d0ff737": "使用你目前在 {{value0}} 的 Claude 登入資訊。",
-          "2f24f244a4": "需要 MiniMax Cookie。",
-          "8e6f0cb1d8": "MiniMax Cookie 未儲存。",
-          "8d61637a77": "MiniMax Cookie 已儲存。",
-          "b43e761fe5": "MiniMax Cookie 更新失敗。",
-          "5d63bbfbec": "MiniMax",
-          "33bba5ad83": "貼上 MiniMax 工作階段 Cookie 以在本機取得速率限制。",
-          "73ea15f24b": "已儲存",
-          "23afe8f226": "未儲存",
-          "f38b9cc4bd": "替換",
-          "590a3130f9": "儲存",
-          "9dd50d3f75": "進階",
-          "174fb408f9": "除非重新整理 MiniMax 用量時使用了錯誤的工作區或模型，否則請保留這些預設值。",
-          "bf160bb6c0": "群組 ID 覆寫",
-          "b1e2743313": "可選。留空將使用 Cookie 中的 minimax_group_id_v2。",
-          "0747d6391a": "使用 Cookie 中的群組 ID",
-          "4ff2af7524": "用量模型名稱",
-          "5cf4b0f85f": "選填以逗號分隔的模型名稱。除非 MiniMax 回傳特定模型的錯誤，否則請保持為 general。",
-          "3c92b0d31c": "general",
-          "0d8e77bc40": "開啟控制檯",
           "0b8c1c7e02": "已儲存在本機",
-          "43d7a45b97": "如何複製",
-          "b8a4f21c3e": "貼上來自 DevTools 的 Cookie 請求標頭",
-          "53f7b8c7a2": "上次重新整理: {{value0}}",
-          "31d24a4e87": "在瀏覽器中登出後，Cookie 將過期。",
-          "3a30aaf526": "剛剛",
-          "24560fe830": "開啟 DevTools。",
-          "4cab0fa42d": "轉到「網路」分頁並啟用「保留記錄」。",
-          "bee4e63e1c": "重新載入頁面。",
-          "87f814af6f": "按 remains 篩選並選擇 coding_plan/remains 請求。",
-          "435df0ee51": "在請求標頭中，複製 Cookie 的值。",
-          "7492fb3bba": "在此貼上並點選儲存。",
-          "9fec52de4b": "如何複製 Cookie",
           "remoteServerFallback": "遠端伺服器",
           "loadAccountsFailed": "無法載入供應商帳戶。",
           "accountScopePrefix": "帳戶範圍",
@@ -8985,45 +8817,12 @@
           "codexLoginLinkCopy": "複製連結",
           "codexLoginLinkOpen": "開啟",
           "codexLoginLinkCopyFailed": "無法複製連結。",
-          "d6f1b9b6a2": "需要 MiniMax API 金鑰。",
-          "7c5d8a4e1b": "MiniMax API 金鑰未儲存。",
-          "4d2c7b9e83": "MiniMax API 金鑰已儲存。",
-          "f8a4b9d210": "MiniMax 端點",
-          "0b3a9f6c2e": "選擇與你的帳戶相符的主機。海外 (platform.minimax.io) 和中國 (platform.minimaxi.com) 都接受工作階段 Cookie 或 API 金鑰。",
-          "83b6a1f7c4": "MiniMax API 金鑰",
-          "4f2c8a7e1b": "貼上你的 MiniMax API 金鑰",
-          "a7b1e3c5d2": "忘記金鑰",
-          "usageTracking": "為你的帳戶設定 MiniMax 用量追蹤。",
-          "credentialsNotSet": "未設定憑證",
-          "selectedEndpointStorage": "儲存在本機，並傳送到所選的 MiniMax 端點以重新整理用量。",
-          "endpointOverseas": "海外（platform.minimax.io）",
-          "endpointChina": "中國（platform.minimaxi.com）",
-          "openSelectedConsole": "在瀏覽器中開啟 {{url}} 並登入。",
-          "cookieSelectedEndpoint": "儲存在本機，並傳送到所選的 MiniMax 端點以重新整理用量。",
-          "copySelectedConsoleCookie": "開啟所選控制台並登入，再從 DevTools 複製 Cookie 請求標頭（「網路」→ 任一 remains 請求 → Cookie）。",
-          "apiKeySelectedEndpoint": "貼上 MiniMax 控制台 → API 金鑰中的金鑰。儲存在本機，並傳送到所選的 MiniMax 端點以重新整理用量。API 金鑰優先於 Cookie。",
-          "apiKeyInstructions": "從 MiniMax 控制台 → API 金鑰中複製金鑰。已儲存的 API 金鑰優先於 Cookie；使用「忘記金鑰」可切換回 Cookie。",
-          "opencodeGo": {
-            "apiKey": {
-              "description": "選用的覆寫設定。如果留空，Orca 將使用你執行 /connect 時 OpenCode 儲存的金鑰，其次使用 OPENCODE_API_KEY。",
-              "label": "OpenCode Go API 金鑰",
-              "placeholder": "留空以使用 /connect 儲存的金鑰或 OPENCODE_API_KEY",
-              "help": "用於在狀態列中顯示 OpenCode Go 用量。下方的工作階段 Cookie 僅供舊版控制台 (OpenCode Black) 帳戶使用。",
-              "checking": "檢查中…",
-              "unavailable": "無法取得狀態",
-              "9447604f08": "OpenCode Go API 金鑰"
-            }
-          },
           "remoteScopeLocalAccountsKeptHostPicker": "在此桌面上管理的帳戶保持不變。請在設定頂端的「主機」選單中選擇「本機」以檢視它們。",
-          "apiKeyUpdateFailed": "MiniMax API 金鑰更新失敗。",
           "91a1b78e67": "帳戶位置",
           "699680a328": "移除帳戶",
           "89b9a151c3": "Claude 帳戶",
           "bd16d363ed": "Codex 帳戶",
-          "4d274a02f0": "OpenCode Go 工作階段 Cookie",
-          "4d41177f74": "MiniMax 工作階段 Cookie",
-          "7e9977b560": "新增帳戶",
-          "109431f707": "OpenCode Go 工作區 ID"
+          "7e9977b560": "新增帳戶"
         },
         "AdvancedPane": {
           "40b29e0bf3": "重新啟動",
@@ -9328,30 +9127,6 @@
           "54038660e0": "命令",
           "25350d670f": "自訂"
         },
-        "ComputerUsePane": {
-          "1735461723": "使代理程式能夠檢查和操作本機桌面應用程式。",
-          "93255aaf18": "Orca Computer Use 技能",
-          "45f8e22c2e": "開啟",
-          "d95d1cfab8": "重新整理",
-          "0c29da5805": "就緒",
-          "3383ea1aab": "無法重設電腦使用權限",
-          "f189f448a3": "重設電腦使用存取權限",
-          "5c45349665": "無法開啟電腦使用權限",
-          "7801ac08ec": "僅在 macOS 上需要電腦使用權限",
-          "740766c291": "電腦使用設定已完成",
-          "697005758f": "已開啟 macOS「隱私權與安全性」",
-          "2168fa5ab0": "無法載入電腦使用權限",
-          "0c9a33f468": "擷取應用程式視窗，以便代理程式可以檢查視覺狀態。",
-          "07bbe4c4cb": "截圖",
-          "4d03dec2d0": "讀取應用程式介面樹並執行請求的操作。",
-          "6b5a2cd3a5": "輔助使用",
-          "6b17602073": "重設存取權限",
-          "506f2acf7a": "正在重設存取...",
-          "statusGranted": "已授予",
-          "statusUnsupported": "僅限 macOS",
-          "statusNotEnabled": "未啟用",
-          "794807aa21": "已將 macOS「隱私權與安全性」加入佇列；較新的要求或重設可能會取代它"
-        },
         "DeveloperPermissionsPane": {
           "4c17304beb": "重新整理",
           "6326a4c5cc": "當 CLI、本機應用程式或自動化工具需要 macOS 隱私存取時，請使用這些控制項。Orca 在啟動時不會詢問。",
@@ -9429,9 +9204,6 @@
             "title": "代理程式睡眠",
             "toggleLabel": "切換代理程式睡眠"
           },
-          "ca2219fe5e": "顯示固定在右下角的小動畫寵物。從狀態列寵物選單中選擇一個角色（Claudino、OpenCode、Gremlin）或上傳你自己的 PNG、APNG、GIF、WebP、JPG 或 SVG。隨時從同一選單隱藏它，而不停用此設定。",
-          "dd6f0a1d45": "寵物",
-          "0e89a574ae": "右下角漂浮的動畫寵物。",
           "nativeChat": {
             "resumeTitle": "重新啟動後自動恢復處理中的聊天",
             "resumeCopy": "當 Orca 結束或安裝更新時，原本正在處理任務的聊天會在重新開啟 Orca 後自動恢復。",
@@ -9769,41 +9541,6 @@
           "detectedServers_one": "已偵測到 {{detected}} 個 · {{count}} 個伺服器",
           "detectedServers_other": "已偵測到 {{detected}} 個 · {{count}} 個伺服器",
           "283bebb198": "MCP 設定檔"
-        },
-        "MobileEmulatorAgentControlRow": {
-          "8af7a8bc38": "命令會作用於目前工作樹中使用中的模擬器。座標會正規化至 0..1 範圍。",
-          "c7f3fe0a6e": "常用模擬器命令",
-          "d94ca6a623": "使代理程式能夠使用 Orca CLI 命令，包括手機模擬器控制。",
-          "67e19ee03c": "Orca CLI 技能",
-          "ff4b7e65d6": "讓程式開發代理程式使用 Orca CLI 命令控制使用中的手機模擬器。",
-          "10243e70ff": "代理程式控制手機模擬器"
-        },
-        "MobileEmulatorExamples": {
-          "edf13dd03b": "複製",
-          "c12b253997": "複製範例提示詞",
-          "d151e25078": "」",
-          "b525ff2b12": "「",
-          "4daa95f25a": "將其中任何內容貼上到安裝了 Orca CLI 技能的專案中的 Claude Code、Codex 或其他代理程式中。",
-          "0820b3f84f": "嘗試一下 — 範例提示詞",
-          "1f608e7d60": "複製提示詞失敗。",
-          "2b077b5544": "已複製提示詞。"
-        },
-        "MobileEmulatorSettingsPane": {
-          "19d39113b6": "讓程式開發代理程式使用 Orca CLI 命令控制使用中的手機模擬器。",
-          "8aec2f99a0": "重新整理模擬器可用性",
-          "ae1612c58c": "可用性",
-          "f9af91ea26": "顯示「新增手機模擬器」操作，並允許代理程式連線至使用中的模擬器。",
-          "bc39d0f115": "設定對 Orca 和程式開發代理程式的手機模擬器支援。",
-          "a4f1c82d90": "已停用",
-          "b5e2d93e01": "檢查中...",
-          "c6f3ea4f12": "就緒",
-          "d704fb5023": "需要設定",
-          "06b06429c6": "正在檢查 Android SDK 和 iOS Simulator 支援。",
-          "6d1483d4a0": "偵測到 1 個模擬器裝置。",
-          "0a452d4d3b": "偵測到 {{value0}} 個模擬器裝置。",
-          "d2d8632e0d": "手機模擬器",
-          "b1e5af97e9": "啟用手機模擬器",
-          "fd698d2d47": "代理程式控制手機模擬器"
         },
         "MobileNetworkInterfaceSection": {
           "b2c384cfd6": "沒有找到介面"
@@ -10390,7 +10127,6 @@
           "6d1a27e193": "主題、縮放、應用程式和終端機外觀、側邊欄和狀態列。",
           "2b4474780a": "外觀",
           "3d9adfe6a5": "全域終端機、瀏覽器和 Markdown 分頁。",
-          "01f9d36292": "設定 Orca 和程式開發代理程式的手機模擬器支援。",
           "ad9788036f": "首頁、連結路由和工作階段 Cookie。",
           "c46215ea03": "瀏覽器",
           "6742c7932c": "已儲存的終端機命令，可供全域或個別專案使用。",
@@ -10404,7 +10140,6 @@
           "6855b0f77d": "完成核心工作流程，讓 Orca 有效協助代理程式並行工作。",
           "6d119427ef": "入門清單",
           "5063bb47a5": "語音",
-          "7118953f14": "使代理程式能夠控制你電腦上的任何應用程式。",
           "475980f53d": "透過 Orca 協調多個程式開發代理程式。",
           "00c3a7950d": "編排",
           "21f09426ea": "可選。Orca 可與你現有的供應商登入配合使用；僅當你希望 Orca 幫助在帳戶之間切換時才新增帳戶。",
@@ -10429,12 +10164,10 @@
           "noSettingsFoundForQuery": "找不到符合「{{value0}}」的設定",
           "045db77e21": "SSH 遠端主機",
           "c0900fa64a": "任務來源",
-          "129ae9859c": "手機模擬器",
           "022effa46f": "遠端 Orca 伺服器",
           "d09b9d8f00": "Git 和原始碼控制",
           "3eac6fb97f": "開發工具",
           "4198aae333": "AI 供應商帳戶",
-          "3f3e11cb5d": "電腦控制",
           "084f34826d": "統計和用量",
           "742ca66ea6": "隱私與遙測",
           "c2bb9fc528": "浮動工作區",
@@ -11545,20 +11278,6 @@
             }
           }
         },
-        "computer": {
-          "use": {
-            "search": {
-              "6e88da3508": "技能",
-              "798be54d7e": "自動化",
-              "e27f8bafbf": "截圖",
-              "26c1290d83": "螢幕錄製",
-              "82f01c2d2c": "輔助使用",
-              "fefb452f5b": "電腦控制",
-              "9210db582b": "當你要求時，允許代理程式檢查螢幕截圖並操作本機應用程式。",
-              "c3c3d70b5e": "電腦控制"
-            }
-          }
-        },
         "developer": {
           "permissions": {
             "search": {
@@ -12003,46 +11722,6 @@
           }
         },
         "mobile": {
-          "emulator": {
-            "search": {
-              "2348045036": "選擇 Orca 預設開啟的模擬器裝置。",
-              "2bb2e09225": "手機技能",
-              "bbe4267416": "模擬器類型",
-              "64494f03c3": "模擬器附加",
-              "6f728f1456": "模擬器點按",
-              "f8b871d655": "代理程式 CLI",
-              "2e0b45b2ba": "使用 Orca CLI 命令列出及附加手機模擬器，並在其中點按及輸入文字。",
-              "8ef0f08d36": "執行階段",
-              "27397fe8e9": "xcode 命令列工具",
-              "7650063d17": "simctl",
-              "3211e7acf9": "xcrun",
-              "42bfab45d8": "可用性",
-              "ea1f51b980": "檢查 Xcode、simctl、serve-sim 和模擬器裝置是否準備就緒。",
-              "04c5f5d901": "裝置",
-              "25d7bfbcd4": "UDID",
-              "ec3c4043fd": "預設 ipad",
-              "1dc8c52ffa": "預設 iPhone",
-              "ab4814f3c5": "預設模擬器",
-              "b8ddd13195": "代理程式模擬器",
-              "1ad6fb6230": "預設裝置",
-              "ac0a985873": "模擬器技能",
-              "9353854ff3": "Orca 模擬器",
-              "d4b7833894": "Orca CLI",
-              "84e5706975": "serve-sim",
-              "7c5a8a2bee": "Xcode",
-              "bec7231663": "iPad",
-              "49727355a3": "iPhone",
-              "6b6407dc1f": "模擬器",
-              "2d67f708ce": "模擬器",
-              "c5eca29310": "ios 模擬器",
-              "25159de808": "手機模擬器",
-              "9595354cff": "設定 Orca 和程式設計代理程式的手機模擬器支援。",
-              "de556a0911": "模擬器可用性",
-              "b8c9f903eb": "預設模擬器裝置",
-              "0d6e7dba38": "代理程式 CLI 控制",
-              "f8468700d1": "手機模擬器"
-            }
-          },
           "pane": {
             "search": {
               "dbccde3a60": "關閉",
@@ -12955,9 +12634,6 @@
                   "0eb50d5593": "透過 Azure DevOps REST API 權杖取得 PR 和建置狀態。",
                   "54636c65d4": "已偵測 Azure Repos 的 PR 和建置狀態",
                   "ea204f5e03": "{{value0}} · PR 和建置狀態",
-                  "6154b02093": "Bitbucket 憑證已設定但無法通過身分驗證。請檢查權杖和存放庫權限；如果環境變數已變更，請重新啟動 Orca。",
-                  "24ac1c69dc": "此執行環境尚無法提供 Bitbucket 狀態。",
-                  "0fa5629dad": "PR 和建置狀態",
                   "statusConnected": "已連線",
                   "statusUnavailable": "無法使用",
                   "statusNotConfigured": "未設定",
@@ -12972,17 +12648,6 @@
         "ProviderHostScopeControl": {
           "scope_label": "{{value0}}：{{value1}}",
           "change_host": "開啟遠端伺服器"
-        },
-        "computerUseSummary": {
-          "checkingTitle": "正在檢查電腦控制存取權限。",
-          "checkingDescription": "Orca 正在檢查電腦控制助手的 macOS 隱私權限。",
-          "unavailableTitle": "電腦控制無法使用。",
-          "unavailableDescription": "電腦控制權限無法使用，因為 {{value0}}。",
-          "readyTitle": "電腦控制已就緒。",
-          "readyDescription": "當你要求時，代理程式可以檢查並操作應用程式視窗。",
-          "permissionsTitle": "完成設定以使用本機應用程式。",
-          "permissionsRequired_one": "需取得 {{value0}} 項權限，代理程式才能操作應用程式視窗。",
-          "permissionsRequired_other": "在代理程式可操作應用程式視窗前需要 {{value0}} 項權限。"
         },
         "providerAccountScope": {
           "remoteServer": "遠端伺服器：{{value0}}",
@@ -13114,19 +12779,6 @@
           "wslUnavailable": "此電腦無法使用 WSL。",
           "distroRequired": "專案繼承 WSL 前，請先選擇一個 WSL 發行版。",
           "wslDescription": "對於未覆寫執行環境的專案，透過 WSL 在 {{value0}} 中偵測並啟動代理程式。"
-        },
-        "MobileEmulatorSdkStatus": {
-          "027cbf668a": "Android SDK",
-          "f6d080d128": "正在使用設定的路徑",
-          "7fe4bd5907": "偵測位置",
-          "2784f0b22d": "未找到。請安裝 Android Studio，然後建立虛擬裝置。",
-          "b94ff260e6": "下載 Android Studio",
-          "18925b082d": "定位 SDK 資料夾",
-          "8c52684db8": "清除",
-          "76eb88b88e": "iOS 模擬器 (Xcode)",
-          "c6f3ea4f12": "已就緒",
-          "e4f14b50d7": "請安裝 Xcode 並新增 iOS 模擬器執行環境。",
-          "63fe73a1ea": "無法更新 Android SDK 資料夾。"
         },
         "AppearanceAdvancedDisclosure": {
           "advanced": "進階"
@@ -13280,25 +12932,6 @@
               }
             }
           }
-        },
-        "GrokAccountsSection": {
-          "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "顯示來自 Grok CLI 登入的每週額度用量（工作階段檔案 ~/.grok/auth.json）。",
-          "0d8e77bc40": "Grok CLI 文件",
-          "ad47a33f72": "正在載入…",
-          "b2c3d4e5f6": "已登入",
-          "e5f6a7b8c9": "未登入 Grok CLI",
-          "f6a7b8c9d0": "在終端機執行 grok login，然後點選此處的「重新整理用量」。",
-          "3325d996cb": "重新整理用量",
-          "a8f3e2c1b4": "每週額度",
-          "b7e2d9f0a3": "與終端機中 grok /usage 畫面顯示的每週額度百分比相同。",
-          "c6d1a8f4e2": "{{when}} 重設",
-          "e6dadc1e2b": "每月用量",
-          "75e396bf42": "Grok 統一計費帳戶內含的每月用量。",
-          "b36fa2c908": "已登入。Orca 讀取儲存在磁碟上的 Grok CLI 工作階段。",
-          "f08c41de73": "工作階段已過期 — 在執行 Orca 的電腦上執行 grok 並等待其啟動。如果出現提示，請完成登入，然後點選「重新整理用量」。無需傳送聊天訊息。",
-          "0bb18642b7": "用量",
-          "a8f4139350": "Grok 未提供此帳戶的用量百分比。"
         },
         "AppearanceWindowSidebarSection": {
           "usagePercentageDisplayUsed": "已用",
@@ -13950,52 +13583,6 @@
           "57e360b791": "在「技能」中管理",
           "c07ba8ab0b": "開啟技能"
         },
-        "bitbucket": {
-          "credentials": {
-            "dialog": {
-              "title": "連線 Bitbucket",
-              "authModeLabel": "Bitbucket 認證方法",
-              "modeBasic": "電子郵件和 API 權杖",
-              "modeToken": "存取權杖",
-              "accessToken": "存取權杖",
-              "apiToken": "API 權杖",
-              "scopeUser": "顯示你的帳戶名稱",
-              "scopeRepository": "讀取建置狀態",
-              "scopeReadPullRequest": "讀取 PR",
-              "scopeWritePullRequest": "建立 PR",
-              "scopesWriteNote": "若僅需唯讀存取，請省略寫入範圍。寫入不包含讀取；請分別選擇每個範圍。",
-              "cancel": "取消",
-              "connect": "連線",
-              "accessTokenPlaceholder": "存放庫、專案或工作區存取權杖",
-              "apiTokenPlaceholder": "Atlassian API 權杖",
-              "baseUrlPlaceholder": "https://api.bitbucket.org/2.0",
-              "connectFailed": "連線失敗",
-              "emailPlaceholder": "you@example.com"
-            }
-          },
-          "integration": {
-            "card": {
-              "description": "Bitbucket Cloud 的 PR 和建置狀態。",
-              "edit": "編輯憑證",
-              "connect": "連線",
-              "accountUnknown": "Bitbucket Cloud",
-              "authModeToken": "存取權杖",
-              "authModeBasic": "電子郵件和 API 權杖",
-              "disconnect": "斷開 Bitbucket 連線",
-              "envManaged": "透過環境變數設定。取消設定 ORCA_BITBUCKET_* 變數以在 Orca 中管理此憑證。",
-              "storedAuthFailed": "無法使用已儲存的 Bitbucket 憑證驗證身分。請編輯憑證，或確認權杖仍具備 PR 存取權限。",
-              "storedCredential": "儲存在本機上的 Orca 中。ORCA_BITBUCKET_* 環境變數在設定時優先。",
-              "notConfigured": "連結 Bitbucket Cloud 帳戶時，請使用 Atlassian API 權杖或存取權杖。也可以使用 ORCA_BITBUCKET_* 環境變數，且其優先順序較高。",
-              "disconnectFailed": "無法刪除已儲存的 Bitbucket 憑證。",
-              "statusLoadFailed": "無法確認是否有已儲存的 Bitbucket 憑證。",
-              "replaceCredentials": "管理認證資料",
-              "credentialName": "你的 Bitbucket 憑證",
-              "storedCredentialRemote": "儲存在所選伺服器上的 Orca 中。該伺服器上的 ORCA_BITBUCKET_* 環境變數在設定時優先。",
-              "account_scope_prefix": "帳戶範圍",
-              "scopeFollowsWorkspace": "在執行目前開啟工作區的主機上檢查。在此儲存的憑證會儲存在該主機上。"
-            }
-          }
-        },
         "GlobalWorktreeVisibilitySourcesSetting": {
           "saveFailed": "無法儲存可見性預設值。",
           "updateServer": "更新此伺服器以設定來源預設值。",
@@ -14029,32 +13616,6 @@
         "TerminalRenderingSection": {
           "fffab5890b": "使用 SIXEL、iTerm2 (IIP) 和 Kitty 圖形協定直接在終端機中顯示影像。",
           "08db7947d8": "內嵌影像"
-        },
-        "CursorAccountsSection": {
-          "source": {
-            "keychain": "macOS 鑰匙圈（cursor-agent）",
-            "keyring": "Linux 鑰匙圈（cursor-agent）",
-            "cli": "Cursor CLI 認證檔案",
-            "desktop": "Cursor IDE"
-          },
-          "title": "Cursor",
-          "subtitle": "從這臺電腦上現有的 Cursor 登入狀態讀取並顯示方案用量。Orca 僅讀取資訊，不會變更 Cursor 登入狀態。",
-          "dashboardLink": "Cursor 儀表板",
-          "loading": "載入中…",
-          "signedIn": "已登入",
-          "signedInFrom": "已登入。Orca 讀取儲存在 {{source}} 中的工作階段。",
-          "signedInGeneric": "已登入。Orca 讀取儲存在此電腦上的 Cursor 工作階段。",
-          "expired": "登入已過期 — 請在執行 Orca 的電腦上執行 cursor-agent login，然後點選「重新整理用量」。",
-          "signedOut": "在此電腦上未找到 Cursor 登入",
-          "signedOutHelp": "請使用 Cursor IDE 登入，或在終端機中執行 cursor-agent login，然後在此點選「重新整理用量」。",
-          "refreshUsage": "重新整理用量",
-          "usageTitle": "方案用量",
-          "usageDescription": "Cursor 按兩個隨帳單週期重設的額度池計費，用完後按用量計費。",
-          "planTotal": "方案",
-          "resets": "重設日期：{{when}}",
-          "usageLabel": "用量",
-          "noAllowance": "Cursor 報告此帳戶沒有可用額度。",
-          "staleUsage": "上次已知用量 — 最近一次重新整理失敗：{{reason}}"
         },
         "UnsealedCredentialNotice": {
           "body": "{{credential}} 未加密儲存 — 此系統沒有 Orca 可使用的作業系統金鑰圈。任何能讀取你的磁碟或其備份的人都能讀取此憑證。請安裝並解鎖 gnome-keyring 或 kwallet，然後再次儲存以加密保護憑證。"
@@ -14247,48 +13808,7 @@
           "oauthInstructions": "按 Enter 執行登入命令，然後開啟 ZCode 輸出的授權網址。登入資訊儲存在此終端機的執行主機上。"
         },
         "ZcodePlanAccountsSection": {
-          "site": {
-            "bigmodel": "Zhipu · BigModel（open.bigmodel.cn）",
-            "zai": "Z.AI（z.ai）"
-          },
-          "window": {
-            "session": "5 小時",
-            "weekly": "每週",
-            "mcp": "MCP 每月"
-          },
-          "resetIn": " — {{value0}} 後重設",
-          "keySaved": "GLM Coding Plan API 金鑰已儲存。",
-          "keySaveFailed": "GLM Coding Plan 憑證更新失敗。",
-          "title": "GLM Coding Plan",
-          "subtitle": "在狀態列追蹤 Z.AI 或 Zhipu（BigModel）的 GLM Coding Plan 用量。在此儲存方案 API 金鑰，無需設定 ZCode CLI。",
-          "consoleLink": "取得 API 金鑰",
-          "keyStored": "API 金鑰已儲存 · {{value0}}",
-          "keyStoredHelp": "僅儲存在本機，並只在重新整理用量時傳送到所選網站。優先順序高於 ZCode CLI 登入。",
-          "usingCli": "正在使用 ZCode CLI 登入",
-          "usingCliHelp": "Orca 會從此電腦上的 ZCode CLI 憑證儲存區中讀取所選的 Coding Plan。在下方儲存 API 金鑰，即可改為在此連結方案。",
-          "notConfigured": "尚未關聯 GLM Coding Plan",
-          "notConfiguredHelp": "在下方儲存方案 API 金鑰，或在這臺電腦上透過 ZCode CLI 登入。",
-          "refreshUsage": "重新整理用量",
-          "siteTitle": "方案網站",
-          "siteDescription": "選擇你的 Coding Plan 所屬主控台：國際站選 Z.AI，中國大陸站選 Zhipu BigModel。",
-          "keyTitle": "API 金鑰",
           "keyDescription": "貼上所選主控台「API 金鑰」頁面中的 API 金鑰。儲存在本機，系統支援時會加密儲存，並只在重新整理用量時傳送到該網站。",
-          "saved": "已儲存",
-          "notSaved": "未儲存",
-          "keyPlaceholder": "貼上你的 GLM Coding Plan API 金鑰",
-          "replace": "替換",
-          "save": "儲存",
-          "forgetKey": "清除金鑰",
-          "keyHelp": "此金鑰與程式設計工具用於此方案的金鑰相同（例如 Claude Code 將 ANTHROPIC_BASE_URL 指向對應網站）。切換上方網站會變更接收該金鑰的主機。",
-          "usageTitle": "方案用量",
-          "usageDescription": "顯示已連結 Coding Plan 各配額週期的即時資訊，並隨狀態列用量週期重新整理。",
-          "planLevel": "方案：{{value0}}",
-          "hostOnly": "請在執行 Orca 的電腦上的桌面應用程式中更改方案網站和 API 金鑰。",
-          "detailsUnavailable": "方案憑證的詳細資訊只能在執行 Orca 的電腦上讀取。",
-          "siteUnavailable": "主機的方案網站無法使用",
-          "keyStoredOnHostHelp": "儲存在 {{host}} 上，僅會從該主機傳送至所選網站以重新整理用量，並優先於 ZCode CLI 的登入狀態使用。",
-          "usingCliOnHostHelp": "Orca 會從 {{host}} 上的 ZCode CLI 憑證儲存區讀取所選的 Coding Plan。也可在下方儲存 API 金鑰，改以此方式在該主機上連結方案。",
-          "notConfiguredOnHostHelp": "在下方儲存方案的 API 金鑰，或在 {{host}} 上使用 ZCode CLI 登入。",
           "keyOnHostDescription": "貼上所選主控台「API 金鑰」頁面中的 API 金鑰。儲存在 {{host}} 上，僅會從該主機傳送至該網站以重新整理用量。"
         },
         "deltaMove": {
@@ -14377,15 +13897,9 @@
           "outdated": "請更新 {{host}} 上的 Orca，才能將此金鑰儲存在該主機上。",
           "unreachable": "無法連線至 {{host}}，因此無法確認該主機是否已儲存金鑰。",
           "storedOnHost": "已儲存在 {{host}}",
-          "miniMaxStorage": "儲存在 {{host}}，更新用量時會從該主機傳送至所選的 MiniMax 端點。",
-          "cookieNeedsDesktop": "{{host}} 上沒有可傳送工作階段 Cookie 的 Orca 桌面應用程式。請改為儲存 API 金鑰。",
           "checking": "正在檢查 {{host}}…",
           "sealedElsewhereForgettable": "由 {{host}} 上的另一個 Orca 應用程式儲存，目前的應用程式無法讀取。請在該應用程式中變更，或在此移除。",
-          "unreadableKey": "{{host}} 上的 Orca 無法讀取已儲存的金鑰。請更換或移除此金鑰。",
-          "miniMaxApiKeyDescription": "請貼上 MiniMax 主控台 → API keys 中的 API 金鑰。金鑰會儲存在 {{host}}，更新用量時會從該主機傳送至所選的 MiniMax 端點。API 金鑰的優先順序高於 Cookie。"
-        },
-        "useUsageHostSettings": {
-          "updateFailed": "無法更新 {{host}} 上的設定。"
+          "unreadableKey": "{{host}} 上的 Orca 無法讀取已儲存的金鑰。請更換或移除此金鑰。"
         },
         "nodeDistMirrorDialog": {
           "action": "使用 Node.js 鏡像站…",
@@ -16734,15 +16248,6 @@
           "options": "選項"
         }
       },
-      "pet": {
-        "pet": {
-          "models": {
-            "7433516faf": "格雷姆林",
-            "a84d5677ff": "OpenCode",
-            "2528586aa7": "克勞迪諾"
-          }
-        }
-      },
       "onboarding": {
         "AgentStep": {
           "e6a369bd04": "熱門代理程式",
@@ -17667,89 +17172,6 @@
             "55001880db": "重試",
             "34a189ae0f": "應用程式的其餘部分仍在執行。請重試此區域，或切換出去再回來。",
             "ab855c11f4": "Orca 的這一部分遇到了錯誤。"
-          }
-        }
-      },
-      "emulator": {
-        "pane": {
-          "EmulatorPane": {
-            "59b08fa031": "沒有已連線的模擬器"
-          },
-          "emulator": {
-            "device": {
-              "frame": {
-                "9406c15775": "模擬器螢幕",
-                "8f25ffaf8a": "模擬器螢幕，已擷取鍵盤輸入。按 Escape 鍵釋放。"
-              }
-            },
-            "pane": {
-              "toolbar": {
-                "06e10d7356": "關閉模擬器",
-                "e7a0d1897e": "主畫面",
-                "6bd8dff42a": "旋轉",
-                "81b3571a07": "連線",
-                "868c0f2938": "處理中…",
-                "statusConnected": "已連線",
-                "statusNotConnected": "未連線"
-              }
-            },
-            "screen": {
-              "stream": {
-                "content": {
-                  "8b1a0d8694": "模擬器預覽",
-                  "36841af608": "串流已中斷連線",
-                  "5f818f12ab": "正在連線模擬器…",
-                  "5ee64cd44e": "模擬器螢幕"
-                }
-              }
-            }
-          },
-          "use": {
-            "emulator": {
-              "frame": {
-                "stream": {
-                  "f1c0179002": "串流未產生影格。"
-                }
-              }
-            },
-            "mobile": {
-              "emulator": {
-                "agent": {
-                  "setup": {
-                    "state": {
-                      "35dea1ae12": "代理程式控制已就緒。",
-                      "skillNotInstalled": "Orca CLI 技能尚未安裝。",
-                      "c94ff11e91": "無法重新檢查設定狀態。"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "MobileEmulatorAgentSetupGuide": {
-            "2fda9ff015": "設定代理程式控制",
-            "0ac0fef514": "代理程式控制已就緒。",
-            "2bdfff8763": "代理程式控制（可選）。",
-            "d10ae98046": "完成",
-            "3756cbeca7": "暫不",
-            "6d950431d2": "隱藏",
-            "ebceac65a4": "設定",
-            "installSkillPrompt": "如需讓代理程式操作此模擬器，請安裝 Orca CLI 技能。",
-            "3f003507f4": "開啟設定"
-          },
-          "MobileEmulatorAgentSetupGuideSteps": {
-            "21f5687c07": "Orca CLI 技能",
-            "64fb057667": "教導代理程式使用此工作樹的 orca emulator 命令。"
-          },
-          "MobileEmulatorTabIntroCallout": {
-            "1924982130": "關閉",
-            "5789936d9a": "在代理程式控制螢幕時預覽 iOS 模擬器。",
-            "8014b4b80b": "保留",
-            "6e051a40b7": "隱藏"
-          },
-          "useEmulatorScreenKeyboard": {
-            "pasteTooLarge": "模擬器鍵盤輸入的貼上內容過大。",
-            "pasteTargetUnavailable": "模擬器鍵盤貼上失敗，因為裝置尚未就緒。"
           }
         }
       },
@@ -20127,22 +19549,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "連按兩下 {{value0}}"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "已加星，謝謝！",
-            "githubOpened": "已開啟 GitHub",
-            "opening": "正在開啟…",
-            "starring": "正在加星…",
-            "openGithub": "開啟 GitHub",
-            "starOnGithub": "在 GitHub 上加星",
-            "onboardingCompleted": "入門流程已完成！",
-            "body": "如果你目前喜歡 Orca，在 GitHub 上加星可以幫助其他開發者發現它。",
-            "dismiss": "關閉",
-            "later": "稍後"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "複製"
@@ -20526,9 +19932,6 @@
       },
       "web": {
         "preloadApi": {
-          "cursorAccounts": {
-            "hostOnly": "Cursor 登入詳情僅可在執行 Orca 的電腦上讀取。"
-          },
           "accounts": {
             "signInHostOnly": "只有在執行 Orca 的電腦上的桌面應用程式中，才能新增或重新登入帳戶。",
             "claudeWslDefaultUnavailable": "將 WSL 帳戶切換回系統預設的功能僅可在桌面應用程式中使用。"
@@ -20840,9 +20243,6 @@
       },
       "runtimeGitWorkingTreeClient": {
         "resolveConflictNeedsNewerHost": "解決衝突需要此主機上有較新版本的 Orca。請更新該主機上的 Orca。"
-      },
-      "bitbucket": {
-        "credentialsNeedNewerServer": "請更新遠端 Orca 伺服器，才能在該伺服器上儲存 Bitbucket 憑證。"
       }
     },
     "ssh": {
@@ -23879,21 +23279,6 @@
         "folderSetupFieldDescription": "在建立新工作區後執行；可建立子工作樹、安裝相依套件、複製環境變數檔案。",
         "folderArchiveFieldDescription": "在移除工作區前執行。"
       },
-      "bitbucket": {
-        "credentials": {
-          "dialog": {
-            "createToken": "建立權杖",
-            "environmentManagedLine": "已由 ORCA_BITBUCKET_* 環境變數設定。取消設定後才能在此儲存。",
-            "accessTokenNeeds": "需要提取要求的讀取權限。",
-            "atlassianEmail": "Atlassian 電子郵件",
-            "requiredScopes": "必要範圍",
-            "apiBaseUrl": "API 基礎網址",
-            "close": "關閉",
-            "verifyingEllipsis": "正在驗證…",
-            "savedOnSelectedServer": "會傳送至所選伺服器並儲存在該處，伺服器支援時會加密儲存。"
-          }
-        }
-      },
       "recoverServer": {
         "titleOnHost": "清除 {{host}} 上的舊鎖定？",
         "titleGeneric": "清除舊鎖定？",
@@ -24154,7 +23539,6 @@
         "closePane": "關閉窗格",
         "files": "檔案",
         "markdown": "Markdown",
-        "mobileEmulator": "手機模擬器",
         "new": "新增",
         "newAgent": "新增代理程式",
         "newNamedAgent": "新增 {{agent}} 代理程式",
@@ -26632,22 +26016,14 @@
     "dialog": {
       "allFiles": "所有檔案",
       "audio": "音訊",
-      "importGhosttyConfig": "匯入 Ghostty 設定",
-      "importKittyConfig": "匯入 Kitty 設定",
       "pickAppIcon": "選擇應用程式圖示",
       "appIconImage": "應用程式圖示圖片",
       "cookieFiles": "Cookie 檔案",
       "dashboardTitle": "Orca 代理程式儀表板",
       "images": "圖片",
       "importCookies": "匯入 Cookie",
-      "importPetBundle": "選擇 .codex-pet 套件",
-      "importWarpFolder": "匯入 Warp 主題資料夾",
-      "importWarpTheme": "匯入 Warp 主題",
-      "petImage": "寵物圖片",
-      "pickPet": "選擇寵物",
       "repoIconImages": "存放庫圖示圖片",
-      "spaceTitle": "Orca Space Beta",
-      "warpThemeYaml": "Warp 主題 YAML"
+      "spaceTitle": "Orca Space Beta"
     }
   },
   "runtime": {
@@ -27338,72 +26714,6 @@
       "packageManager": "套件管理員"
     }
   },
-  "emulator": {
-    "errors": {
-      "disabled": "手機模擬器已在設定中停用。",
-      "notAvailable": "手機模擬器無法使用。",
-      "noSession": "沒有作用中的模擬器工作階段",
-      "noDeviceSpecified": "未指定模擬器裝置。請在設定 > 手機模擬器中選擇預設裝置，或傳入裝置。",
-      "workspaceChanged": "模擬器啟動期間工作區已變更。請重新連接模擬器。",
-      "noIosSimulators": "找不到 iOS 模擬器。請在 Xcode Settings > Platforms 中新增一個。",
-      "simctlUnavailable": "無法使用 xcrun simctl。",
-      "simulatorToolsUnavailable": "無法使用 Xcode Simulator 工具。請安裝完整版 Xcode，開啟一次，然後使用 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` 選取它。",
-      "requiresMacosXcode": "iOS 模擬器需要已安裝 Xcode Command Line Tools 的 macOS。",
-      "simulatorNotFound": "找不到模擬器 {{udid}}。請透過 Xcode > Window > Devices and Simulators 建立一個。",
-      "serveSimUnavailable": "無法使用 serve-sim。",
-      "serveSimNoEndpoints": "serve-sim 未傳回串流端點。",
-      "serveSimEndpointUnreachable": "serve-sim 已啟動，但無法連線至其串流端點。",
-      "deviceHubInputBlocked": "Xcode 的 Device Hub 已接管此模擬器的輸入，因此點按和輸入都無法送達。請結束 Device Hub，然後重新連接模擬器。",
-      "androidSdkMissing": "找不到 Android SDK。請安裝 Android Studio 並設定 ANDROID_HOME。",
-      "adbUnavailable": "無法使用 adb。",
-      "noAndroidDevices": "找不到 Android 裝置或 AVD。請在 Android Studio 中建立一個。",
-      "androidDeviceNotRunning": "Android 裝置「{{device}}」尚未執行。請先啟動它。",
-      "unknownDeviceOrAvd": "「{{device}}」不是正在執行的裝置，也不是已知的 AVD。",
-      "avdBootTimeout": "AVD「{{avdName}}」未在時限內完成啟動。",
-      "avdExitedBeforeBoot": "AVD「{{avdName}}」在完成啟動前已停止：{{detail}}",
-      "scrcpyDownloadFailed": "無法下載 scrcpy 伺服器：{{detail}}",
-      "scrcpyServerInvalid": "下載的 scrcpy 伺服器無效或不完整。"
-    },
-    "pane": {
-      "listDevicesFailed": "無法列出模擬器裝置。",
-      "noDevices": "找不到模擬器裝置。請在 Xcode 中新增 iOS 模擬器，或在 Android Studio 中新增 Android 虛擬裝置。",
-      "startFailed": "無法啟動模擬器。請確認已設定好 Xcode（iOS）或 Android Studio（Android），然後嘗試其他裝置。",
-      "shutdownFailed": "無法關閉模擬器。請重試，或從模擬器管理程式停止它。"
-    },
-    "settings": {
-      "availabilityCheckFailed": "無法檢查模擬器是否可用。"
-    },
-    "opening": {
-      "when": "開啟時",
-      "description": "適用於此電腦上的新模擬器分頁。現有工作區工作階段會保持連線。",
-      "lastUsed": "上次使用的裝置",
-      "ask": "每次詢問",
-      "specific": "指定裝置",
-      "fixed": "預設裝置",
-      "fixedDescription": "選擇現有裝置。如果裝置遺失或無法使用，系統會提示選擇其他裝置，而不會啟動不同的平台。",
-      "choose": "選擇裝置",
-      "notFound": "找不到",
-      "missing": "儲存的裝置已不在此電腦上。請選擇其他裝置。",
-      "unavailable": "儲存的裝置執行階段無法使用。請選擇其他裝置或安裝其執行階段。",
-      "askPrompt": "選擇要開啟的裝置。",
-      "firstUse": "選擇第一部裝置。Orca 會記住在此電腦上成功選取的裝置。",
-      "missingOnServer": "已儲存的裝置不在 {{host}} 上了。請選擇其他裝置。",
-      "firstUseOnServer": "請選擇你的第一個裝置。Orca 會記住你在 {{host}} 上成功選擇的裝置。"
-    },
-    "picker": {
-      "choose": "選擇模擬器",
-      "search": "搜尋裝置…",
-      "empty": "沒有符合的裝置",
-      "used": "使用過的裝置",
-      "other": "此電腦上的其他裝置",
-      "unavailable": "無法使用的執行階段",
-      "runtimeUnavailable": "執行階段無法使用",
-      "running": "執行中",
-      "starting": "正在啟動",
-      "stopped": "已停止",
-      "otherOnServer": "{{host}} 上的其他裝置"
-    }
-  },
   "ephemeralVm": {
     "errors": {
       "repoNotFound": "找不到存放庫：{{repoId}}",
@@ -27443,40 +26753,6 @@
     "repairing": "Orca 正在修復權限。",
     "repairFailed": "Orca 無法修復權限，這通常表示該資料夾需要系統管理員權限。",
     "runCommands": "在以系統管理員身分開啟的命令提示字元中執行以下指令，然後重新啟動 Orca："
-  },
-  "pet": {
-    "importErrors": {
-      "unsupportedFile": "不支援此檔案。請選擇 PNG、APNG、JPG、GIF、WebP 或 SVG。",
-      "fileUnreadable": "無法讀取所選檔案。",
-      "notAFile": "所選路徑不是檔案",
-      "fileTooLarge": "檔案過大（{{size}} MB）。上限為 {{max}} MB。",
-      "saveFailed": "無法儲存寵物。",
-      "pathUnreadable": "無法讀取所選路徑。",
-      "manifestMissing": "套件缺少 pet.json。",
-      "manifestInvalid": "pet.json 無效。",
-      "manifestSymlink": "pet.json 不得為符號連結。",
-      "manifestParseFailed": "無效的 pet.json：{{detail}}",
-      "bundleSaveFailed": "無法儲存寵物套件。",
-      "sheetPathNotRelative": "spritesheetPath 必須是相對於套件的路徑。",
-      "sheetPathIsRoot": "spritesheetPath 必須指向檔案，而非套件的根目錄。",
-      "sheetPathEscapes": "spritesheetPath 指向套件以外的路徑。",
-      "sheetSymlink": "精靈圖集不得為符號連結。",
-      "sheetUnsupportedType": "精靈圖集必須是 PNG、APNG、JPG、GIF 或 WebP 檔案。",
-      "sheetNotFound": "找不到精靈圖集檔案。",
-      "sheetNotAFile": "精靈圖集路徑不是檔案。",
-      "sheetTooLarge": "精靈圖集過大（{{size}} MB）。",
-      "sheetSizeLimitExceeded": "精靈圖集超過大小限制。",
-      "sheetUndecodable": "無法解碼精靈圖集影像。",
-      "sheetFrameMismatch": "精靈圖集尺寸 {{sheetWidth}}×{{sheetHeight}} 不是影格尺寸 {{frameWidth}}×{{frameHeight}} 的整數倍。",
-      "animationRowOutOfRange": "動畫「{{name}}」參照第 {{row}} 列，但精靈圖集只有 {{rows}} 列。",
-      "animationTooManyFrames": "動畫「{{name}}」有 {{frames}} 個影格，但精靈圖集只有 {{columns}} 欄。",
-      "animationDurationMismatch": "動畫「{{name}}」宣告了 {{durations}} 個影格持續時間，但有 {{frames}} 個影格。",
-      "defaultAnimationMissing": "defaultAnimation 「{{name}}」不在 animations 中。"
-    },
-    "defaultLabels": {
-      "image": "自訂寵物",
-      "bundle": "寵物套件"
-    }
   },
   "diffComments": {
     "lineRangeMeta": "第 {{start}}-{{end}} 行",
@@ -30562,14 +29838,6 @@
       "featureOff": "已關閉",
       "turnOn": "已關閉。顯示此項目即可重新開啟。",
       "moreOptions": "更多選項"
-    }
-  },
-  "emulatorPane": {
-    "tabIntro": {
-      "hiddenFromMenu": "已從 + 選單移除手機模擬器",
-      "hiddenFromMenuHint": "可從圖示列末端的齒輪重新加回。",
-      "undoHide": "復原",
-      "saveFailed": "無法更新 + 選單。"
     }
   },
   "languages": {

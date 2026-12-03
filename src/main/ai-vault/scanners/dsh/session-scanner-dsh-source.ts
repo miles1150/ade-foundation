@@ -4,14 +4,14 @@ import {
   isDshSessionLogPath,
   selectDshCanonicalGenerationFiles
 } from '../../../../shared/dsh-session-log'
-import { getDshHome } from '../../../dsh/hook-settings'
 import type { AiVaultAgentSource } from '../../discovery/session-scanner-agent-sources'
 
 function dshSessionRootDirs(
   overrideDir: string | undefined,
   wslHomeDirs: readonly string[]
 ): string[] {
-  const localRoot = overrideDir ?? join(getDshHome(), 'sessions')
+  const localRoot =
+    overrideDir ?? join(process.env.DSH_HOME?.trim() || join(homedir(), '.dsh'), 'sessions')
   const defaultHomeRoot = join(homedir(), '.dsh', 'sessions')
   const roots = [localRoot]
   if (!overrideDir && defaultHomeRoot !== localRoot) {

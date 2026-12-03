@@ -7,7 +7,7 @@ import type { AgentType } from '../../../../shared/agent-status/contracts/agent-
 import type * as ids from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import { resolveNativeChatTranscriptAgent } from '../../../../shared/native-chat/native-chat-agent-support'
 import { resolveSessionFilePath, type ResolveSessionFileOptions } from '../../session-file-resolver'
-import { readOpenCodeNativeChatTranscriptFull } from '../../transcript-history/opencode/transcript-opencode'
+import { readOpenCodeNativeChatTranscriptFull } from '../../../ai-vault/scanners/opencode/transcript/transcript-opencode'
 import { prepareHermesImport } from './journal-hermes-import'
 import { prepareAntigravityImport } from './journal-antigravity-import'
 import { prepareDroidImport } from './journal-droid-import'

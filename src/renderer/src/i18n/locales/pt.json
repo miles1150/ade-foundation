@@ -2609,7 +2609,6 @@
       "invalidArchive": "O arquivo existe, mas o Orca não encontrou um script de configuração ou de arquivamento válido."
     },
     "uninstall": {
-      "groupTitle": "Desinstalar",
       "title": "Desinstalar o Orca",
       "searchDescription": "Remover os hooks de agentes, o comando orca, o servidor orca serve e os hooks em hosts SSH.",
       "keywords": {
@@ -2618,75 +2617,7 @@
         "delete": "excluir",
         "cleanup": "limpeza",
         "hooks": "hooks"
-      },
-      "copyCommand": "Copiar comando",
-      "quit": "Sair do Orca",
-      "next": {
-        "unknown": "Saia do Orca e depois exclua o app.",
-        "macApp": "Saia do Orca e depois arraste-o de Aplicativos para o Lixo.",
-        "homebrew": "O Orca foi instalado com o Homebrew. Execute isto para remover o app:",
-        "linuxPackage": "Execute isto para remover o pacote:",
-        "windows": "Conclua no desinstalador do Windows. O Orca é encerrado quando ele abre.",
-        "appImage": "Saia do Orca e depois exclua <path>{{path}}</path>."
-      },
-      "openUninstaller": "Abrir desinstalador",
-      "agentStatusOff": "O status de agentes está desativado. O Orca não vai adicionar hooks novamente, a menos que você o ative em Configurações → Agentes.",
-      "loadFailed": "O Orca não conseguiu verificar o que instalou.",
-      "tryAgain": "Tentar novamente",
-      "keeps": "Projetos, worktrees e configurações do Orca permanecem.",
-      "keepsShared": "{{name}} também está instalado, então os hooks que ele compartilha também permanecem.",
-      "closesTerminals": "Os terminais abertos serão fechados.",
-      "removing": "Removendo…",
-      "button": "Desinstalar",
-      "uninstalling": "Desinstalando…",
-      "rows": {
-        "hooksIn": "Hooks em {{targets}}",
-        "cliCommand": "CLI <cmd>{{name}}</cmd> no seu PATH",
-        "service": "Servidor <cmd>orca serve</cmd>",
-        "hookScripts": "Scripts de hooks",
-        "terminalDaemon": "Processo do terminal em segundo plano"
-      },
-      "retry": "Tentar novamente",
-      "hookTargets": {
-        "agents_one": "{{count}} agente",
-        "agents_other": "{{count}} agentes",
-        "agents_many": "{{count}} agentes",
-        "sshHosts_one": "{{count}} host SSH",
-        "sshHosts_other": "{{count}} hosts SSH",
-        "sshHosts_many": "{{count}} hosts SSH"
-      },
-      "path": {
-        "codexAccount": "Conta do Codex gerenciada pelo Orca",
-        "appData": "Dados do app Orca"
-      },
-      "host": {
-        "ssh": "SSH",
-        "connected": "Conectado",
-        "notConnected": "Não conectado.",
-        "notConnectedRetry": "Não conectado. Conecte este host e depois clique em Tentar novamente."
-      },
-      "summary": {
-        "hooksIn": "hooks em {{targets}}",
-        "cliCommand": "a CLI <cmd>{{name}}</cmd>",
-        "service": "o servidor <cmd>orca serve</cmd>",
-        "terminalDaemon": "o processo do terminal em segundo plano",
-        "hookScripts": "scripts de hooks",
-        "nothing": "Nada fora do app para remover.",
-        "loading": "Verificando o que o Orca instalou…",
-        "done": "Removido. Exclua o app para concluir.",
-        "problems_one": "Resolva {{count}} pendência antes de excluir o app.",
-        "problems_other": "Resolva {{count}} pendências antes de excluir o app.",
-        "problems_many": "Resolva {{count}} pendências antes de excluir o app.",
-        "stillInUse": "Alguns arquivos do Orca ainda estão em uso, então permanecem por enquanto."
-      },
-      "status": {
-        "running": "Removendo",
-        "done": "Concluído",
-        "problem": "Precisa de atenção",
-        "kept": "Mantido"
-      },
-      "stepFailed": "O Orca não conseguiu concluir esta etapa.",
-      "finishFailed": "O Orca não conseguiu fazer isso."
+      }
     },
     "notifications": {
       "perfNotices": {
@@ -3030,9 +2961,6 @@
     },
     "mobile": {
       "teamDisabledRelay": "O Orca Relay foi desativado pela sua equipe. Use a LAN."
-    },
-    "computerUse": {
-      "teamDisabled": "O Uso do Computador foi desativado pela sua equipe."
     },
     "browserUse": {
       "teamDisabled": "O Uso do Navegador por Agente foi desativado pela sua equipe."
@@ -3420,9 +3348,6 @@
       "runtimeGitWorkingTreeClient": {
         "resolveConflictNeedsNewerHost": "Para resolver conflitos, é necessária uma versão mais recente do Orca neste host. Atualize o Orca nesse host."
       },
-      "bitbucket": {
-        "credentialsNeedNewerServer": "Atualize o servidor remoto do Orca para salvar credenciais do Bitbucket nele."
-      },
       "remoteTerminal": {
         "connectionClosed": "A conexão com o ambiente remoto foi fechada.",
         "streamClosed": "O fluxo do terminal remoto foi fechado.",
@@ -3773,8 +3698,6 @@
         "93d88d20bf": "Aparência",
         "2d0659f6f0": "Abas globais de terminal, navegador e markdown.",
         "65b19f5bde": "Espaço de Trabalho Flutuante",
-        "3d65d3f1b9": "Configure o suporte a emulador mobile para o Orca e agentes de código.",
-        "1e761cff2b": "Emulador Mobile",
         "e815fd01bd": "Página inicial, roteamento de links e cookies de sessão.",
         "8c197f74a1": "Navegador",
         "42ae40842f": "Comandos de terminal salvos, com escopo global ou por projeto.",
@@ -3796,8 +3719,6 @@
         "5f32ac08f3": "Conclua o checklist de introdução para os fluxos de trabalho principais do Orca.",
         "8ac3de82f5": "Ditado de voz para texto local com modelos no dispositivo.",
         "6a50cdcd7c": "Voz",
-        "0059bd17f3": "Permita que agentes controlem qualquer aplicativo no seu computador.",
-        "b35e92364b": "Uso do Computador",
         "cd50cec5d7": "Coordene vários agentes de código através do Orca.",
         "58a868e8e4": "Orquestração",
         "7c79d3b7bf": "Opcional",
@@ -4027,13 +3948,6 @@
               "f8b8ca2711": "Zed",
               "d62b12e98a": "Cursor",
               "173553f73a": "VS Code"
-            }
-          }
-        },
-        "mobile": {
-          "emulator": {
-            "tab": {
-              "bf4f2a8a72": "Não foi possível iniciar o emulador. Verifique a configuração do emulador iOS ou Android e tente outro dispositivo."
             }
           }
         }
@@ -4479,10 +4393,6 @@
         "serverSshUpdateRequired": "Atualize o servidor para ver as portas nos hosts SSH dele.",
         "hostMismatch": "O servidor verificou um host diferente daquele em que este espaço de trabalho é executado."
       },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK não encontrado. Instale o Android Studio e defina ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "As ferramentas do Simulador do Xcode não estão disponíveis. Instale o Xcode completo, abra-o uma vez e depois selecione-o com `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
-      },
       "rateLimits": {
         "errors": {
           "chatgptAuthRequired": "Autenticação do ChatGPT necessária para ler os limites de taxa",
@@ -4588,17 +4498,6 @@
         "mergeRequest": "Merge request",
         "linkedIssue": "Issue vinculada",
         "listeningPort": "Porta em escuta"
-      },
-      "simulator": {
-        "runtime": {
-          "emulatorRuntimeAttach": {
-            "serverAndroid": "Emuladores Android em {{host}} ainda não são compatíveis. Selecione um simulador iOS.",
-            "updateServer": "Não foi possível mostrar aqui o simulador de {{host}}. Atualize o Orca em {{host}} e tente novamente."
-          },
-          "emulatorRuntimeTarget": {
-            "ambiguousOwner": "Não foi possível identificar qual computador executa este espaço de trabalho. Reabra-o e tente novamente."
-          }
-        }
       },
       "updateCheckClickOptions": {
         "releaseHint": "{{rcKey}}+clique verifica a versão candidata (RC) mais recente. {{perfKey}}+clique verifica a build de teste de desempenho mais recente.",
@@ -4764,26 +4663,6 @@
       },
       "status": {
         "bar": {
-          "PetStatusSegment": {
-            "3668339495": "Remover {{value0}}",
-            "cd8c6c654c": "Configurações do bichinho…",
-            "ed176ad68f": "Importar pacote .codex-pet…",
-            "59b5955621": "Enviar o seu…",
-            "0608ad02a2": "Escolher bichinho",
-            "b75484a01a": "Tamanho do bichinho",
-            "c6aa805b1b": "px",
-            "2f7bbaa457": "Tamanho",
-            "34c25dfe9c": "Bichinho",
-            "aec479308a": "Menu do bichinho",
-            "cef0ab4636": "Falha ao importar o pacote do bichinho",
-            "2021d4f6db": "A importação do pacote do bichinho exige reiniciar todo o aplicativo (não apenas recarregar).",
-            "f395c9a685": "Falha ao importar o arquivo",
-            "e6234bcc17": "O envio de bichinho personalizado exige reiniciar todo o aplicativo (não apenas recarregar).",
-            "6d0a8cd179": "Mostrar bichinho",
-            "1fbc51cc77": "Ocultar bichinho",
-            "petFallbackLabel": "Bichinho",
-            "petHiddenLabel": "{{pet}} (não visível)"
-          },
           "PortsStatusSegment": {
             "4ebf90c12e": "Nenhuma porta externa detectada",
             "7dac3ecc9d": "Portas Externas",
@@ -5823,16 +5702,6 @@
           "dbb9626ed1": "Cancelar",
           "63843e37e2": "Remover Conta do Claude?",
           "0d47394635": "Remover Conta do Codex?",
-          "ae3b21eb6c": "opencode.ai/workspace/wrk_…/go",
-          "51c9104e13": "Encontre isso na URL depois de fazer login em opencode.ai (ex.:",
-          "b398b834c9": "Limpar",
-          "316ca4e610": "Esquecer cookie",
-          "a122332371": "wrk_… (deixe em branco para busca automática)",
-          "dbdb0b0bd8": "Substituição do ID do Espaço de Trabalho",
-          "d70a5287a4": "Substituição opcional do ID do espaço de trabalho se a busca automática falhar.",
-          "67e3c33670": "Cookie de sessão do OpenCode Go",
-          "ea631977b5": "Configure as opções do provedor OpenCode Go.",
-          "4ac10b4d08": "OpenCode Go",
           "db209ee572": "Remover",
           "8a0f870153": "Reautenticar",
           "3d245ef7d9": "O Codex informou que este login está desatualizado",
@@ -5866,38 +5735,7 @@
           "e4a28e8894": "O Codex informou que o login em {{value0}} precisa de um novo login. Entre novamente antes de iniciar novas sessões do Codex.",
           "75ca9b718e": "O Codex informou que a conta ativa precisa de um novo login. Reautentique-a antes de iniciar novas sessões do Codex.",
           "e05d0ff737": "Use seu login atual do Claude em {{value0}}.",
-          "2f24f244a4": "O cookie do MiniMax é obrigatório.",
-          "8e6f0cb1d8": "O cookie do MiniMax não foi salvo.",
-          "8d61637a77": "Cookie do MiniMax salvo.",
-          "b43e761fe5": "Falha ao atualizar o cookie do MiniMax.",
-          "5d63bbfbec": "MiniMax",
-          "33bba5ad83": "Cole seu cookie de sessão do MiniMax para obter o limite de taxa localmente.",
-          "73ea15f24b": "Salvo",
-          "23afe8f226": "Não salvo",
-          "f38b9cc4bd": "Substituir",
-          "590a3130f9": "Salvar",
-          "9dd50d3f75": "Avançado",
-          "174fb408f9": "Deixe estes padrões como estão, a menos que a atualização de uso do MiniMax aponte para o espaço de trabalho ou modelo errado.",
-          "bf160bb6c0": "Substituição do ID do Grupo",
-          "b1e2743313": "Opcional. Deixe em branco para usar o minimax_group_id_v2 do cookie.",
-          "0747d6391a": "Usar ID do grupo do cookie",
-          "4ff2af7524": "Nomes de modelo para uso",
-          "5cf4b0f85f": "Nomes de modelo opcionais separados por vírgula. Deixe como general, a menos que o MiniMax retorne um erro específico de modelo.",
-          "3c92b0d31c": "general",
-          "0d8e77bc40": "Abrir console",
           "0b8c1c7e02": "Armazenado localmente",
-          "43d7a45b97": "Como copiar",
-          "b8a4f21c3e": "Cole o cabeçalho Cookie do DevTools",
-          "53f7b8c7a2": "Última atualização: {{value0}}",
-          "31d24a4e87": "O cookie expira quando você sai no navegador.",
-          "3a30aaf526": "agora mesmo",
-          "24560fe830": "Abra o DevTools.",
-          "4cab0fa42d": "Vá para a aba Network e ative Preserve log.",
-          "bee4e63e1c": "Recarregue a página.",
-          "87f814af6f": "Filtre por remains e selecione a requisição coding_plan/remains.",
-          "435df0ee51": "Em Request Headers, copie o valor de Cookie.",
-          "7492fb3bba": "Cole aqui e clique em Salvar.",
-          "9fec52de4b": "Como copiar o cookie",
           "remoteServerFallback": "o servidor remoto",
           "loadAccountsFailed": "Não foi possível carregar as contas de provedor.",
           "accountScopePrefix": "Escopo da conta",
@@ -5916,49 +5754,12 @@
           "codexLoginLinkCopy": "Copiar link",
           "codexLoginLinkOpen": "Abrir",
           "codexLoginLinkCopyFailed": "Não foi possível copiar o link.",
-          "d6f1b9b6a2": "A chave de API do MiniMax é obrigatória.",
-          "7c5d8a4e1b": "A chave de API do MiniMax não foi salva.",
-          "4d2c7b9e83": "Chave de API do MiniMax salva.",
-          "f8a4b9d210": "Endpoint do MiniMax",
-          "0b3a9f6c2e": "Escolha o host que corresponde à sua conta. Tanto o internacional (platform.minimax.io) quanto o da China (platform.minimaxi.com) aceitam um cookie de sessão ou uma chave de API.",
-          "83b6a1f7c4": "Chave de API do MiniMax",
-          "4f2c8a7e1b": "Cole sua chave de API do MiniMax",
-          "a7b1e3c5d2": "Esquecer chave",
-          "usageTracking": "Configure o acompanhamento de uso do MiniMax para sua conta.",
-          "credentialsNotSet": "Credenciais não definidas",
-          "selectedEndpointStorage": "Armazenado localmente e enviado ao endpoint do MiniMax selecionado para atualizações de uso.",
-          "endpointOverseas": "Internacional (platform.minimax.io)",
-          "endpointChina": "China (platform.minimaxi.com)",
-          "openSelectedConsole": "Abra {{url}} no seu navegador e entre.",
-          "cookieSelectedEndpoint": "Armazenado localmente e enviado ao endpoint do MiniMax selecionado para atualizações de uso.",
-          "copySelectedConsoleCookie": "Abra o console selecionado, entre e depois copie o cabeçalho de requisição Cookie do DevTools (Network → qualquer requisição remains → Cookie).",
-          "apiKeySelectedEndpoint": "Cole a chave de API do seu console do MiniMax → API keys. Armazenada localmente e enviada ao endpoint do MiniMax selecionado para atualizações de uso. A chave de API tem prioridade sobre o cookie.",
-          "apiKeyInstructions": "Copie a chave de API do seu console do MiniMax → API keys. Uma chave de API salva tem prioridade sobre o cookie; use Esquecer chave para voltar a usar o cookie.",
-          "d5267cce63": "). O cookie auth ainda permite a descoberta de espaços de trabalho; auth sozinho não é suficiente para o uso. A autenticação do OpenCode Go é feita pela web e compartilhada entre terminais Windows e WSL.",
-          "62ab430f94": "Cole o cabeçalho Cookie completo de DevTools → Network → qualquer solicitação a opencode.ai no seu navegador, incluindo __Host-console_session (por exemplo,",
-          "37b4b4a3f7": "auth=…; __Host-console_session=…",
-          "0335bd31d5": "Cole o cabeçalho Cookie completo de opencode.ai, incluindo __Host-console_session, para consultar os limites de uso.",
-          "opencodeGo": {
-            "apiKey": {
-              "description": "Substituição opcional. Caso contrário, o Orca usa a chave que o OpenCode salvou quando você executou /connect e, em seguida, OPENCODE_API_KEY.",
-              "label": "Chave de API do OpenCode Go",
-              "placeholder": "Deixe em branco para usar a chave salva por /connect ou OPENCODE_API_KEY",
-              "help": "Usada para exibir o uso do OpenCode Go na barra de status. O cookie de sessão abaixo só é necessário para contas do console antigo (OpenCode Black).",
-              "checking": "Verificando…",
-              "unavailable": "Status indisponível",
-              "9447604f08": "Chave de API do OpenCode Go"
-            }
-          },
           "remoteScopeLocalAccountsKeptHostPicker": "As contas gerenciadas neste computador não são alteradas. Escolha este computador no menu Host no topo das Configurações para vê-las.",
-          "apiKeyUpdateFailed": "Falha ao atualizar a chave de API do MiniMax.",
           "91a1b78e67": "Local da Conta",
           "699680a328": "Remover Conta",
           "89b9a151c3": "Contas do Claude",
           "bd16d363ed": "Contas do Codex",
-          "4d274a02f0": "Cookie de Sessão do OpenCode Go",
-          "4d41177f74": "Cookie de Sessão do MiniMax",
-          "7e9977b560": "Adicionar Conta",
-          "109431f707": "ID do Espaço de Trabalho do OpenCode Go"
+          "7e9977b560": "Adicionar Conta"
         },
         "appearance": {
           "search": {
@@ -6468,46 +6269,6 @@
           "4ae8a4a381": "Remover Servidor"
         },
         "mobile": {
-          "emulator": {
-            "search": {
-              "2348045036": "Escolha qual dispositivo de emulador o Orca abre por padrão.",
-              "2bb2e09225": "skill mobile",
-              "bbe4267416": "tipo de emulador",
-              "64494f03c3": "anexar emulador",
-              "6f728f1456": "toque no emulador",
-              "f8b871d655": "cli do agente",
-              "2e0b45b2ba": "Use comandos da CLI do Orca para listar, anexar, tocar e digitar em um emulador mobile.",
-              "8ef0f08d36": "runtime",
-              "27397fe8e9": "ferramentas de linha de comando do Xcode",
-              "7650063d17": "simctl",
-              "3211e7acf9": "xcrun",
-              "42bfab45d8": "disponibilidade",
-              "ea1f51b980": "Verifica se o Xcode, simctl, serve-sim e os dispositivos de emulador estão prontos.",
-              "04c5f5d901": "dispositivo",
-              "25d7bfbcd4": "udid",
-              "ec3c4043fd": "ipad padrão",
-              "1dc8c52ffa": "iphone padrão",
-              "ab4814f3c5": "simulador padrão",
-              "b8ddd13195": "emulador do agente",
-              "1ad6fb6230": "dispositivo padrão",
-              "ac0a985873": "skill de emulador",
-              "9353854ff3": "emulador orca",
-              "d4b7833894": "cli do orca",
-              "84e5706975": "serve-sim",
-              "7c5a8a2bee": "xcode",
-              "bec7231663": "ipad",
-              "49727355a3": "iphone",
-              "6b6407dc1f": "emulador",
-              "2d67f708ce": "simulador",
-              "c5eca29310": "simulador ios",
-              "25159de808": "emulador mobile",
-              "9595354cff": "Configure o suporte a emulador mobile para o Orca e agentes de código.",
-              "de556a0911": "Disponibilidade do Emulador",
-              "b8c9f903eb": "Dispositivo de Emulador Padrão",
-              "0d6e7dba38": "Controle via CLI do Agente",
-              "f8468700d1": "Emulador Mobile"
-            }
-          },
           "pane": {
             "search": {
               "dbccde3a60": "fechar",
@@ -6860,7 +6621,6 @@
           "6d1a27e193": "Tema, zoom, aparência do aplicativo e do terminal, barras laterais e barra de status.",
           "2b4474780a": "Aparência",
           "3d9adfe6a5": "Abas globais de terminal, navegador e markdown.",
-          "01f9d36292": "Configure o suporte a emulador mobile para o Orca e agentes de código.",
           "ad9788036f": "Página inicial, roteamento de links e cookies de sessão.",
           "c46215ea03": "Navegador",
           "6742c7932c": "Comandos de terminal salvos, com escopo global ou por projeto.",
@@ -6874,7 +6634,6 @@
           "6855b0f77d": "Conclua os fluxos de trabalho essenciais que tornam o Orca útil para trabalho paralelo com agentes.",
           "6d119427ef": "Checklist de introdução",
           "5063bb47a5": "Voz",
-          "7118953f14": "Permita que agentes controlem qualquer aplicativo no seu computador.",
           "475980f53d": "Coordene vários agentes de código através do Orca.",
           "00c3a7950d": "Orquestração",
           "21f09426ea": "Opcional. O Orca funciona com seus logins de provedor existentes; adicione contas somente se quiser que o Orca ajude a alternar entre elas.",
@@ -6899,12 +6658,10 @@
           "noSettingsFoundForQuery": "Nenhuma configuração encontrada para \"{{value0}}\"",
           "045db77e21": "Hosts SSH",
           "c0900fa64a": "Origens de Tarefas",
-          "129ae9859c": "Emulador Mobile",
           "022effa46f": "Servidores Orca Remotos",
           "d09b9d8f00": "Git e Controle de Versão",
           "3eac6fb97f": "Ferramentas de Dev",
           "4198aae333": "Contas de Provedores de IA",
-          "3f3e11cb5d": "Uso do Computador",
           "084f34826d": "Estatísticas e Uso",
           "742ca66ea6": "Privacidade e Telemetria",
           "c2bb9fc528": "Espaço de Trabalho Flutuante",
@@ -7420,9 +7177,6 @@
             "title": "Suspensão do agente",
             "toggleLabel": "Alternar suspensão do agente"
           },
-          "ca2219fe5e": "Mostra um pequeno bichinho animado fixado no canto inferior direito. Escolha um personagem (Claudino, OpenCode, Gremlin) ou envie seu próprio PNG, APNG, GIF, WebP, JPG ou SVG no menu do bichinho na barra de status. Oculte-o quando quiser no mesmo menu sem desativar esta configuração.",
-          "dd6f0a1d45": "Bichinho",
-          "0e89a574ae": "Bichinho animado flutuante no canto inferior direito.",
           "nativeChat": {
             "resumeTitle": "Reconectar chats em andamento automaticamente após reiniciar",
             "resumeCopy": "Quando o Orca é encerrado ou instala uma atualização, os chats que estavam no meio de um turno são oferecidos novamente na próxima abertura. Ativado, eles são reconectados sem perguntar e o Orca avisa depois — o mesmo que marcar \"Não perguntar novamente\" naquele aviso. Desativado, você escolhe na lista a cada vez. Reconectar restaura um chat de onde ele parou; não continua a resposta interrompida.",
@@ -7924,9 +7678,6 @@
                   "0eb50d5593": "Pull requests e status de build via tokens da API REST do Azure DevOps.",
                   "54636c65d4": "Pull requests e status de build para Azure Repos detectados",
                   "ea204f5e03": "{{value0}} · Pull requests e status de build",
-                  "6154b02093": "As credenciais do Bitbucket estão configuradas, mas não foi possível autenticar. Verifique o token e as permissões do repositório, depois reinicie o Orca se as variáveis de ambiente mudaram.",
-                  "24ac1c69dc": "O status do Bitbucket ainda não está disponível neste runtime.",
-                  "0fa5629dad": "Pull requests e status de build",
                   "statusConnected": "Conectado",
                   "statusUnavailable": "Indisponível",
                   "statusNotConfigured": "Não configurado",
@@ -8003,52 +7754,6 @@
           "nameLabel": "Nome",
           "optional": "(opcional)",
           "headlessHelpPrefix": "Executando o Orca sem uma janela? Nesse computador, execute"
-        },
-        "bitbucket": {
-          "credentials": {
-            "dialog": {
-              "title": "Conectar Bitbucket",
-              "authModeLabel": "Método de autenticação do Bitbucket",
-              "modeBasic": "E-mail e token de API",
-              "modeToken": "Token de acesso",
-              "accessToken": "Token de acesso",
-              "apiToken": "Token de API",
-              "scopeUser": "Mostrar o nome da sua conta",
-              "scopeRepository": "Ler status de build",
-              "scopeReadPullRequest": "Ler pull requests",
-              "scopeWritePullRequest": "Criar pull requests",
-              "scopesWriteNote": "Para uso somente leitura, omita o escopo de escrita. Escrita não inclui leitura; selecione cada escopo separadamente.",
-              "cancel": "Cancelar",
-              "connect": "Conectar",
-              "accessTokenPlaceholder": "Token de acesso de repositório, projeto ou espaço de trabalho",
-              "apiTokenPlaceholder": "Token de API da Atlassian",
-              "baseUrlPlaceholder": "https://api.bitbucket.org/2.0",
-              "connectFailed": "Falha na conexão",
-              "emailPlaceholder": "you@example.com"
-            }
-          },
-          "integration": {
-            "card": {
-              "description": "Pull requests e status de build para o Bitbucket Cloud.",
-              "edit": "Editar credenciais",
-              "connect": "Conectar",
-              "accountUnknown": "Bitbucket Cloud",
-              "authModeToken": "Token de acesso",
-              "authModeBasic": "E-mail e token de API",
-              "disconnect": "Desconectar Bitbucket",
-              "envManaged": "Configurado via variáveis de ambiente. Remova as variáveis ORCA_BITBUCKET_* para gerenciar esta credencial no Orca.",
-              "storedAuthFailed": "A credencial salva do Bitbucket não conseguiu autenticar. Edite-a, ou verifique se o token ainda tem acesso a pull requests.",
-              "storedCredential": "Salvo no Orca nesta máquina. As variáveis de ambiente ORCA_BITBUCKET_* têm prioridade quando definidas.",
-              "notConfigured": "Conecte uma conta do Bitbucket Cloud com um token de API da Atlassian ou um token de acesso. As variáveis de ambiente ORCA_BITBUCKET_* também funcionam e têm prioridade.",
-              "disconnectFailed": "Não foi possível remover a credencial salva do Bitbucket.",
-              "statusLoadFailed": "Não foi possível verificar se há uma credencial salva do Bitbucket.",
-              "replaceCredentials": "Gerenciar credenciais",
-              "credentialName": "Sua credencial do Bitbucket",
-              "storedCredentialRemote": "Salvo no Orca no servidor selecionado. As variáveis de ambiente ORCA_BITBUCKET_* desse servidor têm prioridade quando definidas.",
-              "account_scope_prefix": "Escopo da conta",
-              "scopeFollowsWorkspace": "Verificado no host que executa o espaço de trabalho aberto. As credenciais salvas aqui ficam armazenadas nesse host."
-            }
-          }
         },
         "DevToolsPane": {
           "nativeActionLayoutCheck": "Verificação de layout de ação nativa",
@@ -8669,30 +8374,6 @@
           "autoColor": "Cor automática (diferente dos outros projetos)",
           "lettersDescription": "Letras “{{text}}”"
         },
-        "ComputerUsePane": {
-          "1735461723": "Permite que agentes inspecionem e operem apps de desktop locais.",
-          "93255aaf18": "Skill Orca Computer Use",
-          "45f8e22c2e": "Abrir",
-          "d95d1cfab8": "Atualizar",
-          "0c29da5805": "Pronto",
-          "3383ea1aab": "Não foi possível redefinir as permissões de Uso do Computador",
-          "f189f448a3": "Redefinir acesso de Uso do Computador",
-          "5c45349665": "Não foi possível abrir as permissões de Uso do Computador",
-          "7801ac08ec": "As permissões de Uso do Computador só são necessárias no macOS",
-          "740766c291": "A configuração de Uso do Computador já está concluída",
-          "697005758f": "Privacidade e Segurança do macOS aberta",
-          "2168fa5ab0": "Não foi possível carregar as permissões de Uso do Computador",
-          "0c9a33f468": "Captura janelas de apps para que os agentes possam inspecionar o estado visual.",
-          "07bbe4c4cb": "Capturas de Tela",
-          "4d03dec2d0": "Lê as árvores de interface dos apps e executa as ações solicitadas.",
-          "6b5a2cd3a5": "Acessibilidade",
-          "6b17602073": "Redefinir acesso",
-          "506f2acf7a": "Redefinindo acesso...",
-          "statusGranted": "Concedido",
-          "statusUnsupported": "Somente macOS",
-          "statusNotEnabled": "Não ativado",
-          "794807aa21": "Privacidade e Segurança do macOS na fila; uma solicitação mais recente ou redefinição pode substituí-la"
-        },
         "GeneralWorkspaceSettingsSection": {
           "3d538a98f7": "Escolha os apps disponíveis no menu Abrir em de um espaço de trabalho.",
           "4fbf910ded": "Cria espaços de trabalho dentro de uma subpasta com o nome do repositório.",
@@ -8999,25 +8680,6 @@
           "4c05b9d7cb": "Preparando o terminal de configuração.",
           "setupCommandFailed": "O comando de configuração terminou com o código {{value0}}. Este erro será removido após uma nova tentativa bem-sucedida."
         },
-        "GrokAccountsSection": {
-          "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Mostra o uso semanal de créditos a partir do seu login na Grok CLI (arquivo de sessão ~/.grok/auth.json).",
-          "0d8e77bc40": "Documentação da Grok CLI",
-          "ad47a33f72": "Carregando…",
-          "b2c3d4e5f6": "Conectado",
-          "e5f6a7b8c9": "Não conectado à Grok CLI",
-          "f6a7b8c9d0": "Em um terminal, execute grok login e depois clique em Atualizar uso aqui.",
-          "3325d996cb": "Atualizar uso",
-          "a8f3e2c1b4": "Créditos semanais",
-          "b7e2d9f0a3": "Mesma % de créditos semanais da tela grok /usage no terminal.",
-          "c6d1a8f4e2": "Reinicia {{when}}",
-          "e6dadc1e2b": "Uso mensal",
-          "75e396bf42": "Uso mensal incluído para contas Grok com cobrança unificada.",
-          "b36fa2c908": "Conectado. O Orca lê a sessão da Grok CLI armazenada no disco.",
-          "f08c41de73": "Sessão expirada — execute grok no computador que está executando o Orca e espere ele iniciar. Se solicitado, conclua o login e depois clique em Atualizar uso. Não é necessário enviar uma mensagem de chat.",
-          "0bb18642b7": "Uso",
-          "a8f4139350": "O Grok não relatou uma porcentagem de uso para esta conta."
-        },
         "RemoteServerUpdateDialog": {
           "versionUnavailable": "Versão indisponível",
           "offlineHelp": "O Orca não conseguiu se conectar a este servidor.",
@@ -9118,23 +8780,6 @@
           "bfba05dccd": "Sessão encerrada.",
           "c535cbdd09": "Não foi possível carregar as sessões.",
           "0e07cc838b": "Gerenciar Sessões"
-        },
-        "MobileEmulatorSettingsPane": {
-          "19d39113b6": "Permita que agentes de código controlem o emulador mobile ativo com comandos da CLI do Orca.",
-          "8aec2f99a0": "Atualizar disponibilidade do emulador",
-          "ae1612c58c": "Disponibilidade",
-          "f9af91ea26": "Mostra a ação Novo Emulador Mobile e permite que agentes se conectem ao emulador ativo.",
-          "bc39d0f115": "Configure o suporte a emulador mobile para o Orca e agentes de código.",
-          "a4f1c82d90": "Desativado",
-          "b5e2d93e01": "Verificando...",
-          "c6f3ea4f12": "Pronto",
-          "d704fb5023": "Precisa de configuração",
-          "06b06429c6": "Verificando o suporte do Android SDK e do Simulador iOS.",
-          "6d1483d4a0": "1 dispositivo de emulador detectado.",
-          "0a452d4d3b": "{{value0}} dispositivos de emulador detectados.",
-          "d2d8632e0d": "Emulador Mobile",
-          "b1e5af97e9": "Ativar Emulador Mobile",
-          "fd698d2d47": "Controle do Emulador Mobile por Agente"
         },
         "SettingsFormControls": {
           "42a4d15a30": "Nenhuma fonte correspondente.",
@@ -9503,14 +9148,6 @@
           "6922c1fa2b": "Dar estrela ao Orca no GitHub",
           "964acc6bb4": "Dar Estrela"
         },
-        "MobileEmulatorAgentControlRow": {
-          "8af7a8bc38": "Os comandos têm como alvo o emulador ativo da worktree atual. As coordenadas são normalizadas de 0 a 1.",
-          "c7f3fe0a6e": "Comandos comuns do emulador",
-          "d94ca6a623": "Permite que agentes usem comandos da CLI do Orca, incluindo controle do emulador mobile.",
-          "67e19ee03c": "Skill da CLI do Orca",
-          "ff4b7e65d6": "Permita que agentes de código controlem o emulador mobile ativo com comandos da CLI do Orca.",
-          "10243e70ff": "Controle do Emulador Mobile por Agente"
-        },
         "MobileNetworkInterfaceSection": {
           "b2c384cfd6": "Nenhuma interface encontrada"
         },
@@ -9638,19 +9275,6 @@
           "providerAccounts": "Credenciais e verificações de conta pertencem ao cliente local ou servidor remoto selecionado que possui a integração do provedor.",
           "hostCollectionProjectScopes": "Coleção de hosts + escopos de projeto",
           "terminalQuickCommandHostCollections": "Os comandos são salvos no host Orca selecionado e depois têm escopo global ou de uma configuração de projeto. Comandos deste dispositivo também permanecem disponíveis em espaços de trabalho remotos."
-        },
-        "MobileEmulatorSdkStatus": {
-          "027cbf668a": "Android SDK",
-          "f6d080d128": "Usando o caminho configurado",
-          "7fe4bd5907": "Detectado em",
-          "2784f0b22d": "Não encontrado. Instale o Android Studio e depois crie um Dispositivo Virtual.",
-          "b94ff260e6": "Baixar Android Studio",
-          "18925b082d": "Localizar pasta do SDK",
-          "8c52684db8": "Limpar",
-          "76eb88b88e": "Simulador iOS (Xcode)",
-          "c6f3ea4f12": "Pronto",
-          "e4f14b50d7": "Instale o Xcode e adicione um runtime do Simulador iOS.",
-          "63fe73a1ea": "Não foi possível atualizar a pasta do Android SDK."
         },
         "TaskSourceLinearSetup": {
           "connectTitle": "Conectar Linear",
@@ -9974,18 +9598,6 @@
           "d32b87e754": "Usar modelo de revisão quando disponível",
           "981eae7e14": "Rascunho por padrão"
         },
-        "computerUseSummary": {
-          "checkingTitle": "Verificando acesso de Uso do Computador.",
-          "checkingDescription": "O Orca está verificando as permissões de privacidade do macOS para o auxiliar de Uso do Computador.",
-          "unavailableTitle": "O Uso do Computador não está disponível.",
-          "unavailableDescription": "As permissões de Uso do Computador não estão disponíveis porque {{value0}}.",
-          "readyTitle": "O Uso do Computador está pronto.",
-          "readyDescription": "Os agentes podem inspecionar e operar janelas de apps quando você solicitar.",
-          "permissionsTitle": "Conclua a configuração para usar apps locais.",
-          "permissionsRequired_one": "{{value0}} permissão é necessária antes que os agentes possam operar janelas de apps.",
-          "permissionsRequired_other": "{{value0}} permissões são necessárias antes que os agentes possam operar janelas de apps.",
-          "permissionsRequired_many": "{{value0}} permissões são necessárias antes que os agentes possam operar janelas de apps."
-        },
         "LinearAgentSkillPane": {
           "title": "Linear",
           "description": "Como o Linear funciona no Orca: navegue por issues, inicie espaços de trabalho vinculados e permita que agentes atualizem tickets com /orca-linear.",
@@ -10037,16 +9649,6 @@
           "3e5b7c6c25": "Link de sessão do Kagi salvo.",
           "0911d5fa4c": "Digite um link de sessão privada do Kagi de https://kagi.com/search?token=..."
         },
-        "MobileEmulatorExamples": {
-          "edf13dd03b": "Copiar",
-          "c12b253997": "Copiar prompt de exemplo",
-          "d151e25078": "\"",
-          "b525ff2b12": "\"",
-          "4daa95f25a": "Cole qualquer um destes no Claude Code, Codex, ou outro agente em um projeto onde a skill da CLI do Orca está instalada.",
-          "0820b3f84f": "Experimente — prompts de exemplo",
-          "1f608e7d60": "Falha ao copiar o prompt.",
-          "2b077b5544": "Prompt copiado."
-        },
         "OpenAiTranscriptionKeyDialog": {
           "d246b2bdb3": "As chaves do runtime local são armazenadas em ~/.orca usando armazenamento criptografado do Electron quando disponível.",
           "c3380e4ca5": "sk-...",
@@ -10083,20 +9685,6 @@
           "82db1b7de4": "Checklist de introdução, {{value0}} de {{value1}} concluído(s). Mostrar guia de configuração.",
           "df38d612b7": "Nenhum projeto adicionado ainda.",
           "progressComplete": "{{value0}}/{{value1}} concluído"
-        },
-        "computer": {
-          "use": {
-            "search": {
-              "6e88da3508": "skill",
-              "798be54d7e": "automação",
-              "e27f8bafbf": "captura de tela",
-              "26c1290d83": "gravação de tela",
-              "82f01c2d2c": "acessibilidade",
-              "fefb452f5b": "uso do computador",
-              "9210db582b": "Permite que agentes inspecionem capturas de tela e operem apps locais quando você solicitar.",
-              "c3c3d70b5e": "Uso do Computador"
-            }
-          }
         },
         "DefaultWindowsProjectRuntimeSetting": {
           "defaultRuntime": "Runtime padrão do projeto",
@@ -10539,32 +10127,6 @@
           "pending": "Outros dispositivos e hosts veem este nome. Deixe em branco para usar o nome detectado do computador.",
           "placeholder": "Detectado automaticamente"
         },
-        "CursorAccountsSection": {
-          "source": {
-            "keychain": "Chaves do macOS (cursor-agent)",
-            "keyring": "Chaveiro do Linux (cursor-agent)",
-            "cli": "Arquivo de autenticação da CLI do Cursor",
-            "desktop": "Cursor IDE"
-          },
-          "title": "Cursor",
-          "subtitle": "Mostra o uso do seu plano Cursor pela sessão já conectada neste computador. O Orca apenas a lê — nunca altera seu login no Cursor.",
-          "dashboardLink": "Painel do Cursor",
-          "loading": "Carregando…",
-          "signedIn": "Conectado",
-          "signedInFrom": "Conectado. O Orca lê a sessão armazenada em {{source}}.",
-          "signedInGeneric": "Conectado. O Orca lê a sessão do Cursor armazenada neste computador.",
-          "expired": "Sessão expirada — execute cursor-agent login no computador que executa o Orca e clique em Atualizar uso.",
-          "signedOut": "Nenhuma sessão do Cursor encontrada neste computador",
-          "signedOutHelp": "Entre no Cursor IDE ou execute cursor-agent login em um terminal e clique em Atualizar uso aqui.",
-          "refreshUsage": "Atualizar uso",
-          "usageTitle": "Uso do plano",
-          "usageDescription": "O Cursor cobra dois saldos que são renovados a cada ciclo de cobrança, além de gastos sob demanda quando eles se esgotam.",
-          "planTotal": "Plano",
-          "resets": "Renova {{when}}",
-          "usageLabel": "Uso",
-          "noAllowance": "O Cursor não informou uma franquia de uso para esta conta.",
-          "staleUsage": "Último uso conhecido — a atualização mais recente falhou: {{reason}}"
-        },
         "UnsealedCredentialNotice": {
           "body": "{{credential}} está armazenado sem criptografia — este sistema não tem um chaveiro do sistema operacional que o Orca possa usar. Qualquer pessoa que consiga ler seu disco ou um backup dele pode ler a credencial. Instale e desbloqueie o gnome-keyring ou kwallet e salve a credencial novamente para protegê-la."
         },
@@ -10759,48 +10321,7 @@
           "oauthInstructions": "Pressione Enter para executar o comando de login e abra a URL de autorização exibida pelo ZCode. O login é salvo no host de execução deste terminal."
         },
         "ZcodePlanAccountsSection": {
-          "site": {
-            "bigmodel": "Zhipu · BigModel (open.bigmodel.cn)",
-            "zai": "Z.AI (z.ai)"
-          },
-          "window": {
-            "session": "5 horas",
-            "weekly": "Semanal",
-            "mcp": "MCP mensal"
-          },
-          "resetIn": " — reinicia em {{value0}}",
-          "keySaved": "Chave de API do GLM Coding Plan salva.",
-          "keySaveFailed": "Falha ao atualizar a credencial do GLM Coding Plan.",
-          "title": "GLM Coding Plan",
-          "subtitle": "Acompanhe o uso do GLM Coding Plan da Z.AI ou Zhipu (BigModel) na barra de status. Salve a chave de API do plano aqui — não é necessário configurar a CLI do ZCode.",
-          "consoleLink": "Obter chave de API",
-          "keyStored": "Chave de API salva · {{value0}}",
-          "keyStoredHelp": "Armazenada localmente e enviada apenas ao site selecionado para atualizar o uso. Tem prioridade sobre o login da CLI do ZCode.",
-          "usingCli": "Usando o login da CLI do ZCode",
-          "usingCliHelp": "O Orca lê o Coding Plan selecionado no armazenamento de credenciais da CLI do ZCode neste computador. Salve uma chave de API abaixo para vincular o plano aqui.",
-          "notConfigured": "Nenhum GLM Coding Plan vinculado",
-          "notConfiguredHelp": "Salve a chave de API do plano abaixo ou entre com a CLI do ZCode neste computador.",
-          "refreshUsage": "Atualizar uso",
-          "siteTitle": "Site do plano",
-          "siteDescription": "Escolha o console ao qual seu Coding Plan pertence: Z.AI para o site internacional, Zhipu BigModel para o site da China continental.",
-          "keyTitle": "Chave de API",
           "keyDescription": "Cole a chave de API da página API Keys do console selecionado. Armazenada localmente, criptografada quando o sistema operacional permite e enviada apenas a esse site para atualizar o uso.",
-          "saved": "Salva",
-          "notSaved": "Não salva",
-          "keyPlaceholder": "Cole sua chave de API do GLM Coding Plan",
-          "replace": "Substituir",
-          "save": "Salvar",
-          "forgetKey": "Esquecer chave",
-          "keyHelp": "A mesma chave que suas ferramentas de programação usam para o plano (por exemplo, Claude Code com ANTHROPIC_BASE_URL apontando para o site). Alterar o site acima muda qual host a recebe.",
-          "usageTitle": "Uso do plano",
-          "usageDescription": "Janelas de cota em tempo real do Coding Plan vinculado, atualizadas no ciclo de uso da barra de status.",
-          "planLevel": "Plano: {{value0}}",
-          "hostOnly": "Altere o site do plano e a chave de API no aplicativo para desktop do computador que executa o Orca.",
-          "detailsUnavailable": "Os detalhes da credencial do plano só podem ser lidos no computador que executa o Orca.",
-          "siteUnavailable": "Site do plano do host indisponível",
-          "keyStoredOnHostHelp": "Armazenada em {{host}} e enviada de lá apenas ao site selecionado para atualizar o uso. Tem prioridade sobre o login da CLI do ZCode.",
-          "usingCliOnHostHelp": "O Orca lê o Coding Plan selecionado no armazenamento de credenciais da CLI do ZCode em {{host}}. Salve uma chave de API abaixo para vincular o plano lá.",
-          "notConfiguredOnHostHelp": "Salve a chave de API do plano abaixo ou entre com a CLI do ZCode em {{host}}.",
           "keyOnHostDescription": "Cole a chave de API da página API Keys do console selecionado. Armazenada em {{host}} e enviada de lá apenas a esse site para atualizar o uso."
         },
         "deltaMove": {
@@ -10891,15 +10412,9 @@
           "outdated": "Atualize o Orca em {{host}} para salvar esta chave lá.",
           "unreachable": "Não foi possível acessar {{host}}, então não se sabe se há uma chave salva lá.",
           "storedOnHost": "Armazenada em {{host}}",
-          "miniMaxStorage": "Armazenada em {{host}} e enviada de lá ao endpoint MiniMax selecionado para atualizar o uso.",
-          "cookieNeedsDesktop": "{{host}} não tem um aplicativo Orca para desktop de onde enviar um cookie de sessão. Salve uma chave de API.",
           "checking": "Verificando {{host}}…",
           "sealedElsewhereForgettable": "Salva por outro aplicativo Orca em {{host}}, que este não consegue ler. Altere-a naquele aplicativo ou esqueça-a aqui.",
-          "unreadableKey": "O Orca em {{host}} não consegue ler a chave salva. Substitua-a ou esqueça-a.",
-          "miniMaxApiKeyDescription": "Cole a chave de API do seu console MiniMax → API keys. Armazenada em {{host}} e enviada de lá ao endpoint MiniMax selecionado para atualizar o uso. A chave de API tem prioridade sobre o cookie."
-        },
-        "useUsageHostSettings": {
-          "updateFailed": "Não foi possível atualizar a configuração em {{host}}."
+          "unreadableKey": "O Orca em {{host}} não consegue ler a chave salva. Substitua-a ou esqueça-a."
         },
         "nodeDistMirrorDialog": {
           "action": "Usar um espelho do Node.js…",
@@ -20310,89 +19825,6 @@
           "clearMany_many": "Remover {{count}} agentes da lista"
         }
       },
-      "emulator": {
-        "pane": {
-          "EmulatorPane": {
-            "59b08fa031": "Nenhum emulador conectado"
-          },
-          "emulator": {
-            "device": {
-              "frame": {
-                "9406c15775": "Tela do emulador",
-                "8f25ffaf8a": "Tela do emulador, teclado capturado. Pressione Esc para liberar."
-              }
-            },
-            "pane": {
-              "toolbar": {
-                "06e10d7356": "Encerrar emulador",
-                "e7a0d1897e": "Início",
-                "6bd8dff42a": "Girar",
-                "81b3571a07": "Conectar",
-                "868c0f2938": "Processando…",
-                "statusConnected": "Conectado",
-                "statusNotConnected": "Não conectado"
-              }
-            },
-            "screen": {
-              "stream": {
-                "content": {
-                  "8b1a0d8694": "Pré-visualização do emulador",
-                  "36841af608": "Stream desconectado",
-                  "5f818f12ab": "Conectando emulador…",
-                  "5ee64cd44e": "Tela do emulador"
-                }
-              }
-            }
-          },
-          "use": {
-            "emulator": {
-              "frame": {
-                "stream": {
-                  "f1c0179002": "O stream não está produzindo quadros."
-                }
-              }
-            },
-            "mobile": {
-              "emulator": {
-                "agent": {
-                  "setup": {
-                    "state": {
-                      "35dea1ae12": "O controle de agente está pronto.",
-                      "c94ff11e91": "Não foi possível verificar novamente o status da configuração.",
-                      "skillNotInstalled": "A skill da CLI do Orca ainda não está instalada."
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "MobileEmulatorAgentSetupGuide": {
-            "2fda9ff015": "Configurar controle de agente",
-            "0ac0fef514": "O controle de agente está pronto.",
-            "2bdfff8763": "Controle de agente (opcional).",
-            "d10ae98046": "Concluído",
-            "3756cbeca7": "Agora não",
-            "6d950431d2": "Ocultar",
-            "ebceac65a4": "Configurar",
-            "3f003507f4": "Abrir configuração",
-            "installSkillPrompt": "Instale a skill da CLI do Orca quando quiser que os agentes controlem este simulador."
-          },
-          "MobileEmulatorAgentSetupGuideSteps": {
-            "21f5687c07": "Skill da CLI do Orca",
-            "64fb057667": "Ensina aos agentes os comandos orca emulator para esta worktree."
-          },
-          "MobileEmulatorTabIntroCallout": {
-            "1924982130": "Descartar",
-            "5789936d9a": "Pré-visualize simuladores iOS enquanto os agentes controlam a tela.",
-            "8014b4b80b": "Manter",
-            "6e051a40b7": "Ocultar"
-          },
-          "useEmulatorScreenKeyboard": {
-            "pasteTooLarge": "A colagem é muito grande para a entrada de teclado do emulador.",
-            "pasteTargetUnavailable": "A colagem do teclado do emulador falhou porque o dispositivo não está pronto."
-          }
-        }
-      },
       "rightSidebar": {
         "FolderWorkspaceWorktreesPanel": {
           "unavailable": "Os espaços de trabalho só são exibidos para espaços de trabalho de pasta.",
@@ -20672,7 +20104,6 @@
         "c4afa68159": "Tente uma worktree, projeto, configuração, ação, título de aba, prompt de agente, URL, PR ou porta.",
         "dbd9d87eec": "Nenhum resultado corresponde à sua busca",
         "2c38630a01": "O espaço de trabalho não existe mais",
-        "7726ce9970": "A aba do emulador móvel não existe mais",
         "d7d496a451": "A página do navegador não existe mais",
         "50a1d11d5b": "Abas Abertas",
         "088d66d980": "Ações e Configurações",
@@ -21334,16 +20765,6 @@
           "a683a4bc8e": "Tentar carregar predefinidos novamente"
         }
       },
-      "StarNagCard": {
-        "30c36231c1": "O Orca é open source. Se ele ajudou hoje, uma estrela no GitHub ajuda outros desenvolvedores a encontrá-lo.",
-        "b5e685e4d9": "Descartar",
-        "5f6df21046": "Está gostando do Orca?",
-        "2d67b6c849": "Dar estrela no GitHub",
-        "af3c9bbb37": "Dando estrela…",
-        "d32015fec7": "Abrindo...",
-        "157bb5ecbb": "Abrir GitHub",
-        "8c967b4d15": "Mais tarde"
-      },
       "dictation": {
         "DictationController": {
           "de136f1199": "Erro de fala: {{value0}}",
@@ -21576,22 +20997,6 @@
         "noGitLabWorkTitle": "Nenhum trabalho do GitLab",
         "noGitLabWorkDescription": "Nenhum trabalho do GitLab corresponde a este filtro."
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "Estrela dada — obrigado!",
-            "githubOpened": "GitHub aberto",
-            "opening": "Abrindo…",
-            "starring": "Dando estrela…",
-            "openGithub": "Abrir GitHub",
-            "starOnGithub": "Dar estrela no GitHub",
-            "onboardingCompleted": "Integração concluída!",
-            "body": "Se você está gostando do Orca até agora, uma estrela no GitHub ajuda outros desenvolvedores a descobri-lo.",
-            "dismiss": "Descartar",
-            "later": "Mais tarde"
-          }
-        }
-      },
       "worktree": {
         "creation": {
           "WorktreeCreationPanel": {
@@ -21801,15 +21206,6 @@
         "createWorktree": "Criar worktree",
         "createWorkspace": "Criar espaço de trabalho"
       },
-      "pet": {
-        "pet": {
-          "models": {
-            "7433516faf": "Gremlin",
-            "a84d5677ff": "OpenCode",
-            "2528586aa7": "Claudino"
-          }
-        }
-      },
       "error": {
         "boundaries": {
           "RecoverableRenderErrorBoundary": {
@@ -21965,9 +21361,6 @@
       },
       "web": {
         "preloadApi": {
-          "cursorAccounts": {
-            "hostOnly": "Os dados de login do Cursor só podem ser lidos no computador que executa o Orca."
-          },
           "accounts": {
             "signInHostOnly": "Adicionar uma conta ou entrar nela novamente só está disponível no aplicativo para desktop, no computador que executa o Orca.",
             "claudeWslDefaultUnavailable": "Voltar uma instância WSL ao padrão do sistema só está disponível no aplicativo para desktop."
@@ -25387,21 +24780,6 @@
           "keywordMerged": "com merge"
         }
       },
-      "bitbucket": {
-        "credentials": {
-          "dialog": {
-            "createToken": "Criar um",
-            "environmentManagedLine": "Definido pelas variáveis de ambiente ORCA_BITBUCKET_*. Remova-as para salvar um aqui.",
-            "accessTokenNeeds": "Precisa de acesso de leitura a pull requests.",
-            "atlassianEmail": "E-mail da Atlassian",
-            "requiredScopes": "Escopos necessários",
-            "apiBaseUrl": "URL base da API",
-            "close": "Fechar",
-            "verifyingEllipsis": "Verificando…",
-            "savedOnSelectedServer": "Enviado ao servidor selecionado e armazenado nele, com criptografia quando o servidor oferece suporte."
-          }
-        }
-      },
       "recoverServer": {
         "titleOnHost": "Remover o bloqueio antigo em {{host}}?",
         "titleGeneric": "Remover o bloqueio antigo?",
@@ -25653,7 +25031,6 @@
         "closePane": "Fechar painel",
         "files": "Arquivos",
         "markdown": "Markdown",
-        "mobileEmulator": "Emulador mobile",
         "new": "Novo",
         "newAgent": "Novo agente",
         "newNamedAgent": "Novo agente {{agent}}",
@@ -27458,17 +26835,9 @@
       "dashboardTitle": "Painel de agentes do Orca",
       "cookieFiles": "Arquivos de cookies",
       "allFiles": "Todos os arquivos",
-      "importPetBundle": "Selecionar um pacote .codex-pet",
-      "pickPet": "Selecionar mascote",
-      "petImage": "Imagem do mascote",
-      "importWarpTheme": "Importar tema do Warp",
-      "warpThemeYaml": "YAML de tema do Warp",
-      "importWarpFolder": "Importar pasta de temas do Warp",
       "images": "Imagens",
       "repoIconImages": "Imagens de ícone do repositório",
       "audio": "Áudio",
-      "importGhosttyConfig": "Importar configuração do Ghostty",
-      "importKittyConfig": "Importar configuração do Kitty",
       "pickAppIcon": "Escolher ícone do app",
       "appIconImage": "Imagem do ícone do app"
     }
@@ -28177,72 +27546,6 @@
       "packageManager": "gerenciador de pacotes"
     }
   },
-  "emulator": {
-    "errors": {
-      "disabled": "O Emulador Mobile está desativado nas Configurações.",
-      "notAvailable": "O Emulador Mobile não está disponível.",
-      "noSession": "Nenhuma sessão de emulador está ativa",
-      "noDeviceSpecified": "Nenhum dispositivo de emulador especificado. Escolha um dispositivo padrão em Configurações > Emulador Mobile ou informe um dispositivo.",
-      "workspaceChanged": "O espaço de trabalho mudou durante a inicialização do emulador. Reconecte o emulador.",
-      "noIosSimulators": "Nenhum simulador iOS encontrado. Adicione um em Xcode Settings > Platforms.",
-      "simctlUnavailable": "xcrun simctl não está disponível.",
-      "simulatorToolsUnavailable": "As ferramentas do Xcode Simulator não estão disponíveis. Instale a versão completa do Xcode, abra-o uma vez e selecione-o com `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`.",
-      "requiresMacosXcode": "O Simulador iOS requer macOS com Xcode Command Line Tools.",
-      "simulatorNotFound": "Simulador {{udid}} não encontrado. Crie um em Xcode > Window > Devices and Simulators.",
-      "serveSimUnavailable": "serve-sim não está disponível.",
-      "serveSimNoEndpoints": "serve-sim não retornou endpoints de streaming.",
-      "serveSimEndpointUnreachable": "serve-sim foi iniciado, mas seu endpoint de streaming não está acessível.",
-      "deviceHubInputBlocked": "O Device Hub do Xcode assumiu a entrada deste simulador, então toques e digitação não chegarão até ele. Feche o Device Hub e conecte o simulador novamente.",
-      "androidSdkMissing": "Android SDK não encontrado. Instale o Android Studio e defina ANDROID_HOME.",
-      "adbUnavailable": "adb não está disponível.",
-      "noAndroidDevices": "Nenhum dispositivo Android ou AVD encontrado. Crie um no Android Studio.",
-      "androidDeviceNotRunning": "O dispositivo Android \"{{device}}\" não está em execução. Inicie-o primeiro.",
-      "unknownDeviceOrAvd": "\"{{device}}\" não é um dispositivo em execução nem um AVD conhecido.",
-      "avdBootTimeout": "O AVD \"{{avdName}}\" não terminou de inicializar a tempo.",
-      "avdExitedBeforeBoot": "O AVD \"{{avdName}}\" parou antes de terminar de inicializar: {{detail}}",
-      "scrcpyDownloadFailed": "Não foi possível baixar o servidor scrcpy: {{detail}}",
-      "scrcpyServerInvalid": "O servidor scrcpy baixado era inválido ou estava incompleto."
-    },
-    "pane": {
-      "listDevicesFailed": "Não foi possível listar os dispositivos de emulador.",
-      "noDevices": "Nenhum dispositivo de emulador encontrado. Adicione um Simulador iOS no Xcode ou um dispositivo virtual Android no Android Studio.",
-      "startFailed": "Não foi possível iniciar o emulador. Verifique se o Xcode (iOS) ou o Android Studio (Android) está configurado e tente outro dispositivo.",
-      "shutdownFailed": "Não foi possível desligar o emulador. Tente novamente ou encerre-o pelo gerenciador de emuladores."
-    },
-    "settings": {
-      "availabilityCheckFailed": "Não foi possível verificar a disponibilidade do emulador."
-    },
-    "opening": {
-      "ask": "Perguntar sempre",
-      "notFound": "Não encontrado",
-      "when": "Ao abrir",
-      "description": "Aplica-se às novas abas de emulador neste computador. As sessões existentes dos espaços de trabalho permanecem conectadas.",
-      "lastUsed": "Último usado",
-      "specific": "Dispositivo específico",
-      "fixed": "Dispositivo padrão",
-      "fixedDescription": "Escolha um dispositivo existente. Se ele estiver ausente ou indisponível, será solicitado outro, em vez de iniciar outra plataforma.",
-      "choose": "Escolher dispositivo",
-      "missing": "O dispositivo salvo não está mais neste computador. Escolha outro dispositivo.",
-      "unavailable": "O runtime do dispositivo salvo está indisponível. Escolha outro dispositivo ou instale seu runtime.",
-      "askPrompt": "Escolha um dispositivo para abrir.",
-      "firstUse": "Escolha seu primeiro dispositivo. O Orca lembrará as seleções bem-sucedidas neste computador.",
-      "missingOnServer": "O dispositivo salvo não está mais em {{host}}. Escolha outro dispositivo.",
-      "firstUseOnServer": "Escolha seu primeiro dispositivo. O Orca lembrará as seleções bem-sucedidas em {{host}}."
-    },
-    "picker": {
-      "starting": "Iniciando",
-      "choose": "Escolher emulador",
-      "search": "Buscar dispositivos…",
-      "empty": "Nenhum dispositivo encontrado",
-      "used": "Dispositivos usados",
-      "other": "Outros dispositivos neste computador",
-      "unavailable": "Runtimes indisponíveis",
-      "runtimeUnavailable": "Runtime indisponível",
-      "running": "Em execução",
-      "stopped": "Parado",
-      "otherOnServer": "Outros dispositivos em {{host}}"
-    }
-  },
   "ephemeralVm": {
     "errors": {
       "repoNotFound": "Repositório não encontrado: {{repoId}}",
@@ -28282,40 +27585,6 @@
     "repairing": "O Orca está corrigindo as permissões.",
     "repairFailed": "O Orca não conseguiu corrigi-las, o que geralmente significa que a pasta exige permissões de administrador.",
     "runCommands": "Execute estes comandos em um Prompt de Comando como administrador e abra o Orca novamente:"
-  },
-  "pet": {
-    "importErrors": {
-      "unsupportedFile": "Arquivo não compatível. Escolha um PNG, APNG, JPG, GIF, WebP ou SVG.",
-      "fileUnreadable": "Não foi possível ler o arquivo selecionado.",
-      "notAFile": "O caminho selecionado não é um arquivo",
-      "fileTooLarge": "O arquivo é muito grande ({{size}} MB). O máximo é {{max}} MB.",
-      "saveFailed": "Não foi possível salvar o bichinho.",
-      "pathUnreadable": "Não foi possível ler o caminho selecionado.",
-      "manifestMissing": "O pacote não contém pet.json.",
-      "manifestInvalid": "pet.json é inválido.",
-      "manifestSymlink": "pet.json não pode ser um link simbólico.",
-      "manifestParseFailed": "pet.json inválido: {{detail}}",
-      "bundleSaveFailed": "Não foi possível salvar o pacote do bichinho.",
-      "sheetPathNotRelative": "spritesheetPath deve ser relativo ao pacote.",
-      "sheetPathIsRoot": "spritesheetPath deve apontar para um arquivo, não para a raiz do pacote.",
-      "sheetPathEscapes": "spritesheetPath aponta para fora do pacote.",
-      "sheetSymlink": "A folha de sprites não pode ser um link simbólico.",
-      "sheetUnsupportedType": "A folha de sprites deve ser um arquivo PNG, APNG, JPG, GIF ou WebP.",
-      "sheetNotFound": "Arquivo da folha de sprites não encontrado.",
-      "sheetNotAFile": "O caminho da folha de sprites não é um arquivo.",
-      "sheetTooLarge": "A folha de sprites é muito grande ({{size}} MB).",
-      "sheetSizeLimitExceeded": "A folha de sprites excedeu o limite de tamanho.",
-      "sheetUndecodable": "Não foi possível decodificar a imagem da folha de sprites.",
-      "sheetFrameMismatch": "A folha de sprites {{sheetWidth}}×{{sheetHeight}} não é um múltiplo exato do quadro {{frameWidth}}×{{frameHeight}}.",
-      "animationRowOutOfRange": "A animação \"{{name}}\" faz referência à linha {{row}}, mas a folha tem apenas {{rows}}.",
-      "animationTooManyFrames": "O número de quadros da animação \"{{name}}\" ({{frames}}) excede o número de colunas da folha ({{columns}}).",
-      "animationDurationMismatch": "Na animação \"{{name}}\", o número de durações de quadro declaradas ({{durations}}) não corresponde ao número de quadros ({{frames}}).",
-      "defaultAnimationMissing": "defaultAnimation \"{{name}}\" não está em animations."
-    },
-    "defaultLabels": {
-      "image": "Bichinho personalizado",
-      "bundle": "Pacote do bichinho"
-    }
   },
   "diffComments": {
     "lineRangeMeta": "linhas {{start}}-{{end}}",
@@ -31881,14 +31150,6 @@
       "featureOff": "Desativado",
       "turnOn": "Desativado. Mostre-o para ativá-lo novamente.",
       "moreOptions": "Mais opções"
-    }
-  },
-  "emulatorPane": {
-    "tabIntro": {
-      "hiddenFromMenu": "Emulador Mobile removido do menu +",
-      "hiddenFromMenuHint": "Traga-o de volta pela engrenagem no fim da fileira de ícones.",
-      "undoHide": "Desfazer",
-      "saveFailed": "Não foi possível atualizar o menu +."
     }
   },
   "languages": {

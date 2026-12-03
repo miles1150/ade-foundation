@@ -1,5 +1,4 @@
 import { RateLimitServiceFullCyclePreparation } from './service-full-cycle-preparation'
-import { isZcodeUsageCredentialCurrent } from '../providers/zcode/zcode-usage-credentials'
 import { settleSiblingProviderResult } from './service-sibling-provider-result'
 import { hasKnownProvenanceChange } from './service-result-policy'
 import { resolveMuseCycleState, startMuseUsageFetch } from './service-muse-usage-fetch'
@@ -215,18 +214,7 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
       !zcodeSkipped && isCurrent('zcode') && zcodeGeneration === this.zcodeFetchGeneration
     const grok = settleSiblingProviderResult('grok', grokSettled)
     const cursor = settleSiblingProviderResult('cursor', cursorSettled)
-    const settledZcode = settleSiblingProviderResult('zcode', zcodeSettled)
-    const zcode =
-      shouldApplyZcode && !isZcodeUsageCredentialCurrent(settledZcode)
-        ? {
-            ...settledZcode,
-            status: 'unavailable' as const,
-            session: null,
-            weekly: null,
-            monthly: null,
-            error: 'ZCode Coding Plan account changed during refresh'
-          }
-        : settledZcode
+    const zcode = settleSiblingProviderResult('zcode', zcodeSettled)
     // Discard Cursor stale usage only for a known account change; unidentified transient failures retain their last reading.
     const cursorAccountChanged = hasKnownProvenanceChange(previousState.cursor, cursor)
     const previousZcodeAccount = previousState.zcode?.usageMetadata?.authProvenance

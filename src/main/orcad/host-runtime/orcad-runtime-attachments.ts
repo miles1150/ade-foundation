@@ -39,8 +39,6 @@ export async function attachOrcadRuntimeServices(args: {
   const { installHostPRCache } =
     await import('../../github/pull-requests/refresh/host-pr-cache-backfill')
   installHostPRCache(store, runtime)
-  const { installOrcadEmulatorBridge } = await import('./orcad-emulator-bridge')
-  installOrcadEmulatorBridge(runtime, registerCleanup)
   const relay = await installOrcadRelayAndAccount(runtime, registerCleanup)
   const { BotShareClient } = await import('../../bots/sharing/bot-share-client')
   const { skillPackageDownloadOrigins } =

@@ -3,7 +3,6 @@ import { activeProviderContext } from '../../../../../shared/agent-session/conve
 import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../../shared/agent-session/failures/agent-session-failure-words'
 import { testOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
-import { OPENCODE_ACP_DIALECT } from '../../../../acp/acp-dialects/opencode-dialect'
 import { AcpStructuredLane } from '../../../../acp/journal/acp-structured-lane'
 import { deferred } from '../../../../acp/process/testing/acp-scripted-agent.test-support'
 import { providerTimelineSink } from '../../../../native-chat/agent-session-timeline/provider-timeline-plan'
@@ -195,7 +194,7 @@ async function startWorker({
     agentName: 'Worker',
     generation: child.generation,
     providerSessionId: 'fixture-thread',
-    dialect: OPENCODE_ACP_DIALECT,
+    dialect: {},
     logger: recordingStructuredAgentSessionLogger().logger,
     onInputAccepted: () => {},
     onFailed: (reason) => {

@@ -31,12 +31,6 @@ vi.mock('../../claude-accounts/profiles/routing/claude-profile-installed-router'
   getClaudeWslProfileRouter: () => null
 }))
 
-vi.mock('../../minimax/minimax-cookie-store', () => ({
-  hasMiniMaxSessionCookie: async () => false
-}))
-vi.mock('../../minimax/minimax-api-key-store', () => ({ hasMiniMaxApiKey: async () => false }))
-vi.mock('../../zcode/zcode-plan-api-key-store', () => ({ hasZcodePlanApiKey: async () => false }))
-
 const start = Date.parse('2026-11-28T12:00:00Z')
 
 afterEach(() => {

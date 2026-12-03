@@ -1,5 +1,4 @@
 import { RateLimitServiceAntigravityAccounts } from './service-antigravity-accounts'
-import { readGrokAuthSession } from '../providers/grok/grok-auth'
 import type { FetchAllCyclePrepared } from './full-cycle-prepared'
 import type { GatedUsageProvider } from './service-types'
 import { buildFullCycleStartState, resolveZcodePlanCredential } from './full-cycle-start-state'
@@ -127,7 +126,6 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
       opencodeBlockedBeforeProbe || opencodeMissingCredential || isBlocked('opencode-go')
     const miniMaxDisabled = isBlocked('minimax')
     const grokDisabled = isBlocked('grok')
-    const grokAuthReadResult = grokDisabled ? null : readGrokAuthSession()
     const cursorDisabled = isBlocked('cursor')
     const zcodeSkipped = zcodeBlockedBeforeProbe || zcodeMissingCredential || isBlocked('zcode')
     const codexFetchGated = codexDisabled || codexHome.skip
@@ -139,10 +137,6 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
     const previousState = this.state
     const codexStateBeforeFetch =
       previousState.codex?.status === 'fetching' ? null : previousState.codex
-    // Probe auth during fetch, not hot renderer/mobile getState calls.
-    if (grokAuthReadResult) {
-      this.grokAuthConfigured = grokAuthReadResult.status === 'ok'
-    }
     const nextOpencodeHash = opencodeSkipped ? null : hashOpenCodeGoConfig(openCodeGoConfig)
     const opencodeConfigChanged =
       nextOpencodeHash !== null && nextOpencodeHash !== this.lastOpencodeConfigHash
@@ -233,25 +227,10 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
         openCodeGoApiKey: openCodeGoConfig.apiKey,
         openCodeGoCookie: openCodeGoConfig.sessionCookie,
         openCodeGoWorkspaceIdOverride: openCodeGoConfig.workspaceIdOverride,
-        onOpenCodeGoApiKeyResolved: (resolution) => {
-          // A credential change invalidates stale in-flight presence results.
-          if (
-            opencodeGeneration !== this.opencodeFetchGeneration ||
-            providerSignals['opencode-go'].aborted
-          ) {
-            return
-          }
-          // An undecryptable or briefly unreadable saved key still counts, so the bar stays up.
-          this.openCodeGoApiKeyConfigured =
-            resolution.status === 'found' ||
-            openCodeGoConfig.apiKeyError !== null ||
-            openCodeGoConfig.apiKeyReadSkipped
-        },
         fetchKimi: () => this.fetchKimiWithResolvedHome(),
         miniMaxDisabled,
         miniMaxConfigResult,
         grokDisabled,
-        grokAuthReadResult,
         cursorDisabled,
         onCursorAuthConfigured: (configured) => {
           this.cursorAuthConfigured = configured

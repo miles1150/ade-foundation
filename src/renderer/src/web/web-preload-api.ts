@@ -4,19 +4,13 @@ import { createWebE2EApi } from './preload-api/app/web-e2e-api'
 import {
   createClaudeAccountsApi,
   createCodexAccountsApi,
-  createCopilotAccountsApi,
-  createCursorAccountsApi,
-  createDeepSeekCredentialsApi,
-  createGrokAccountsApi,
-  createZcodePlanCredentialsApi,
-  createOpenCodeGoCredentialsApi,
-  createMiniMaxCredentialsApi
+  createDeepSeekCredentialsApi
 } from './preload-api/agents/web-agent-accounts-api'
 import { createWebAgentStatusApi } from './preload-api/agents/web-agent-status-api'
 import { createWebAiVaultApi } from './preload-api/agents/web-ai-vault-api'
 import { createRuntimeUsageProviderApi } from '../runtime/usage-analytics/runtime-usage-provider-api'
 import { createWebAppApi } from './preload-api/app/web-app-api'
-import { createBrowserApi, createEmulatorApi } from './preload-api/browser/web-browser-api'
+import { createBrowserApi } from './preload-api/browser/web-browser-api'
 import { createCliApi } from './preload-api/host-capabilities/web-cli-api'
 import { createWebDiagnosticsApi } from './preload-api/diagnostics/web-diagnostics-api'
 import { withFallback } from './preload-api/web-fallback-api'
@@ -26,7 +20,6 @@ import { createWebGithubCacheApi } from './preload-api/github/web-github-cache-a
 import { createGitHubApi } from './preload-api/github/web-github-api'
 import { createGitLabApi } from './preload-api/gitlab/web-gitlab-api'
 import {
-  createComputerUsePermissionsApi,
   createDeveloperPermissionsApi,
   createPreflightApi,
   createSkillsApi
@@ -52,7 +45,6 @@ import { webRuntimeState } from './runtime/client/web-runtime-session'
 import { createWebSettingsApi } from './preload-api/preferences/web-settings-api'
 import { createShellApi } from './preload-api/browser/web-shell-api'
 import { createWebSpeechApi } from './preload-api/agents/web-speech-api'
-import { createWebStarNagApi } from './preload-api/app/web-star-nag-api'
 import { createWebTelemetryApi } from './preload-api/diagnostics/web-telemetry-api'
 import { createPtyApi, createSshApi } from './preload-api/host-capabilities/web-terminal-api'
 import { createWebUiApi } from './preload-api/preferences/web-ui-api'
@@ -78,7 +70,6 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
 } {
   return {
     ...createWebAppApi(),
-    ...createWebStarNagApi(),
     ...createWebPlatformApi(),
     ...createWebWorkspacePortsApi(),
     linkPreview: createWebLinkPreviewApi(),
@@ -102,7 +93,6 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
     fs: createFileApi(),
     git: createGitApi(),
     browser: createBrowserApi(),
-    emulator: createEmulatorApi(),
     gh: createGitHubApi(),
     gl: createGitLabApi(),
     hostedReview: createRuntimeNamespaceApi('hostedReview'),
@@ -135,13 +125,7 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
     preflight: createPreflightApi(),
     notifications: createNotificationsApi(),
     rateLimits: createRateLimitsApi(),
-    opencodeGoCredentials: createOpenCodeGoCredentialsApi(),
-    minimaxCredentials: createMiniMaxCredentialsApi(),
-    zcodePlanCredentials: createZcodePlanCredentialsApi(),
     deepseekCredentials: createDeepSeekCredentialsApi(),
-    grokAccounts: createGrokAccountsApi(),
-    cursorAccounts: createCursorAccountsApi(),
-    copilotAccounts: createCopilotAccountsApi(),
     codexAccounts: createCodexAccountsApi(),
     claudeAccounts: createClaudeAccountsApi(),
     cli: createCliApi(),
@@ -151,7 +135,6 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
         Promise.resolve({ state: 'synced', reason: null, systemConfigPath: '' } as const)
     },
     developerPermissions: createDeveloperPermissionsApi(),
-    computerUsePermissions: createComputerUsePermissionsApi(),
     updater: createUpdaterApi(),
     shell: createShellApi(),
     skills: createSkillsApi(),

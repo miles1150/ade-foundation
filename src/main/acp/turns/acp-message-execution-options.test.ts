@@ -25,45 +25,6 @@ function configFor(model: string, effort: string): SessionConfigOption[] {
   ]
 }
 
-it.each(['opencode', 'kilo', 'mimo-code'])(
-  '%s writes a #variant model once, not on every send',
-  async (agent) => {
-    const spec = acpLaunchSpecFor(agent)!
-    const options = new AcpStructuredOptions(spec.dialect)
-    options.adoptSession({ configOptions: configFor(MIMO, 'default') }, 'new')
-    const writes: string[] = []
-    // OpenCode's ACP server takes `provider/model/variant` and reports the variant as the effort.
-    const connection = {
-      setConfigOption: async (configId: string, value: string) => {
-        writes.push(`${configId}=${value}`)
-        return { configOptions: configFor(FLASH, 'high') }
-      },
-      setModel: async () => {
-        throw new Error('OpenCode lists a model option')
-      }
-    }
-    const setOption = async (key: string, value: string): Promise<void> => {
-      options.notePick(key)
-      const bound = { agent: spec.agent, timeoutMs: 1000, key, value }
-      await writeAcpSessionOption(connection, options, options.write(key, value)!, bound)
-    }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: option application reads only spec and options
-    const session = { spec, options } as AcpStructuredSession
-    for (let turn = 0; turn < 3; turn += 1) {
-      await expect(
-        applyAcpMessageOptions(session, { model: `${FLASH}#high` }, setOption, () => true)
-      ).resolves.toBe(true)
-    }
-    expect(writes).toEqual([`model=${FLASH}/high`])
-    expect(options.reported()).toEqual({ model: FLASH, effort: 'high' })
-    // Switching back from a split #variant to plain model still writes to reset the variant.
-    await expect(
-      applyAcpMessageOptions(session, { model: FLASH }, setOption, () => true)
-    ).resolves.toBe(true)
-    expect(writes).toEqual([`model=${FLASH}/high`, `model=${FLASH}`])
-  }
-)
-
 function antigravityHarness(
   model: string,
   effort: string,
@@ -193,52 +154,4 @@ it('avoids reading option catalogs on restored sessions without unlistedChatMode
   }
   expect(readSpy).toHaveBeenCalledTimes(0)
   expect(writes).toEqual([])
-
-  // Dialects with unlistedChatModel still translate unlisted CLI model IDs.
-  const cursorSpec = acpLaunchSpecFor('cursor')!
-  const cursorOptions = new AcpStructuredOptions(cursorSpec.dialect)
-  const listedModel = 'claude-opus-4-6'
-  cursorOptions.adoptSession(
-    {
-      configOptions: [
-        {
-          id: 'model',
-          name: 'model',
-          category: 'model',
-          type: 'select',
-          currentValue: 'default',
-          options: [
-            { value: 'default', name: 'default' },
-            { value: listedModel, name: listedModel }
-          ]
-        },
-        {
-          id: 'effort',
-          name: 'effort',
-          category: 'thought_level',
-          type: 'select',
-          currentValue: 'default',
-          options: [
-            { value: 'default', name: 'default' },
-            { value: 'high', name: 'high' }
-          ]
-        }
-      ]
-    },
-    'loaded'
-  )
-  const cursorWrites: string[] = []
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: option application reads only spec and options
-  const cursorSession = { spec: cursorSpec, options: cursorOptions } as AcpStructuredSession
-  await expect(
-    applyAcpMessageOptions(
-      cursorSession,
-      { model: 'claude-4.6-opus-high-thinking' },
-      async (key, value) => {
-        cursorWrites.push(`${key}=${value}`)
-      },
-      () => true
-    )
-  ).resolves.toBe(true)
-  expect(cursorWrites).toEqual([`model=${listedModel}`, 'effort=high'])
 })

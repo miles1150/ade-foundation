@@ -24,7 +24,6 @@ import {
 } from '../../native-chat/agent-session-wire/acquisition/structured-agent-session-history-catch-up'
 import { createDeferredStructuredAgentSessionEventSink } from '../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import { testEventSinkLogging } from '../../native-chat/agent-session-wire/host/testing/structured-agent-session-logger.test-fixture'
-import { acpLaunchSpecFor } from '../launch/acp-launch-registry'
 import { ACP_HANDLE_TRANSPORT } from '../session/acp-structured-agent-definitions'
 import { acpNamedTextKey } from '../timeline/acp-turn-messages'
 import { catchUpAcpHistory } from './acp-history-catch-up'
@@ -32,7 +31,6 @@ import type { AcpLoadHistoryFrame } from './acp-history-replay'
 
 const SESSION = 'session-acp-catch-up-batches'
 const PROVIDER_SESSION = 'ses_opencode_batches'
-const OPENCODE_DIALECT = acpLaunchSpecFor('opencode')!.dialect
 const journals = createTrackedJournalOpener({ legacyInputs: true })
 const cleanups: (() => Promise<void>)[] = []
 
@@ -178,7 +176,7 @@ describe('ACP history catch-up batch splitting', () => {
       sessionId: SESSION,
       agent: 'opencode',
       providerSessionId: PROVIDER_SESSION,
-      dialect: OPENCODE_DIALECT,
+      dialect: {},
       identity: 'user-message-id',
       frames,
       sink,
@@ -207,7 +205,7 @@ describe('ACP history catch-up batch splitting', () => {
       sessionId: SESSION,
       agent: 'opencode',
       providerSessionId: PROVIDER_SESSION,
-      dialect: OPENCODE_DIALECT,
+      dialect: {},
       identity: 'user-message-id',
       frames,
       sink,
@@ -251,7 +249,7 @@ describe('ACP history catch-up batch splitting', () => {
       sessionId: SESSION,
       agent: 'opencode',
       providerSessionId: PROVIDER_SESSION,
-      dialect: OPENCODE_DIALECT,
+      dialect: {},
       identity: 'user-message-id',
       frames,
       sink: interruptingSink,
@@ -269,7 +267,7 @@ describe('ACP history catch-up batch splitting', () => {
       sessionId: SESSION,
       agent: 'opencode',
       providerSessionId: PROVIDER_SESSION,
-      dialect: OPENCODE_DIALECT,
+      dialect: {},
       identity: 'user-message-id',
       frames,
       sink,
@@ -300,7 +298,7 @@ describe('ACP history catch-up batch splitting', () => {
       sessionId: SESSION,
       agent: 'opencode',
       providerSessionId: PROVIDER_SESSION,
-      dialect: OPENCODE_DIALECT,
+      dialect: {},
       identity: 'user-message-id',
       frames: multiChunkFrames,
       sink,
@@ -317,7 +315,7 @@ describe('ACP history catch-up batch splitting', () => {
       sessionId: SESSION,
       agent: 'opencode',
       providerSessionId: PROVIDER_SESSION,
-      dialect: OPENCODE_DIALECT,
+      dialect: {},
       identity: 'user-message-id',
       frames: [
         ...multiChunkFrames,
@@ -368,7 +366,7 @@ describe('ACP history catch-up batch splitting', () => {
       sessionId: SESSION,
       agent: 'opencode',
       providerSessionId: PROVIDER_SESSION,
-      dialect: OPENCODE_DIALECT,
+      dialect: {},
       identity: 'user-message-id',
       frames,
       sink: interruptingSink,
@@ -390,7 +388,7 @@ describe('ACP history catch-up batch splitting', () => {
       sessionId: SESSION,
       agent: 'opencode',
       providerSessionId: PROVIDER_SESSION,
-      dialect: OPENCODE_DIALECT,
+      dialect: {},
       identity: 'user-message-id',
       frames,
       sink,
@@ -424,7 +422,7 @@ describe('ACP history catch-up batch splitting', () => {
       sessionId: SESSION,
       agent: 'opencode',
       providerSessionId: PROVIDER_SESSION,
-      dialect: OPENCODE_DIALECT,
+      dialect: {},
       identity: 'user-message-id',
       frames,
       sink,

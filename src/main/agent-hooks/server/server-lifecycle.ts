@@ -228,9 +228,6 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
         this.rollbackTransportStart()
         throw error
       }
-      if (isCurrent() && this.statusHooksEnabled) {
-        this.startOpenCodeBinderLoop()
-      }
     }
     await (this.heldIngress ? undefined : openIngress())
   }
@@ -262,7 +259,6 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     if (this.statusHooksEnabled || this.statusPersistTimer) {
       this.flushStatusPersistSync()
     }
-    this.stopOpenCodeBinderLoop()
     this.stopTmuxStatus()
     this.rollbackTransportStart()
     this.env = 'production'

@@ -21,52 +21,11 @@ export function installedAgentRefusal(
 }
 
 // Match desktop catalog order: this determines fallback priority without a selected default.
-export const TUI_AGENT_AUTO_PICK_ORDER = [
+export const TUI_AGENT_AUTO_PICK_ORDER: readonly TuiAgent[] = [
   'claude',
   'claude-agent-teams',
-  'openclaude',
   'codex',
-  'grok',
-  'copilot',
-  'opencode2',
-  'opencode',
-  'mimo-code',
-  'ante',
-  'trae',
-  'muse',
-  'dsh',
-  'reasonix',
-  'qoder',
-  'qoder-cn',
-  'zcode',
-  'pi',
-  'omp',
-  'prime-agent',
-  'antigravity',
-  'aider',
-  'goose',
-  'amp',
-  'kilo',
-  'kiro',
-  'crush',
-  'aug',
-  'autohand',
-  'cline',
-  'codebuff',
-  'freebuff',
-  'command-code',
-  'continue',
-  'cursor',
-  'droid',
-  'kimi',
-  'mistral-vibe',
-  'qwen-code',
-  'rovo',
-  'hermes',
-  'devin',
-  'openclaw',
-  'codebuddy',
-  'jcode'
+  'antigravity'
 ] as const satisfies readonly TuiAgent[]
 
 // Fresh installs show Agent Teams; the migration separately preserves legacy hidden defaults.
@@ -86,6 +45,7 @@ export function pickTuiAgent(
   // An older host can still name a removed agent (Gemini CLI) as its default.
   if (
     isTuiAgent(preferred) &&
+    TUI_AGENT_AUTO_PICK_ORDER.some((agent) => agent === preferred) &&
     (detectedSet.has(preferred) || chosenUsable?.(preferred)) &&
     !disabledSet.has(preferred)
   ) {

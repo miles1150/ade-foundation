@@ -5,10 +5,6 @@ import { pathToFileURL } from 'node:url'
 import { applyEdits, modify, parse, type ParseError } from 'jsonc-parser'
 import { resolveOpenCodeConfigDirectory } from '../../../shared/agent-launch/plugins/opencode/opencode-config-directory'
 import { openCodeTuiPluginDirName } from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
-import { ORCA_OPENCODE_PLUGIN_FILE } from '../../opencode/status-hooks/overlay-dir-names'
-import { ORCA_PI_AGENT_STATUS_EXTENSION_FILE } from '../../pi/managed-extensions/agent-status/agent-status-extension-source'
-import { ORCA_PI_PREFILL_EXTENSION_FILE } from '../../pi/managed-extensions/prefill-extension-source'
-import { ORCA_PI_EXTENSION_FILE } from '../../pi/managed-extensions/titlebar-extension-source'
 
 /** OpenCode and Pi load Orca's status code as plugin files, outside the hook registry. */
 export type PluginHookAgent = 'opencode' | 'pi' | 'omp' | 'prime-agent'
@@ -22,12 +18,8 @@ type Locations = { homeDir?: string; openCodeConfigDir?: string }
 // Every generated OpenCode plugin reads Orca's hook endpoint variables.
 const OPENCODE_MARKER = 'ORCA_AGENT_HOOK_'
 const PI_MARKER = '@orca-managed-pi-extension'
-const OPENCODE_PLUGIN_FILES = [ORCA_OPENCODE_PLUGIN_FILE, 'orca-opencode2-status.js']
-const PI_EXTENSION_FILES = [
-  ORCA_PI_EXTENSION_FILE,
-  ORCA_PI_PREFILL_EXTENSION_FILE,
-  ORCA_PI_AGENT_STATUS_EXTENSION_FILE
-]
+const OPENCODE_PLUGIN_FILES = ['orca-opencode-status.js', 'orca-opencode2-status.js']
+const PI_EXTENSION_FILES = ['orca-titlebar-spinner.ts', 'orca-prefill.ts', 'orca-agent-status.ts']
 const PI_HOMES: readonly { agent: PluginHookAgent; dir: string }[] = [
   { agent: 'pi', dir: '.pi' },
   { agent: 'omp', dir: '.omp' },

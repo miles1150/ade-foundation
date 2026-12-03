@@ -144,7 +144,6 @@ export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServer
     if (!enabled) {
       this.claudeAgentViews.release()
       this.flushStatusPersistSync()
-      this.stopOpenCodeBinderLoop()
       this.clearAllAssistantMessageRetries()
       this.clearAllTranscriptPolls()
     }
@@ -153,7 +152,6 @@ export abstract class AgentHookServerStatusHookLifecycle extends AgentHookServer
       void this.initializeStatusHookOwner().catch((error: unknown) => {
         console.error('[agent-hooks] status initialization failed', error)
       })
-      this.startOpenCodeBinderLoop()
     }
   }
 

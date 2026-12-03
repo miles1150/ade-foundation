@@ -1,7 +1,3 @@
-import type {
-  ComputerUsePermissionSetupResult,
-  ComputerUsePermissionStatusResult
-} from '../../../../shared/computer/computer-use-permissions-types'
 import {
   COMPUTER_USE_SKILL_NAME,
   ORCA_LINEAR_SKILL_NAME,
@@ -28,16 +24,14 @@ export type OnboardingFeatureSetupSelection = Record<OnboardingFeatureSetupId, b
 
 export const DEFAULT_ONBOARDING_FEATURE_SETUP_SELECTION: OnboardingFeatureSetupSelection = {
   browserUse: true,
-  computerUse: true,
+  computerUse: false,
   orchestration: true,
   linearTickets: false
 }
 
 export const ONBOARDING_FEATURE_SETUP_IDS: readonly OnboardingFeatureSetupId[] = [
   'browserUse',
-  'computerUse',
-  'orchestration',
-  'linearTickets'
+  'orchestration'
 ]
 
 const FEATURE_SKILL_NAMES: Record<OnboardingFeatureSetupId, string> = {
@@ -71,8 +65,6 @@ export type OnboardingFeatureSetupResult = {
 }
 
 export type OnboardingFeatureSetupDeps = {
-  getComputerUsePermissionStatus: () => Promise<ComputerUsePermissionStatusResult>
-  openComputerUsePermissionSetup: () => Promise<ComputerUsePermissionSetupResult>
   setStorageItem: (key: string, value: string) => void
   removeStorageItem: (key: string) => void
   notifyOrchestrationStateChanged: () => void
@@ -105,7 +97,6 @@ export function onboardingFeatureSetupTelemetryFeature(
 // Why: Linear ticket setup is a recommended add-on, not onboarding progress.
 const ONBOARDING_PROGRESS_FEATURE_SETUP_IDS: readonly OnboardingFeatureSetupId[] = [
   'browserUse',
-  'computerUse',
   'orchestration'
 ]
 
@@ -163,8 +154,6 @@ export function createOnboardingFeatureSetupDeps(): OnboardingFeatureSetupDeps {
   }
 
   return {
-    getComputerUsePermissionStatus: () => window.api.computerUsePermissions.getStatus(),
-    openComputerUsePermissionSetup: () => window.api.computerUsePermissions.openSetup(),
     setStorageItem: (key, value) => localStorage.setItem(key, value),
     removeStorageItem: (key) => localStorage.removeItem(key),
     notifyOrchestrationStateChanged: notifyOrchestrationSetupStateChanged
@@ -189,7 +178,7 @@ export async function runOnboardingFeatureSetup(
   const selectedIds = selectedOnboardingFeatureSetupIds(selection)
   const warnings: OnboardingFeatureSetupWarning[] = []
   const skillNames = onboardingFeatureSetupSkillNames(selection)
-  let computerUsePermissionsOpened = false
+  const computerUsePermissionsOpened = false
 
   deps.setStorageItem(BROWSER_USE_ENABLED_STORAGE_KEY, selection.browserUse ? '1' : '0')
   deps.setStorageItem(ORCHESTRATION_ENABLED_STORAGE_KEY, selection.orchestration ? '1' : '0')
@@ -202,35 +191,5 @@ export async function runOnboardingFeatureSetup(
     return { selectedIds, skillNames, computerUsePermissionsOpened, warnings }
   }
 
-  if (selection.computerUse) {
-    try {
-      const status = await deps.getComputerUsePermissionStatus()
-      // A missing macOS helper reports ungranted permissions too; guard before openSetup to avoid an IPC error.
-      if (status.helperUnavailableReason) {
-        warnings.push({
-          featureId: 'computerUse',
-          message: status.helperUnavailableReason
-        })
-      } else {
-        const needsMacPermissions =
-          status.platform === 'darwin' &&
-          status.permissions.some((permission) => permission.status !== 'granted')
-        if (needsMacPermissions) {
-          await deps.openComputerUsePermissionSetup()
-          computerUsePermissionsOpened = true
-        }
-      }
-    } catch (error) {
-      warnings.push({
-        featureId: 'computerUse',
-        message: formatFeatureSetupError(error)
-      })
-    }
-  }
-
   return { selectedIds, skillNames, computerUsePermissionsOpened, warnings }
-}
-
-function formatFeatureSetupError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

@@ -16,7 +16,6 @@ import { useOnboardingSkillRuntime } from '@/hooks/skills/runtime/use-onboarding
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { isAgentCapabilitiesDone } from '../feature-wall-setup-progress'
-import { useComputerUsePermissionStatus } from './use-computer-use-permission-status'
 
 export type AgentCapabilityInstallStatusTone =
   | 'ready'
@@ -30,6 +29,8 @@ export type AgentCapabilityInstallStatus = {
   tone: AgentCapabilityInstallStatusTone
   installed?: boolean
 }
+
+const computerUsePermissionStatus = { ready: false, checking: false, unavailableReason: null }
 
 export type AgentCapabilityReadiness = {
   browserUseBlocked?: boolean
@@ -71,9 +72,6 @@ export function useAgentCapabilitySetupStatus(
     enabled: skillOptions.enabled && !computerUseBlocked
   })
   const orchestrationSkill = useInstalledAgentSkill(ORCHESTRATION_SKILL_NAME, skillOptions)
-  const computerUsePermissionStatus = useComputerUsePermissionStatus(
-    !computerUseBlocked && computerUseSkill.installed
-  )
   const readiness: AgentCapabilityReadiness = useMemo(
     () => ({
       browserUseBlocked,
@@ -111,7 +109,7 @@ export function useAgentCapabilitySetupStatus(
       // Retain the selection field without offering Linear installation in the generic feature wall.
       linearTickets: getFeatureWallExcludedLinearTicketsStatus()
     }),
-    [browserUseSkill, computerUsePermissionStatus, computerUseSkill, orchestrationSkill]
+    [browserUseSkill, computerUseSkill, orchestrationSkill]
   )
 
   return { readiness, installStatus }

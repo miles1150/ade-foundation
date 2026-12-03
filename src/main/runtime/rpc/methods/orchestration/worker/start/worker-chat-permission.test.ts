@@ -167,14 +167,7 @@ it.each<Case>([
     expected: 'full-access',
     terminalCaller: true
   },
-  { name: 'a chat with no saved mode', global: 'full-access', expected: 'ask' },
-  {
-    name: 'a worker with no permission modes',
-    saved: 'ask',
-    worker: 'pi',
-    global: 'full-access',
-    expected: undefined
-  }
+  { name: 'a chat with no saved mode', global: 'full-access', expected: 'ask' }
 ])('seeds the new worker chat for $name', async (scenario) => {
   const { db, runtime } = createWorkerReleaseFixture()
   const agent = scenario.worker ?? 'antigravity'

@@ -824,9 +824,6 @@
   "auto.components.editor.rich.markdown.slash.commands.f82c78a2ee": {
     "ko": "토글 텍스트"
   },
-  "auto.components.emulator.pane.emulator.pane.toolbar.868c0f2938": {
-    "ko": "작업 중…"
-  },
   "auto.components.feature.tips.FeatureTipActions.eb04abece8": {
     "ko": "나중에"
   },
@@ -1565,9 +1562,6 @@
   "auto.components.settings.AccountsPane.b15ce90870": {
     "ko": "{{value0}} -> {{value1}}. 이전 세션을 계속하기 전에 실행 중인 Claude 터미널을 다시 시작하세요."
   },
-  "auto.components.settings.AccountsPane.d70a5287a4": {
-    "ko": "자동 조회가 실패할 때 사용할 선택적 워크스페이스 ID 재정의입니다."
-  },
   "auto.components.settings.AdvancedNetworkSettingsSection.0adfce9fa7": {
     "ko": "http, https, SOCKS, SOCKS4, SOCKS5 URL을 지원합니다."
   },
@@ -1756,15 +1750,6 @@
   },
   "auto.components.settings.McpConfigSection.6bac9ddfc6": {
     "ko": "SSH 저장소는 원격 파일 시스템을 통해 읽힙니다. 스타터 생성은 워크스페이스 루트 구성으로 제한됩니다."
-  },
-  "auto.components.settings.MobileEmulatorExamples.4daa95f25a": {
-    "ko": "Orca CLI 스킬이 설치된 프로젝트의 Claude Code, Codex 또는 다른 에이전트에 이들 중 하나를 붙여넣으세요."
-  },
-  "auto.components.settings.MobileEmulatorSettingsPane.a4f1c82d90": {
-    "ko": "비활성화됨"
-  },
-  "auto.components.settings.MobileEmulatorSettingsPane.ae1612c58c": {
-    "ko": "가용성"
   },
   "auto.components.settings.NotificationsPane.4aa5085cd7": {
     "ko": "사용자 지정:"
@@ -2456,29 +2441,8 @@
   "auto.components.settings.commit.message.ai.search.b7d50da4d8": {
     "ko": "템플릿"
   },
-  "auto.components.settings.computerUseSummary.checkingDescription": {
-    "ko": "Orca가 컴퓨터 사용 도우미의 macOS 개인정보 보호 권한을 확인하고 있습니다."
-  },
-  "auto.components.settings.computerUseSummary.checkingTitle": {
-    "ko": "컴퓨터 사용 액세스 확인 중입니다."
-  },
   "auto.components.settings.computerUseSummary.permissionsRequired": {
     "ko": "에이전트가 앱 창을 조작하려면 먼저 {{value0}} 권한{{value1}}이 필요합니다."
-  },
-  "auto.components.settings.computerUseSummary.permissionsTitle": {
-    "ko": "로컬 앱을 사용하려면 설정을 완료하세요."
-  },
-  "auto.components.settings.computerUseSummary.readyDescription": {
-    "ko": "요청하면 에이전트가 앱 창을 검사하고 조작할 수 있습니다."
-  },
-  "auto.components.settings.computerUseSummary.readyTitle": {
-    "ko": "컴퓨터 사용 기능을 이용할 준비가 되었습니다."
-  },
-  "auto.components.settings.computerUseSummary.unavailableDescription": {
-    "ko": "{{value0}} 때문에 컴퓨터 사용 권한을 사용할 수 없습니다."
-  },
-  "auto.components.settings.computerUseSummary.unavailableTitle": {
-    "ko": "컴퓨터 사용 기능을 이용할 수 없습니다."
   },
   "auto.components.settings.developer.permissions.search.00e954319e": {
     "ko": "Whisper"
@@ -2671,33 +2635,6 @@
   },
   "auto.components.settings.integrations.search.f16e41cc72": {
     "ko": "GitHub 연동"
-  },
-  "auto.components.settings.mobile.emulator.search.25d7bfbcd4": {
-    "ko": "udid"
-  },
-  "auto.components.settings.mobile.emulator.search.27397fe8e9": {
-    "ko": "Xcode 명령줄 도구"
-  },
-  "auto.components.settings.mobile.emulator.search.3211e7acf9": {
-    "ko": "xcrun"
-  },
-  "auto.components.settings.mobile.emulator.search.42bfab45d8": {
-    "ko": "가용성"
-  },
-  "auto.components.settings.mobile.emulator.search.7c5a8a2bee": {
-    "ko": "Xcode"
-  },
-  "auto.components.settings.mobile.emulator.search.84e5706975": {
-    "ko": "serve-sim"
-  },
-  "auto.components.settings.mobile.emulator.search.8ef0f08d36": {
-    "ko": "런타임"
-  },
-  "auto.components.settings.mobile.emulator.search.d4b7833894": {
-    "ko": "orca cli"
-  },
-  "auto.components.settings.mobile.emulator.search.ea1f51b980": {
-    "ko": "Xcode, simctl, serve-sim 및 에뮬레이터 기기가 준비되었는지 확인하세요."
   },
   "auto.components.settings.mobile.pane.search.16bff559a0": {
     "ko": "tailnet"
@@ -3206,17 +3143,11 @@
   "auto.components.settings.token.source.control.integration.cards.0eb50d5593": {
     "ko": "Azure DevOps REST API 토큰을 통한 PR 및 빌드 상태입니다."
   },
-  "auto.components.settings.token.source.control.integration.cards.0fa5629dad": {
-    "ko": "PR 및 빌드 상태"
-  },
   "auto.components.settings.token.source.control.integration.cards.19fb419c12": {
     "ko": "Gitea 자격 증명이 구성되어 있지만 인증할 수 없습니다. 토큰, API 기본 URL, 저장소 권한을 확인하고, 환경 변수가 변경되었다면 Orca를 다시 시작하세요."
   },
   "auto.components.settings.token.source.control.integration.cards.1a9475dace": {
     "ko": "자세히 알아보기"
-  },
-  "auto.components.settings.token.source.control.integration.cards.24ac1c69dc": {
-    "ko": "이 런타임에서는 아직 Bitbucket 상태를 사용할 수 없습니다."
   },
   "auto.components.settings.token.source.control.integration.cards.40f678df73": {
     "ko": "Azure DevOps 자격 증명이 구성되어 있지만 인증할 수 없습니다. 토큰, API 기본 URL, 저장소 권한을 확인하고, 환경 변수가 변경되었다면 Orca를 다시 시작하세요."
@@ -3229,9 +3160,6 @@
   },
   "auto.components.settings.token.source.control.integration.cards.60708f23da": {
     "ko": "환경 변수를 설정하세요."
-  },
-  "auto.components.settings.token.source.control.integration.cards.6154b02093": {
-    "ko": "Bitbucket 자격 증명이 구성되어 있지만 인증할 수 없습니다. 토큰과 저장소 권한을 확인하고, 환경 변수가 변경되었다면 Orca를 다시 시작하세요."
   },
   "auto.components.settings.token.source.control.integration.cards.6da9dfa5de": {
     "ko": "환경 변수를 설정하고, Orca가 원격에서 API URL을 추론할 수 없는 경우에만"
@@ -3620,30 +3548,6 @@
   "auto.components.source.control.SourceControlActionVariableChips.4bf6d88039": {
     "ko": "(비어 있음)"
   },
-  "auto.components.star.nag.StarNagToastHost.body": {
-    "ko": "Orca가 마음에 드신다면 GitHub 별표가 다른 개발자가 Orca를 발견하는 데 도움이 됩니다."
-  },
-  "auto.components.star.nag.StarNagToastHost.githubOpened": {
-    "ko": "GitHub 열림"
-  },
-  "auto.components.star.nag.StarNagToastHost.onboardingCompleted": {
-    "ko": "온보딩 완료!"
-  },
-  "auto.components.star.nag.StarNagToastHost.openGithub": {
-    "ko": "GitHub 열기"
-  },
-  "auto.components.star.nag.StarNagToastHost.opening": {
-    "ko": "여는 중…"
-  },
-  "auto.components.star.nag.StarNagToastHost.starOnGithub": {
-    "ko": "GitHub에서 별표 누르기"
-  },
-  "auto.components.star.nag.StarNagToastHost.starredThanks": {
-    "ko": "별표를 눌러주셔서 감사합니다!"
-  },
-  "auto.components.star.nag.StarNagToastHost.starring": {
-    "ko": "별표 누르는 중…"
-  },
   "auto.components.stats.ClaudeUsagePane.cfe2282ffa": {
     "ko": "알 수 없음"
   },
@@ -3991,9 +3895,6 @@
   },
   "auto.hooks.useSettingsNavigationMetadata.31e57d1c70": {
     "ko": "SSH를 통해 기존 머신의 파일, 터미널, Git, 워크스페이스를 사용합니다."
-  },
-  "auto.hooks.useSettingsNavigationMetadata.3d65d3f1b9": {
-    "ko": "Orca 및 코딩 에이전트의 모바일 에뮬레이터 지원을 구성합니다."
   },
   "auto.hooks.useSettingsNavigationMetadata.40d80bad8a": {
     "ko": "베타"
@@ -4379,9 +4280,6 @@
   "components.settings.terminal.clipboard.search.leading": {
     "ko": "선행"
   },
-  "auto.components.settings.ComputerUsePane.697005758f": {
-    "ko": "macOS '개인정보 보호 및 보안'을 열었습니다"
-  },
   "auto.components.settings.DeveloperPermissionsPane.6f011b9bf6": {
     "ko": "터미널 도구는 Orca의 macOS 개인정보 보호 환경 안에서 실행됩니다."
   },
@@ -4532,23 +4430,8 @@
   "auto.components.settings.AccountsPane.codexConfigSyncUnreadableSource": {
     "ko": "{{value0}} 파일을 읽을 수 없어 Codex가 마지막으로 동기화된 설정을 계속 사용하고 있습니다. 해당 파일의 권한을 확인하세요."
   },
-  "auto.components.settings.AccountsPane.d5267cce63": {
-    "ko": "). auth 쿠키로 워크스페이스 탐색은 계속 가능하지만, 사용량 조회에는 auth만으로 충분하지 않습니다. OpenCode Go 인증은 웹 기반이며 Windows와 WSL 터미널에서 공유됩니다."
-  },
-  "auto.components.settings.AccountsPane.37b4b4a3f7": {
-    "ko": "auth=…; __Host-console_session=…"
-  },
   "auto.components.settings.AccountsPane.codexLoginLinkOpen": {
     "ko": "열기"
-  },
-  "auto.components.settings.AccountsPane.a7b1e3c5d2": {
-    "ko": "저장된 키 삭제"
-  },
-  "auto.components.settings.AccountsPane.copySelectedConsoleCookie": {
-    "ko": "선택한 콘솔을 열고 로그인한 뒤 DevTools에서 Cookie 요청 헤더를 복사하세요(Network → 임의의 remains 요청 → Cookie)."
-  },
-  "auto.components.settings.AccountsPane.apiKeyInstructions": {
-    "ko": "MiniMax 콘솔 → API 키에서 API 키를 복사하세요. 저장된 API 키가 쿠키보다 우선합니다. 쿠키로 다시 전환하려면 저장된 키 삭제를 사용하세요."
   },
   "auto.components.settings.accounts.search.f8374c3151": {
     "ko": "MiniMax 사용량 추적을 설정합니다. 해외 또는 중국 엔드포인트를 선택한 다음, 세션 쿠키를 붙여넣거나 두 호스트 모두에서 작동하는 API 키를 저장하세요."
@@ -4567,69 +4450,6 @@
   },
   "auto.components.settings.accounts.search.zcodePlan.kw.rateLimit": {
     "ko": "속도 제한"
-  },
-  "auto.components.settings.GrokAccountsSection.e6dadc1e2b": {
-    "ko": "월간 사용량"
-  },
-  "auto.components.settings.GrokAccountsSection.b36fa2c908": {
-    "ko": "로그인되었습니다. Orca가 디스크에 저장된 Grok CLI 세션을 읽어옵니다."
-  },
-  "auto.components.settings.GrokAccountsSection.f08c41de73": {
-    "ko": "세션이 만료되었습니다. Orca가 실행 중인 컴퓨터에서 grok을 실행하고 시작될 때까지 기다리세요. 로그인 요청이 나오면 완료한 뒤 사용량 새로고침을 클릭하세요. 채팅 메시지는 보내지 않아도 됩니다."
-  },
-  "auto.components.settings.GrokAccountsSection.0bb18642b7": {
-    "ko": "사용량"
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.keySaved": {
-    "ko": "GLM Coding Plan API 키를 저장했습니다."
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.keySaveFailed": {
-    "ko": "GLM Coding Plan 자격 증명 업데이트에 실패했습니다."
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.title": {
-    "ko": "GLM Coding Plan"
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.subtitle": {
-    "ko": "상태 표시줄에서 Z.AI 또는 Zhipu(BigModel) GLM Coding Plan 사용량을 추적합니다. 여기에 요금제 API 키를 저장하면 ZCode CLI 설정이 필요하지 않습니다."
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.consoleLink": {
-    "ko": "API 키 받기"
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.usingCliHelp": {
-    "ko": "Orca는 이 컴퓨터의 ZCode CLI 자격 증명 저장소에서 선택한 Coding Plan을 읽습니다. 대신 여기에서 요금제를 연결하려면 아래에 API 키를 저장하세요."
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.notConfigured": {
-    "ko": "연결된 GLM Coding Plan 없음"
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.siteTitle": {
-    "ko": "요금제 사이트"
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.siteDescription": {
-    "ko": "Coding Plan이 속한 콘솔을 선택하세요. 국제 사이트는 Z.AI, 중국 본토 사이트는 Zhipu BigModel입니다."
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.keyPlaceholder": {
-    "ko": "GLM Coding Plan API 키를 붙여넣으세요"
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.forgetKey": {
-    "ko": "저장된 키 삭제"
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.keyHelp": {
-    "ko": "코딩 도구가 이 요금제에 사용하는 것과 같은 키입니다(예: ANTHROPIC_BASE_URL을 해당 사이트로 지정한 Claude Code). 위에서 사이트를 바꾸면 키를 받는 호스트도 바뀝니다."
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.usageTitle": {
-    "ko": "요금제 사용량"
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.usageDescription": {
-    "ko": "연결된 Coding Plan의 실시간 할당량 구간입니다. 상태 표시줄의 사용량 갱신 주기에 맞춰 새로고침됩니다."
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.hostOnly": {
-    "ko": "요금제 사이트와 API 키는 Orca를 실행 중인 컴퓨터의 데스크톱 앱에서 변경하세요."
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.detailsUnavailable": {
-    "ko": "요금제 자격 증명 세부 정보는 Orca를 실행 중인 컴퓨터에서만 볼 수 있습니다."
-  },
-  "auto.components.settings.ZcodePlanAccountsSection.resetIn": {
-    "ko": " — {{value0}} 후 초기화"
   },
   "accounts.antigravity.changed": {
     "ko": "agy 자체 계정이 변경되었습니다. agy를 시작하기 전에 저장된 계정을 다시 선택하세요."
@@ -4913,44 +4733,17 @@
   "auto.components.settings.orchestration.search.c34045764e": {
     "ko": "에이전트 오케스트레이션"
   },
-  "auto.components.settings.MobileEmulatorAgentControlRow.d94ca6a623": {
-    "ko": "에이전트가 모바일 에뮬레이터 제어를 포함하여 Orca CLI 명령을 사용할 수 있도록 합니다."
-  },
-  "auto.components.settings.MobileEmulatorAgentControlRow.ff4b7e65d6": {
-    "ko": "코딩 에이전트가 Orca CLI 명령을 사용하여 활성 모바일 에뮬레이터를 제어하도록 합니다."
-  },
   "auto.components.settings.MobileEmulatorAgentControlRow.2a674aa810": {
     "ko": "에이전트 모바일 에뮬레이터 제어"
   },
   "auto.components.settings.MobileEmulatorSettingsPane.f2f8d97bb6": {
     "ko": "에이전트 모바일 에뮬레이터 제어"
   },
-  "auto.components.settings.MobileEmulatorSettingsPane.f9af91ea26": {
-    "ko": "새 모바일 에뮬레이터 작업을 표시하고 에이전트가 활성 에뮬레이터에 연결할 수 있도록 합니다."
-  },
-  "auto.components.settings.MobileEmulatorSettingsPane.bc39d0f115": {
-    "ko": "Orca 및 코딩 에이전트에 대한 모바일 에뮬레이터 지원을 구성합니다."
-  },
   "auto.components.settings.MobileEmulatorSettingsPane.b2fd62ea75": {
     "ko": "새 에뮬레이터 탭 및 에이전트 연결 명령을 위한 기본 장치입니다. 자동 선택은 이미 실행 중인 장치를 선호합니다."
   },
-  "auto.components.settings.Settings.01f9d36292": {
-    "ko": "Orca 및 코딩 에이전트에 대한 모바일 에뮬레이터 지원을 구성합니다."
-  },
-  "auto.components.settings.mobile.emulator.search.f8b871d655": {
-    "ko": "에이전트 CLI"
-  },
   "auto.components.settings.mobile.emulator.search.ea3eac39bb": {
     "ko": "에이전트 CLI 제어"
-  },
-  "auto.components.settings.mobile.emulator.search.b8ddd13195": {
-    "ko": "에이전트 에뮬레이터"
-  },
-  "auto.components.settings.mobile.emulator.search.9595354cff": {
-    "ko": "Orca 및 코딩 에이전트에 대한 모바일 에뮬레이터 지원을 구성합니다."
-  },
-  "auto.components.settings.MobileEmulatorSdkStatus.b94ff260e6": {
-    "ko": "Android Studio 다운로드"
   },
   "auto.components.settings.BaseRefPicker.086ce7f369": {
     "ko": "기본 브랜치를 따르는 중({{value0}})"
@@ -5276,9 +5069,6 @@
   "auto.components.settings.linear.agent.skill.search.orcaLinear": {
     "ko": "orca-linear"
   },
-  "auto.components.settings.bitbucket.integration.card.accountUnknown": {
-    "ko": "Bitbucket Cloud"
-  },
   "auto.components.settings.UnsealedCredentialNotice.body": {
     "ko": "{{credential}}이(가) 암호화되지 않은 상태로 저장되어 있습니다. 이 시스템에는 Orca가 사용할 수 있는 OS 키링이 없습니다. 디스크나 디스크 백업을 읽을 수 있는 사람은 이 자격 증명도 읽을 수 있습니다. gnome-keyring 또는 kwallet을 설치하고 잠금 해제한 뒤 다시 저장해 암호화하세요."
   },
@@ -5407,9 +5197,6 @@
   },
   "auto.components.feature.wall.AiCommitPrSettingsCard.9ee54037a4": {
     "ko": "사용자 지정 명령"
-  },
-  "auto.components.settings.AccountsPane.316ca4e610": {
-    "ko": "저장된 쿠키 삭제"
   },
   "menu.appearance": {
     "ko": "모양"

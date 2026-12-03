@@ -10,9 +10,8 @@ import '../../db/attempt-outcome-projection'
 import { readWorkerPresence } from '../../db/worker-presence/worker-presence-store'
 import { WorkerBackgroundWaits } from './worker-background-waits'
 import { chatWaitsOnBackground } from './worker-background-wait-rows'
-import { SELF_WAKE_FALLBACK_MS, chatBackgroundExitWake } from './chat-worker-background-wake'
+import { SELF_WAKE_FALLBACK_MS } from './chat-worker-background-wake'
 import { BACKGROUND_WAKE_SENDER } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
-import { ACP_LAUNCH_SPECS } from '../../../../acp/launch/acp-launch-registry'
 import { observeWorker, reconsiderWorkerRest } from './worker-presence-report'
 import {
   formatOrcaSessionAddress,
@@ -420,22 +419,6 @@ describe('a worker waiting on its own background task', () => {
       expect(workerMail()).toEqual([
         { from: BACKGROUND_WAKE_SENDER, body: expect.stringContaining('gh pr checks 1 --watch') }
       ])
-    })
-
-    it('derives self-waking chat agents from runtime definitions, covering reactive ACP agents and Grok', () => {
-      const reactiveAcpAgents = ACP_LAUNCH_SPECS.filter((spec) => spec.dialect.reactiveWakeups).map(
-        (spec) => spec.agent
-      )
-      expect(reactiveAcpAgents).toEqual(
-        expect.arrayContaining(['antigravity', 'qwen-code', 'codebuddy'])
-      )
-      for (const agent of [...reactiveAcpAgents, 'grok']) {
-        expect(chatBackgroundExitWake(agent)).toBe('fallback')
-      }
-      expect(chatBackgroundExitWake('claude')).toBe('guaranteed')
-      expect(chatBackgroundExitWake('codex')).toBe('none')
-      expect(chatBackgroundExitWake('pi')).toBe('none')
-      expect(chatBackgroundExitWake('opencode')).toBe('fallback')
     })
 
     it('lets a reactive ACP chat worker take its own turn without sending a second Orca wake', () => {

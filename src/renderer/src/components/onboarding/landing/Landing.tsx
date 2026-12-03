@@ -69,14 +69,9 @@ function GitHubStarButton({
     }
     setState('starred')
     const ok = await window.api.gh.starOrca('landing')
-    if (!ok) {
-      if (mountedRef.current) {
-        setState('web-fallback')
-      }
-      return
+    if (!ok && mountedRef.current) {
+      setState('web-fallback')
     }
-    // Starring anywhere must complete the nag so later thresholds cannot prompt again.
-    await window.api.starNag.complete()
   }
 
   if (state === 'hidden' || (state === 'starred' && hasRepos)) {

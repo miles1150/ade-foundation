@@ -1,9 +1,6 @@
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { dshSessionIdFromFilePath } from '../../../../shared/dsh-session-log'
-import {
-  decodeDshTranscriptEvent,
-  isSupportedDshSessionVersion
-} from '../../../dsh/dsh-session-transcript'
+import { decodeDshTranscriptEvent, isSupportedDshSessionVersion } from './dsh-session-transcript'
 import { WslTranscriptFsError } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-error'
 import {
   accumulatorSessionIdentity,

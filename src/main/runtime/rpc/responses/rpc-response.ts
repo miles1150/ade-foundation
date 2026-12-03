@@ -26,8 +26,6 @@ import { BOTS_DISABLED_CODE } from '../../../../shared/bots-switch'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES } from '../../../../shared/orchestration/orchestration-session-caller-codes'
 import { ORCHESTRATION_FEDERATION_ERROR_CODES } from '../../../../shared/orchestration/orchestration-federation-error-codes'
 import { RETRY_NOT_REPLAYABLE_CODE } from '../../../../shared/orchestration/orchestration-retry-request-id'
-import { computerUseErrorRecoveryData } from '../../../../shared/computer/computer-use-error-recovery'
-import { COMPUTER_ERROR_CODES } from '../../../../shared/computer/computer-use-runtime-types'
 import { TerminalSplitOutcomeError } from '../../../../shared/workspace-layout/terminal-topology/terminal-split-outcome'
 import { WslHostWindowsDriveRefusalError } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
 import { wslDistroHoldRpcFailure } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
@@ -82,7 +80,6 @@ export function errorResponse(
   }
 }
 
-const COMPUTER_PASSTHROUGH_CODES: ReadonlySet<string> = new Set(Object.values(COMPUTER_ERROR_CODES))
 const LINEAR_PASSTHROUGH_CODES: ReadonlySet<string> = new Set(LINEAR_ERROR_CODES)
 const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   ...CONNECTOR_ACT_ERROR_CODES,
@@ -218,17 +215,6 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
     error instanceof Error &&
     'code' in error &&
     typeof (error as { code: unknown }).code === 'string' &&
-    COMPUTER_PASSTHROUGH_CODES.has((error as { code: string }).code)
-  ) {
-    const code = (error as { code: string }).code
-    const recovery = computerUseErrorRecoveryData(code, message)
-    const own = orchestrationErrorData(error)
-    return errorResponse(id, meta, code, message, own ? { ...recovery, ...own } : recovery)
-  }
-  if (
-    error instanceof Error &&
-    'code' in error &&
-    typeof (error as { code: unknown }).code === 'string' &&
     (error as { code: string }).code.startsWith('LINEAGE_')
   ) {
     return errorResponse(
@@ -313,16 +299,4 @@ function agentSessionRefusalErrorResponse(
     code,
     { refusal: agentSessionRefusalReference(error.refusal) }
   )
-}
-
-// EmulatorError.code likewise uses its own namespace rather than generic runtime_error.
-export function mapEmulatorError(id: string, meta: RpcEnvelopeMeta, error: unknown): RpcFailure {
-  if (
-    error instanceof Error &&
-    'code' in error &&
-    typeof (error as { code: unknown }).code === 'string'
-  ) {
-    return errorResponse(id, meta, (error as { code: string }).code, error.message)
-  }
-  return mapRuntimeError(id, meta, error)
 }

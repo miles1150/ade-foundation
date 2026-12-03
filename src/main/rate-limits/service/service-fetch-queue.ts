@@ -70,9 +70,7 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
       }
       return
     }
-    return this.runFetchQueue((signal) =>
-      this.runFetchGrokOnlyCycle(signal, { force: options?.force ?? false })
-    )
+    return this.runFetchQueue(() => this.runFetchGrokOnlyCycle())
   }
 
   protected async fetchCursorOnly(options?: { force?: boolean }): Promise<void> {
@@ -83,9 +81,7 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
       }
       return
     }
-    return this.runFetchQueue((signal) =>
-      this.runFetchCursorOnlyCycle(signal, { force: options?.force ?? false })
-    )
+    return this.runFetchQueue(() => this.runFetchCursorOnlyCycle())
   }
 
   protected async fetchCopilotOnly(options?: { force?: boolean }): Promise<void> {
@@ -96,9 +92,7 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
       }
       return
     }
-    return this.runFetchQueue((signal) =>
-      this.runFetchCopilotOnlyCycle(signal, { force: options?.force ?? false })
-    )
+    return this.runFetchQueue(() => this.runFetchCopilotOnlyCycle())
   }
 
   protected async fetchOpenCodeGoOnly(options?: { force?: boolean }): Promise<void> {
@@ -109,9 +103,7 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
       }
       return
     }
-    return this.runFetchQueue((signal) =>
-      this.runFetchOpenCodeGoOnlyCycle(signal, { force: options?.force ?? false })
-    )
+    return this.runFetchQueue(() => this.runFetchOpenCodeGoOnlyCycle())
   }
 
   protected async fetchZcodeOnly(options?: { force?: boolean }): Promise<void> {
@@ -122,9 +114,7 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
       }
       return
     }
-    return this.runFetchQueue((signal) =>
-      this.runFetchZcodeOnlyCycle(signal, { force: options?.force ?? false })
-    )
+    return this.runFetchQueue(() => this.runFetchZcodeOnlyCycle())
   }
 
   protected async fetchDeepSeekOnly(options?: { force?: boolean }): Promise<void> {
@@ -244,23 +234,23 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplici
     }
     if (this.grokOnlyFetchQueued) {
       this.grokOnlyFetchQueued = false
-      return (signal) => this.runFetchGrokOnlyCycle(signal, { force: true })
+      return () => this.runFetchGrokOnlyCycle()
     }
     if (this.cursorOnlyFetchQueued) {
       this.cursorOnlyFetchQueued = false
-      return (signal) => this.runFetchCursorOnlyCycle(signal, { force: true })
+      return () => this.runFetchCursorOnlyCycle()
     }
     if (this.copilotOnlyFetchQueued) {
       this.copilotOnlyFetchQueued = false
-      return (signal) => this.runFetchCopilotOnlyCycle(signal, { force: true })
+      return () => this.runFetchCopilotOnlyCycle()
     }
     if (this.openCodeGoOnlyFetchQueued) {
       this.openCodeGoOnlyFetchQueued = false
-      return (signal) => this.runFetchOpenCodeGoOnlyCycle(signal, { force: true })
+      return () => this.runFetchOpenCodeGoOnlyCycle()
     }
     if (this.zcodeOnlyFetchQueued) {
       this.zcodeOnlyFetchQueued = false
-      return (signal) => this.runFetchZcodeOnlyCycle(signal, { force: true })
+      return () => this.runFetchZcodeOnlyCycle()
     }
     if (this.deepseekOnlyFetchQueued) {
       this.deepseekOnlyFetchQueued = false

@@ -11,14 +11,14 @@ import {
 } from '../../shared/ai-vault/contracts/ai-vault-session-handoff'
 import { formatWorkerTranscriptMessage } from '../../shared/native-chat/transcript/worker-transcript-text'
 import { isWslUncPath, toLinuxPath } from '../../shared/file-access/wsl-paths'
-import { readOpenCodeNativeChatTranscriptFull } from '../native-chat/transcript-history/opencode/transcript-opencode'
+import { readOpenCodeNativeChatTranscriptFull } from './scanners/opencode/transcript/transcript-opencode'
 import { writeAgentSessionContextSnapshot } from '../native-chat/conversation-context/agent-session-context-snapshots'
 import { wakeNativeChatTranscriptDistro } from '../native-chat/transcript-discovery/native-chat-open-wake'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import { wslDistroForPath } from '../wsl/filesystem/wsl-unc-access-gate'
 import { getAiVaultWslScanHomeDirs } from './discovery/ai-vault-scan-roots'
 import { openCodeWslPath } from './scanners/opencode/reader-transport/session-scanner-opencode-wsl-client'
-import { configureOpenCodeTranscriptWslReaders } from '../native-chat/transcript-history/opencode/transcript-opencode-database'
+import { configureOpenCodeTranscriptWslReaders } from './scanners/opencode/transcript/transcript-opencode-database'
 
 type DatabaseRow = { dbPath: string; sessionId: string }
 

@@ -25,9 +25,9 @@ import {
   parseOpenCode2MessageRow
 } from './session-scanner-opencode2-message'
 import SyncDatabase from '../../../sqlite/sync-database'
-import { columnExists, tableExists } from '../../../opencode-usage/schema-helpers'
-import { withOpenCode2SessionParts } from '../../../native-chat/transcript-history/opencode/opencode2-session-parts'
-import { OPENCODE_TRANSCRIPT_MAX_ROW_BYTES } from '../../../native-chat/transcript-history/opencode/transcript-opencode-part-blocks'
+import { columnExists, tableExists } from '../../../sqlite/schema-inspection'
+import { withOpenCode2SessionParts } from '../opencode/transcript/opencode2-session-parts'
+import { OPENCODE_TRANSCRIPT_MAX_ROW_BYTES } from '../opencode/transcript/transcript-opencode-part-blocks'
 import type {
   TranscriptMessage,
   TranscriptMessageSink

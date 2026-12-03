@@ -5,8 +5,6 @@ import type {
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { NetworkProxySettings } from '../../../shared/network/network-proxy'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
-import type { GrokAuthReadResult } from '../providers/grok/grok-auth'
-import type { OpenCodeGoApiKeyResolution } from '../providers/opencode-go/opencode-go-api-key-source'
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import {
   settleSiblingProviderFetch,
@@ -80,31 +78,6 @@ export function applyOpenCodeGoApiKeyErrorFallback(
   }
 }
 
-function makeMiniMaxCredentialError(message: string): ProviderRateLimits {
-  return {
-    provider: 'minimax',
-    session: null,
-    weekly: null,
-    updatedAt: Date.now(),
-    error: message,
-    status: 'error',
-    usageMetadata: { failureKind: 'keychain-unavailable', source: 'web' }
-  }
-}
-
-function makeZcodePlanCredentialError(message: string): ProviderRateLimits {
-  return {
-    provider: 'zcode',
-    session: null,
-    weekly: null,
-    monthly: null,
-    updatedAt: Date.now(),
-    error: message,
-    status: 'error',
-    usageMetadata: { failureKind: 'keychain-unavailable', source: 'web' }
-  }
-}
-
 export type StartFullCycleProviderFetchesArgs = {
   force?: boolean
   previousState: InternalRateLimitState
@@ -126,12 +99,10 @@ export type StartFullCycleProviderFetchesArgs = {
   openCodeGoApiKey: string
   openCodeGoCookie: string
   openCodeGoWorkspaceIdOverride: string
-  onOpenCodeGoApiKeyResolved: (resolution: OpenCodeGoApiKeyResolution) => void
   fetchKimi: () => Promise<ProviderRateLimits>
   miniMaxDisabled: boolean
   miniMaxConfigResult: MiniMaxResolvedConfig
   grokDisabled: boolean
-  grokAuthReadResult: GrokAuthReadResult | null
   cursorDisabled: boolean
   onCursorAuthConfigured: (configured: boolean) => void
   zcodeSkipped: boolean
@@ -162,61 +133,15 @@ export function startFullCycleProviderFetches(
   // Bind each provider's pre-captured cycle signal before dynamic imports so mid-import disables abort.
   const boundSignal = (provider: GatedUsageProvider): AbortSignal =>
     AbortSignal.any([cycleSignal, providerSignals[provider]])
-  const cursorSignal = boundSignal('cursor')
-  const zcodeSignal = boundSignal('zcode')
-  const grokSignal = boundSignal('grok')
   const codexSignal = boundSignal('codex')
-  const opencodeSignal = boundSignal('opencode-go')
-  const miniMaxSignal = boundSignal('minimax')
-
-  // Async Keychain/worker DB reads must not delay other providers.
   const cursorResultPromise = settleSiblingProviderFetch(
-    args.cursorDisabled
-      ? Promise.resolve(providerDisabledUsageSnapshot('cursor'))
-      : Promise.all([
-          import('../providers/cursor/cursor-auth'),
-          import('../providers/cursor/cursor-fetcher')
-        ]).then(async ([{ readCursorAuthSession }, { fetchCursorRateLimits }]) => {
-          if (cursorSignal.aborted) {
-            return providerDisabledUsageSnapshot('cursor')
-          }
-          const authReadResult = await readCursorAuthSession({
-            retryLinuxKeyringError: args.force === true
-          })
-          if (cursorSignal.aborted) {
-            return providerDisabledUsageSnapshot('cursor')
-          }
-          args.onCursorAuthConfigured(authReadResult.status === 'ok')
-          return fetchCursorRateLimits({ signal: cursorSignal, authReadResult })
-        })
+    Promise.resolve(providerDisabledUsageSnapshot('cursor'))
   )
-
   const zcodeResultPromise = settleSiblingProviderFetch(
-    args.zcodeSkipped
-      ? Promise.resolve(providerDisabledUsageSnapshot('zcode'))
-      : args.zcodePlanConfigResult.error
-        ? Promise.resolve(makeZcodePlanCredentialError(args.zcodePlanConfigResult.error))
-        : import('../providers/zcode/zcode-usage-fetcher').then(({ fetchZcodeRateLimits }) =>
-            zcodeSignal.aborted
-              ? providerDisabledUsageSnapshot('zcode')
-              : fetchZcodeRateLimits({
-                  signal: zcodeSignal,
-                  planCredential: args.zcodePlanCredential
-                })
-          )
+    Promise.resolve(providerDisabledUsageSnapshot('zcode'))
   )
-
   const grokResultPromise = settleSiblingProviderFetch(
-    args.grokDisabled
-      ? Promise.resolve(providerDisabledUsageSnapshot('grok'))
-      : import('../providers/grok/grok-fetcher').then(({ fetchGrokRateLimits }) =>
-          grokSignal.aborted
-            ? providerDisabledUsageSnapshot('grok')
-            : fetchGrokRateLimits({
-                signal: grokSignal,
-                authReadResult: args.grokAuthReadResult ?? undefined
-              })
-        )
+    Promise.resolve(providerDisabledUsageSnapshot('grok'))
   )
 
   const resultsPromise = Promise.allSettled([
@@ -257,39 +182,9 @@ export function startFullCycleProviderFetches(
                 signal: codexSignal
               })
         )),
-    args.opencodeSkipped
-      ? Promise.resolve(providerDisabledUsageSnapshot('opencode-go'))
-      : import('../providers/opencode-go/opencode-go-usage-source-selection').then(
-          ({ fetchOpenCodeGoUsage }) =>
-            opencodeSignal.aborted
-              ? providerDisabledUsageSnapshot('opencode-go')
-              : fetchOpenCodeGoUsage({
-                  settingsApiKey: args.openCodeGoApiKey,
-                  onApiKeyResolved: args.onOpenCodeGoApiKeyResolved,
-                  cookie: args.openCodeGoCookie,
-                  force: args.force,
-                  workspaceIdOverride: args.openCodeGoWorkspaceIdOverride || undefined,
-                  networkProxySettings: args.networkProxySettings,
-                  signal: opencodeSignal
-                })
-        ),
-    args.fetchKimi(),
-    args.miniMaxDisabled
-      ? Promise.resolve(providerDisabledUsageSnapshot('minimax'))
-      : args.miniMaxConfigResult.error
-        ? Promise.resolve(makeMiniMaxCredentialError(args.miniMaxConfigResult.error))
-        : import('../providers/minimax/minimax-fetcher').then(({ fetchMiniMaxRateLimits }) =>
-            miniMaxSignal.aborted
-              ? providerDisabledUsageSnapshot('minimax')
-              : fetchMiniMaxRateLimits({
-                  cookie: args.miniMaxConfigResult.config.sessionCookie,
-                  groupId: args.miniMaxConfigResult.config.groupId,
-                  models: args.miniMaxConfigResult.config.models,
-                  endpointMode: args.miniMaxConfigResult.config.endpoint,
-                  apiKey: args.miniMaxConfigResult.config.apiKey,
-                  signal: miniMaxSignal
-                })
-          )
+    Promise.resolve(providerDisabledUsageSnapshot('opencode-go')),
+    Promise.resolve(providerDisabledUsageSnapshot('kimi')),
+    Promise.resolve(providerDisabledUsageSnapshot('minimax'))
   ])
 
   return {

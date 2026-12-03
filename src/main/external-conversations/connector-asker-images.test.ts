@@ -1,9 +1,6 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { rm } from 'node:fs/promises'
 import { afterEach, expect, it } from 'vitest'
 import type { ConnectorAsker } from '../../shared/connectors/connector-cloud-contract'
-import { PI_UNSHRUNK_IMAGE_LIMITS, preparePiRpcPrompt } from '../pi/rpc/prompts/rpc-prompt'
 import { connectorAskerImages, imageExtension } from './connector-asker-images'
 
 const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00])
@@ -87,66 +84,4 @@ it('rejects non-RIFF WEBP and truncated GIF signatures that Pi rejects', () => {
   const fakeGif = Buffer.from('GIF8xx')
   expect(imageExtension(fakeWebp)).toBeNull()
   expect(imageExtension(fakeGif)).toBeNull()
-})
-
-it('keeps auto-attached Pi images within Pi unshrunk limits so preparePiRpcPrompt accepts the turn', async () => {
-  dir = await mkdtemp(join(tmpdir(), 'orca-asker-images-'))
-  const halfTotal = Math.floor(PI_UNSHRUNK_IMAGE_LIMITS.image - 1024)
-  const bigPng = Buffer.alloc(halfTotal)
-  PNG_BYTES.copy(bigPng)
-  const overPerImage = Buffer.alloc(PI_UNSHRUNK_IMAGE_LIMITS.image + 1024)
-  PNG_BYTES.copy(overPerImage)
-
-  const fetchImages = connectorAskerImages({
-    read: async ({ fileId }) => ({
-      ok: true,
-      value: {
-        ok: true,
-        result: {
-          download: {
-            name: `${fileId}.png`,
-            url: `https://files.test/${fileId}`,
-            ticket: 't'
-          }
-        }
-      }
-    }),
-    store: async (name, bytes) => {
-      const target = join(dir!, name)
-      await writeFile(target, bytes)
-      return target
-    },
-    fetch: streamFetch({
-      'https://files.test/F1': overPerImage,
-      'https://files.test/F2': bigPng,
-      'https://files.test/F3': bigPng,
-      'https://files.test/F4': PNG_BYTES
-    })
-  })
-
-  const paths = await fetchImages({
-    botId: 'bot-1',
-    conversation: CONVERSATION,
-    asker: asker(
-      'check these\n[image: huge.png, file F1]\n[image: a.png, file F2]\n[image: b.png, file F3]\n[image: c.png, file F4]',
-      'slack:T1:C1:1.0'
-    ),
-    agent: 'pi',
-    signal: new AbortController().signal
-  })
-
-  // F1 exceeds per-image limit; F3 would exceed total unshrunk limit; F2 + F4 fit.
-  expect(paths).toEqual([join(dir, 'F2.png'), join(dir, 'F4.png')])
-  const prompt = await preparePiRpcPrompt(
-    {
-      kind: 'message',
-      role: 'user',
-      blocks: [
-        { type: 'text', text: 'check these' },
-        ...paths.map((path) => ({ type: 'image-ref' as const, path }))
-      ]
-    },
-    false
-  )
-  expect(prompt.images).toHaveLength(2)
 })

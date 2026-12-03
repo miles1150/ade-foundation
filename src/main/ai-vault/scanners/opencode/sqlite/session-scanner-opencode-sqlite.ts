@@ -22,7 +22,7 @@ import { normalizeTitleText } from '../../../parsing/session-scanner-text-normal
 import { zcodeVisibleMessageFilter } from '../../zcode/session-scanner-zcode-visibility'
 import { zcodeTranscriptOrder } from '../../zcode/session-scanner-zcode-order'
 import type SyncDatabase from '../../../../sqlite/sync-database'
-import { columnExists, tableExists } from '../../../../opencode-usage/schema-helpers'
+import { columnExists, tableExists } from '../../../../sqlite/schema-inspection'
 
 const OPENCODE_SQLITE_PREVIEW_LIMIT = 5
 // Bound previews to recent messages to avoid scanning large historical tool blobs; worker timeout caps residual work.

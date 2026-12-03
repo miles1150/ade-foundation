@@ -127,5 +127,4 @@ export type AccountsPaneSectionModel = {
   codexAccountUsage: ObservedAccountUsage
   setRemoveCodexTarget: Dispatch<SetStateAction<RemoveAccountTarget | null>>
   runCodexAccountAction: CodexAccountActionRunner
-  recordOpenCodeSettingEdit: (field: 'cookie' | 'workspaceId' | 'apiKey') => void
 }

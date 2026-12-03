@@ -4,7 +4,7 @@ import {
   preferPlainRolloutTwin,
   rolloutTwinPath
 } from '../../codex/history/rollouts/codex-rollout-compressed-twin'
-import { findCopilotSessionTranscript } from '../../copilot/copilot-transcript-import'
+import { findCopilotSessionTranscript } from './copilot-transcript-import'
 import { findGrokChatHistoryBySessionId } from '../../../shared/agent-hook-listener/providers/grok/grok-session-paths'
 import { findGrokAgentHostTranscriptBySessionId } from '../../../shared/agent-hook-listener/providers/grok/grok-agent-host-paths'
 import { findClaudeSessionFile } from './session-file-resolver-claude-probe'

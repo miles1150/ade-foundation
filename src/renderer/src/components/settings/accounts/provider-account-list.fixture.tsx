@@ -188,8 +188,7 @@ function ProviderAccountsFixture({
       } else if (action.startsWith('select:')) {
         setActiveId(action.slice('select:'.length))
       }
-    },
-    recordOpenCodeSettingEdit: () => {}
+    }
   }
 
   return (
@@ -303,8 +302,7 @@ function ScopeSwitchFixture(): React.JSX.Element {
     claudeAccountUsage: new Map(),
     codexAccountUsage: new Map(),
     setRemoveCodexTarget: () => {},
-    runCodexAccountAction: async () => {},
-    recordOpenCodeSettingEdit: () => {}
+    runCodexAccountAction: async () => {}
   }
 
   return (
