@@ -1,50 +1,40 @@
-# Repro harness: watcher.node main-process crash (issue #7547)
+<a id="repro-harness-watchernode-main-process-crash-issue-7547"></a>
 
-Manual, Windows-focused harness for the `@parcel/watcher` native crash class
-(`0xc0000409` fail-fast / `0xc0000005` AV in `watcher.node`; same family as
-macOS #5377 and Linux #6635). Not run in CI — it deliberately crashes
-processes and hammers the filesystem.
+# watcher.node 主进程崩溃复现工具（议题 #7547）
 
-All watched/churned directories live under `os.tmpdir()`, never the repo.
+这是一套主要面向 Windows 的手动测试工具，用于复现 `@parcel/watcher` 原生崩溃（`watcher.node` 中的 `0xc0000409` 快速失败或 `0xc0000005` 访问冲突，与 macOS #5377 和 Linux #6635 同属一类）。它会刻意让进程崩溃，并对文件系统施加高负载，因此不在 CI 中运行。
 
-## Reproduce the bug (in-process watcher, pre-fix architecture)
+所有监听目录和高频操作目录都置于 `os.tmpdir()` 下，仓库目录不参与测试。
+
+<a id="reproduce-the-bug-in-process-watcher-pre-fix-architecture"></a>
+
+## 复现缺陷（修复前在进程内运行监听器）
 
 ```
 node tests/tools/repro-watcher-crash-7547/run.cjs delete-root 3 15000
 ```
 
-Spawns `child.cjs`, which uses `@parcel/watcher` **in-process** the way
-`filesystem-watcher.ts` did before the fix. Scenarios (arg 1):
+启动 `child.cjs`，按 `filesystem-watcher.ts` 修复前的方式，在**同一进程**中使用 `@parcel/watcher`。首个参数用于选择场景：
 
-- `delete-root` — subscribe to worktree-like dirs, churn files, delete the
-  watched root mid-churn, unsubscribe (worktree deletion during agent writes).
-  Crashes in seconds on Windows.
-- `unsub-churn` — rapid subscribe/unsubscribe cycles against live churn.
-  Also crashes: the trigger is `unsubscribe()` racing active event delivery
-  (`CancelIo` from the wrong thread leaves a pending `ReadDirectoryChangesW`
-  completion pointing at a freed `Subscription`).
-- `worker-mix` — worker_threads sharing the process-global native `Watcher`.
-- `del-nounsub` / `del-nochurn` / `del-1lane` — minimisation variants
-  (deletion without unsubscribe does NOT crash; unsubscribe is the trigger).
-- `overflow`, `mixed`.
+- `delete-root`：订阅类似 Worktree 的目录，反复改动其中的文件，在操作仍进行时删除监听的根目录，再取消订阅。模拟代理写入期间删除 Worktree，在 Windows 上几秒内就会崩溃。
+- `unsub-churn`：对仍在反复改动的目录快速循环订阅、取消订阅。也会崩溃，触发条件是 `unsubscribe()` 与正在投递的事件发生竞态（在错误线程上调用 `CancelIo` 后，仍有一个待完成的 `ReadDirectoryChangesW` 操作指向已释放的 `Subscription`）。
+- `worker-mix`：多个 worker_threads 共享进程级全局原生 `Watcher`。
+- `del-nounsub` / `del-nochurn` / `del-1lane`：用于缩小复现范围的几种变体。只删除目录而不取消订阅不会崩溃，触发点是取消订阅。
+- `overflow`、`mixed`。
 
-A native crash surfaces as the child's exit code (`0xC0000409` = 3221226505,
-`0xC0000005` = 3221225477) and the runner stops.
+原生崩溃通过子进程的退出码体现（`0xC0000409` = 3221226505，`0xC0000005` = 3221225477），运行器随即停止。
 
-## Verify the fix (out-of-process watcher)
+<a id="verify-the-fix-out-of-process-watcher"></a>
 
-Build first so the forked entry exists, then run from the repo root:
+## 验证修复（监听器运行于独立进程）
+
+先构建，确保用于 fork 的入口文件存在，再从仓库根目录运行：
 
 ```
 npx electron-vite build
 node tests/tools/repro-watcher-crash-7547/fixed-child.cjs 15000
 ```
 
-`fixed-child.cjs` esbuild-bundles the real `src/main/ipc/filesystem/watcher-process/parcel-watcher-process.ts`
-client and runs the same `delete-root` + `unsub-churn` load through the forked
-`out/main/parcel-watcher-process-entry.js`. Expected output: contained watcher
-process crashes (counted, recovered by respawn+resubscribe, surfaced through
-`onInterruption`), a final health check that sees live events, and exit 0.
+`fixed-child.cjs` 使用 esbuild 打包实际的 `src/main/ipc/filesystem/watcher-process/parcel-watcher-process.ts` 客户端，通过 fork 启动的 `out/main/parcel-watcher-process-entry.js` 施加同样的 `delete-root` 和 `unsub-churn` 负载。预期结果是崩溃只发生在监听进程，按次数记录，通过重启和重新订阅恢复，并经由 `onInterruption` 报告。最终的健康检查应收到实时事件，退出码应为 0。
 
-Exit codes: 0 pass · 5 watcher not functional at end · 6 in-process fallback
-used (isolation not exercised) · 7 watchdog · 8 premature exit.
+退出码含义：0 通过，5 结束时监听器不可用，6 回退到进程内监听（未验证隔离），7 触发监测超时，8 提前退出。

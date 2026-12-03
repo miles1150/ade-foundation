@@ -1,35 +1,21 @@
-# win-update-e2e — packaged NSIS update proof harness
+<a id="win-update-e2e--packaged-nsis-update-proof-harness"></a>
 
-**Windows only.** Given two Orca Windows installers (version N and N+1), this
-harness performs a real silent update and proves, with machine-checkable
-assertions, what happens to the terminal **daemon** and its **sessions** across
-the update — and whether any console/terminal window flashes.
+# win-update-e2e — 验证打包版的 NSIS 更新
 
-> **Companion harness:** proving the daemon survives a **crash** of the main
-> process (GitHub #7742), rather than an update, lives in
-> [`tests/tools/win-crash-survival-e2e`](../win-crash-survival-e2e/README.md). It reuses
-> the shared modules in this directory (app driver, daemon discovery, PowerShell
-> runner, platform guard, table renderer).
+**仅支持 Windows。** 提供两个 Orca Windows 安装包（版本 N 和 N+1）后，工具会执行一次真实的静默更新，用机器可校验的断言验证更新前后终端 **Daemon** 和其托管**会话**的状态，并检查是否有控制台或终端窗口闪现。
 
-Source checks alone cannot establish what an installed Windows update does to
-live terminals. This harness checks the packaged artifacts with independent
-instruments:
+> **配套工具。** [`tests/tools/win-crash-survival-e2e`](../win-crash-survival-e2e/README.md) 验证主进程**崩溃**后 Daemon 是否存活（GitHub #7742）。它复用本目录的共享模块，包括应用驱动、Daemon 查找、PowerShell 运行器、平台检查和表格渲染。
 
-- **Window visibility is measured by window enumeration + owner/canary
-  attribution — never by conhost command-line heuristics.** See the native
-  enumeration in `window-enum.ps1`.
-- **Interactivity is proven by execution, not by result-shape.** Typed commands
-  write sentinel **files**; the harness checks the files. A command that "runs
-  and returns correct output" but flashes a window is still caught, because the
-  window watch runs independently.
-- **The daemon is identified by command-line marker, never by exe name.** With
-  `ELECTRON_RUN_AS_NODE` the daemon image is `Orca.exe`; a relocated
-  host may be a differently-named copied binary. See `daemon-processes.mjs`.
-- **Each run uses an isolated userData dir** so its daemon's socket/token path
-  is unique and never collides with the many other daemons a dev box or CI
-  runner can host.
+仅检查源码无法确定 Windows 中已安装的应用更新时会如何影响运行中的终端。此测试工具对打包产物使用独立探针进行验证：
 
-## Usage
+- **通过枚举窗口并核对归属和标记来判断窗口是否可见。** conhost 的命令行无法提供这一证据。原生枚举代码见 `window-enum.ps1`。
+- **通过实际执行命令来验证交互。** 工具输入命令并写入标记**文件**，随后检查文件。即使命令运行成功并返回正确输出，只要发生窗口闪现，独立的窗口监测仍会发现。
+- **按命令行标记识别 Daemon。** 通过 `ELECTRON_RUN_AS_NODE` 运行时，Daemon 的进程映像是 `Orca.exe`，迁移后的宿主可能是另一名称的二进制文件副本，因此不能按 exe 名称查找。见 `daemon-processes.mjs`。
+- **每次运行都使用独立的 userData 目录**，确保其 Daemon 的套接字和令牌路径唯一，不与开发机或 CI 运行器上的其他 Daemon 冲突。
+
+<a id="usage"></a>
+
+## 用法
 
 ```
 pnpm win-update-e2e --from <setup.exe> --to <setup.exe> --expect <profile>
@@ -37,110 +23,65 @@ pnpm win-update-e2e --from <setup.exe> --to <setup.exe> --expect <profile>
 pnpm win-update-e2e --from-release v1.4.124-rc.9 --to-release v1.4.125-rc.1 --expect cold-restore
 ```
 
-Or directly: `node tests/tools/win-update-e2e/run.mjs --from ... --to ... --expect ...`
+也可以直接运行 `node tests/tools/win-update-e2e/run.mjs --from ... --to ... --expect ...`。
 
-### Flags
+<a id="flags"></a>
 
-| Flag                                          | Meaning                                                     |
-| --------------------------------------------- | ----------------------------------------------------------- |
-| `--from <path>` / `--to <path>`               | Local `orca-windows-setup.exe` for base (N) / update (N+1)  |
-| `--from-release <tag>` / `--to-release <tag>` | Download the setup asset from a GitHub release tag via `gh` |
-| `--expect cold-restore \| survival`           | Assertion profile (required)                                |
-| `--install-dir <path>`                        | Isolated-install mode (see below) — install into `<path>`   |
-| `--asset-pattern <glob>`                      | gh asset glob (default `*windows-setup.exe`)                |
-| `--soak-seconds <n>`                          | Post-relaunch window-watch soak (default `180`)             |
-| `--keep-install`                              | Skip teardown/uninstall for debugging (ignored in isolated) |
+### 参数
 
-### Profiles
+| 参数 | 含义 |
+| --- | --- |
+| `--from <path>` / `--to <path>` | 基础版本 N 和更新版本 N+1 对应的本地 `orca-windows-setup.exe` |
+| `--from-release <tag>` / `--to-release <tag>` | 用 `gh` 从指定 GitHub 发行版标签下载安装包 |
+| `--expect cold-restore \| survival` | 必填，选择断言方案 |
+| `--install-dir <path>` | 隔离安装模式（见下文），安装到 `<path>` |
+| `--asset-pattern <glob>` | gh 下载资源的通配模式，默认 `*windows-setup.exe` |
+| `--soak-seconds <n>` | 重启后继续监测窗口的时长，默认 `180` 秒 |
+| `--keep-install` | 调试时跳过清理或卸载，隔离安装模式忽略此参数 |
 
-- **`cold-restore`** — the installer's path sweep kills the in-dir daemon, so:
-  old daemon PID is **dead**, a **fresh** daemon exists, a new terminal is
-  interactive, and **zero** unexpected console/terminal windows appear.
-- **`survival`** — daemon PID **unchanged** across the update, marker process
-  **still alive**, the pre-update session still interactive (typed input
-  echoes, Ctrl+C interrupts), and **zero** unexpected windows.
+<a id="profiles"></a>
 
-Pick the profile that matches the base/update pair under test (e.g. `--expect survival`).
+### 断言方案
 
-## Safety
+- **`cold-restore`**：安装器按路径清理进程时会终止安装目录内的 Daemon。预期旧 Daemon PID 已**退出**，有一个**新** Daemon 在运行，新建终端能够交互，且没有出现任何意外的控制台或终端窗口。
+- **`survival`**：更新前后 Daemon PID **不变**，标记进程**仍存活**，更新前的会话仍可交互（能回显输入、能用 Ctrl+C 中断），且没有出现任何意外窗口。
 
-This harness installs, overwrites, and can uninstall a real app. These guards
-protect a developer's machine; a clean CI/VM is unaffected by them:
+根据被测的基础版本和更新版本组合选择对应方案，例如 `--expect survival`。
 
-- **Pre-existing app process → hard refusal.** If an Orca _app_ process (not a
-  daemon) is already running, the run aborts and prints the offending PIDs. The
-  harness never kills a process it did not start.
-- **Pre-existing install → refusal unless `--allow-existing-install`.** If an
-  Orca install already exists under `%LOCALAPPDATA%\Programs`, the run refuses,
-  because installing N then N+1 would silently overwrite that build and leave
-  the `--to` version behind. Pass `--allow-existing-install` to proceed anyway.
-- **Registered per-user install + `--install-dir` → hard refusal.** See
-  [Isolated install mode](#isolated-install-mode).
+<a id="safety"></a>
 
-Uninstall behavior at teardown follows ownership:
+## 安全事项
 
-- **No pre-existing install** (harness fully owns it): teardown silently
-  uninstalls, unless `--keep-install`.
-- **`--allow-existing-install` was used** (an install existed first): teardown
-  does **not** uninstall — removing a build the harness did not place would be
-  wrong. It prints a prominent note that the machine now has the `--to` version
-  and the prior build was not restored.
+此工具会安装、覆盖并可能卸载实际应用。以下检查用于保护开发机，对没有既有安装的 CI 或虚拟机不产生影响：
 
-## Isolated install mode
+- **已有应用进程运行时直接拒绝。** 如果已有 Orca 应用进程正在运行（Daemon 除外），工具会中止并输出相关 PID。工具绝不会终止由其他方式启动的进程。
+- **已有安装且未传 `--allow-existing-install` 时拒绝执行。** 如果 `%LOCALAPPDATA%\Programs` 下已有 Orca，依次安装 N 和 N+1 会静默覆盖原有构建，最后留下 `--to` 版本，因此默认拒绝执行。明确接受覆盖时，可传入 `--allow-existing-install`。
+- **已注册按用户安装时，直接拒绝 `--install-dir`。** 具体见[隔离安装模式](#isolated-install-mode)。
 
-On a clean CI/VM the harness installs into the default per-user location
-(`%LOCALAPPDATA%\Programs\Orca`). **Isolated mode** (`--install-dir <path>`)
-installs into a separate directory instead.
+清理时由安装归属决定是否卸载：
 
-**It does not protect a real install.** Before installing to `/D`, the oneClick
-installer uninstalls the per-user install registered in HKCU: on a developer's box
-that deletes the real Orca and stops its running app. Preflight therefore refuses
-isolated mode while an uninstaller is registered whose target is outside
-`--install-dir` (the same values `uninstallOldVersion` in
-`node_modules/app-builder-lib/templates/nsis/include/installUtil.nsh` acts on), and
-fails closed if the registry query fails. It does not check that the uninstaller
-still exists, so a stale registration also refuses until its HKCU keys are removed by
-hand. Run the harness on a CI runner or VM.
+- **此前没有安装**，则安装完全归此工具所有。除非指定 `--keep-install`，清理时会静默卸载。
+- **使用了 `--allow-existing-install`**，说明安装在测试前就已存在。清理时保留测试留下的安装，并醒目提示机器上目前是 `--to` 版本，先前构建没有恢复。
 
-**The /D mechanism.** electron-builder's NSIS honors the standard NSIS `/D=<path>`
-override for the install _directory_ (`node_modules/app-builder-lib/templates/nsis/multiUser.nsh`).
-`/D` is special: it must be the **last** argument and **cannot be quoted**, so the
-path must be absolute and **spaces-free** (validated by `validateInstallDir`). The
-installer's kill-sweep only matches processes under its own `$INSTDIR`, but the
-uninstall of the registered install described above still reaches that install.
+<a id="isolated-install-mode"></a>
 
-**Why registry/shortcut backup-restore exists.** `/D` relocates _files only_.
-Regardless of `/D`, the installer writes `InstallLocation` + the uninstall entry to
-the **same per-user HKCU keys** as the real install
-(`HKCU\Software\<APP_GUID>` and
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\<key>`,
-`node_modules/app-builder-lib/templates/nsis/include/installer.nsh`) and rewrites the
-Start Menu / Desktop shortcuts. Left behind, those entries would point at the test
-directory (preflight refuses any registration outside `--install-dir`, so what is
-backed up is a prior harness install). So isolated mode, before installing:
+## 隔离安装模式
 
-1. **Snapshots** the shared state (`registry-shortcut-backup.mjs`): `reg export`s
-   each existing key to `.reg` files, copies the Orca `*.lnk` shortcuts, and records
-   a manifest (which keys/shortcuts existed, the pre-run `InstallLocation`).
-2. Runs the full install → update → assert proof against the isolated directory.
-3. **Always restores** at teardown (a `try/finally` wraps everything after the
-   snapshot): `reg import`s keys that pre-existed, `reg delete`s keys the test
-   created, copies shortcuts back / deletes test-created ones, then **re-reads
-   `InstallLocation` and verifies** it matches the snapshot. On mismatch it prints a
-   loud block with the exact manual `reg import` command to recover. Isolated
-   teardown **always** uninstalls the test install (the harness owns the directory)
-   and removes the directory if empty — `--keep-install` is ignored.
+在空白的 CI 环境或虚拟机上，工具默认安装到该用户的常规路径（`%LOCALAPPDATA%\Programs\Orca`）。在**隔离模式**下（`--install-dir <path>`），则安装到独立目录。
 
-**Residual risk.** The backup/restore covers `InstallLocation`, the uninstall entry,
-and the Orca shortcuts — the state that steers a future update and the user-visible
-launchers. It does **not** attempt to snapshot auto-update state files under the real
-install's `userData` (the harness uses an isolated `userData` throughout, so it never
-writes there), and it cannot restore state if the machine loses power mid-teardown
-(re-run with a valid `--install-dir` to let restore complete, or run the printed
-`reg import` by hand). The `.reg` backups live under the run's temp dir until a
-successful teardown removes it.
+**隔离模式不能保护实际安装。** 单击安装模式的安装器在安装到 `/D` 指定目录前，会先卸载 HKCU 中注册的按用户安装版本。在开发机上，这会删除实际使用的 Orca 并停止正在运行的应用。因此，预检发现已注册的卸载程序目标不在 `--install-dir` 中时会拒绝使用隔离模式。预检读取的注册表值与 `node_modules/app-builder-lib/templates/nsis/include/installUtil.nsh` 中的 `uninstallOldVersion` 使用的相同。注册表读取失败时也会拒绝。预检不检查卸载程序是否仍存在，所以残留的注册项也会导致拒绝，直到手动删除对应的 HKCU 键。请在 CI 运行器或虚拟机上执行。
 
-**Example.**
+**`/D` 的工作方式。** electron-builder 的 NSIS 支持用标准参数 `/D=<path>` 覆盖安装_目录_（见 `node_modules/app-builder-lib/templates/nsis/multiUser.nsh`）。`/D` 必须是**最后一个**参数且**不能加引号**，因此必须提供**不含空格**的绝对路径，由 `validateInstallDir` 验证。安装器的进程清理只匹配其自身 `$INSTDIR` 下的进程，但上述卸载已注册安装的逻辑仍会找到该安装。
+
+**为何需要备份和还原注册表与快捷方式。** `/D` 只改变_文件_的安装位置。无论是否使用 `/D`，安装器都会像实际安装一样，在**同一组按用户写入的 HKCU 键**下写入 `InstallLocation` 和卸载项（`HKCU\Software\<APP_GUID>`、`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\<key>`，实现见 `node_modules/app-builder-lib/templates/nsis/include/installer.nsh`），并重写开始菜单和桌面上的快捷方式。如果不还原，这些条目会继续指向测试目录。由于预检拒绝目标在 `--install-dir` 之外的注册项，备份实际覆盖的是前次运行留下的测试安装。隔离模式的流程如下：
+
+1. 安装前**备份**共享状态（`registry-shortcut-backup.mjs`）。用 `reg export` 将每个现有键导出到 `.reg` 文件，复制 Orca 的 `*.lnk` 快捷方式，并记录清单，列明原有的键、快捷方式和运行前的 `InstallLocation`。
+2. 在隔离目录中完整执行安装、更新及断言验证。
+3. 清理时**始终还原**，备份完成后的操作均包在 `try/finally` 中。通过 `reg import` 还原原有键，通过 `reg delete` 删除测试新建的键，还原原有快捷方式并删除测试新建的快捷方式，再**重新读取 `InstallLocation` 并验证**与备份一致。不一致时会醒目输出可手动恢复的完整 `reg import` 命令。隔离模式清理时**始终**卸载工具自己安装的测试版本，若目录已为空则一并删除。`--keep-install` 会被忽略。
+
+**剩余风险。** 备份与还原覆盖 `InstallLocation`、卸载项和 Orca 快捷方式，即影响后续更新和用户可见启动入口的状态。工具全程使用隔离的 `userData`，因此不会写入或备份实际安装 `userData` 内的自动更新状态文件。若清理中途断电，无法当场还原。可用有效的 `--install-dir` 重跑，使还原流程完成，或手动执行已输出的 `reg import`。`.reg` 备份会保留在本轮的临时目录中，直到清理成功后移除。
+
+**示例**
 
 ```
 pnpm win-update-e2e \
@@ -148,41 +89,34 @@ pnpm win-update-e2e \
   --expect cold-restore --install-dir C:\OrcaE2E
 ```
 
-Read-only, touches nothing — print what isolated mode would snapshot on this machine:
+只读地列出隔离模式会在当前机器上备份的项目：
 
 ```
 node tests/tools/win-update-e2e/registry-shortcut-backup.mjs
 ```
 
-## What it does
+<a id="what-it-does"></a>
 
-1. **Preflight** — assert win32; warn if elevated; **refuse** to run if a
-   pre-existing Orca _app_ process (not a daemon) is running that the harness
-   did not start (it is printed and the run aborts — the harness never kills a
-   user's processes); with `--install-dir`, **refuse** if a per-user install is
-   registered outside it; snapshot the baseline set of visible top-level windows.
-2. **Install N** silently (`<setup.exe> /S`) and locate `Orca.exe`.
-3. **Launch** the installed app (Playwright `_electron`, isolated userData),
-   create ≥2 terminals, start a **marker** in one: a `powershell` loop that sets
-   a unique window-title **canary**, records its PID, and heartbeats a file.
-4. **Record** the daemon PID (scoped pid-file + live-process scan), marker PID,
-   and session tab ids.
-5. **Close** the app normally; verify the detached daemon is still alive.
-6. **Start the window watch** — a background PowerShell loop polling visible
-   top-level windows every 500ms, diffing against baseline, recording every new
-   window (and title change) to a JSONL log through the update and soak.
-7. **Install N+1** silently (the update).
-8. **Relaunch** the app.
-9. **Assert** per profile, then print a PASS/FAIL/INFO evidence table.
-10. **Teardown** (unless `--keep-install`) — close app, kill only harness-created
-    processes, silent-uninstall.
+## 测试流程
 
-Exit code is `0` when every non-informational assertion passes, else `1`
-(`2` for a CLI usage error).
+1. **预检。** 确认平台为 win32，如以提升权限运行则警告。若发现不是由本工具启动的 Orca 应用进程（Daemon 除外），则打印该进程并中止，工具不会终止用户进程。指定 `--install-dir` 时，发现目录之外还有已注册的按用户安装也会拒绝。记录当前可见顶层窗口集合，作为 Baseline。
+2. **静默安装 N**（`<setup.exe> /S`），并找到 `Orca.exe`。
+3. **启动**已安装的应用（Playwright `_electron`，使用隔离的 userData），创建至少两个终端。其中一个运行用于**标记**会话的 `powershell` 循环，设置唯一的窗口标题标记、记录自身 PID，并定期更新心跳文件。
+4. **记录** Daemon PID（依靠限定范围的 PID 文件和活跃进程扫描）、标记进程 PID 以及会话标签页 ID。
+5. 正常**关闭**应用，验证已脱离父进程的 Daemon 仍然存活。
+6. **开始监测窗口。** 在后台用 PowerShell 循环每 500 毫秒枚举可见顶层窗口，与 Baseline 比较，在更新和观察期间将每个新窗口及其标题变化记录到 JSONL 日志。
+7. **静默安装 N+1**，完成更新。
+8. **重新启动**应用。
+9. 根据选定方案进行**断言**，打印标有 PASS、FAIL 或 INFO 的证据表格。
+10. **清理**（除非设置 `--keep-install`）。关闭应用，只终止工具创建的进程，再静默卸载。
 
-## Standalone instrument self-tests (no installers needed)
+所有非提示性断言均通过时，退出码为 `0`。断言失败时为 `1`，CLI 用法错误时为 `2`。
 
-Each probe module runs on its own so the harness's own instruments are testable:
+<a id="standalone-instrument-self-tests-no-installers-needed"></a>
+
+## 单独对探针运行自检（无需安装包）
+
+每个探针模块都可独立运行，便于验证测试工具自身的测量逻辑：
 
 ```
 # Opens a real transient console window and asserts the watch catches it:
@@ -195,44 +129,36 @@ node tests/tools/win-update-e2e/daemon-processes.mjs [--user-data <dir>] [--scop
 powershell -File tests/tools/win-update-e2e/window-enum.ps1
 ```
 
-## Files
+<a id="files"></a>
 
-| File                           | Responsibility                                                                |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| `run.mjs`                      | Orchestrator + CLI entry                                                      |
-| `cli-args.mjs`                 | Argument parsing / validation                                                 |
-| `preflight.mjs`                | win32/elevation checks, pre-existing-app refusal, baseline snapshot           |
-| `installer-steps.mjs`          | Silent install/update/uninstall, exe discovery, gh download                   |
-| `registry-shortcut-backup.mjs` | Isolated mode: snapshot/restore the shared HKCU keys + Orca shortcuts         |
-| `app-driver.mjs`               | Playwright Electron launch + terminal driving (production-safe DOM selectors) |
-| `interactivity-probes.mjs`     | Sentinel-file echo / heartbeat / Ctrl+C probes                                |
-| `daemon-processes.mjs`         | Daemon PID discovery (command-line marker + pid file), scoped                 |
-| `window-enum.ps1`              | Shared visible-top-level-window enumerator (P/Invoke `EnumWindows`)           |
-| `window-watch.ps1`             | Background baseline-diff watch loop → JSONL                                   |
-| `window-watch.mjs`             | Node wrapper: start/stop watch, `--selftest`, baseline capture                |
-| `assertions.mjs`               | Window-event classification + profile PASS/FAIL table                         |
-| `platform-guard.mjs`           | `assertWin32`, elevation detection                                            |
-| `powershell-runner.mjs`        | Windows PowerShell 5.1 spawn helpers                                          |
+## 文件
 
-## Known limitations
+| 文件 | 职责 |
+| --- | --- |
+| `run.mjs` | 启动编排流程，提供 CLI 入口 |
+| `cli-args.mjs` | 参数解析和验证 |
+| `preflight.mjs` | win32 和提权检查、拒绝已有应用进程、记录 Baseline |
+| `installer-steps.mjs` | 静默安装、更新和卸载，查找 exe，以及通过 gh 下载 |
+| `registry-shortcut-backup.mjs` | 在隔离模式中备份和还原共用的 HKCU 键及 Orca 快捷方式 |
+| `app-driver.mjs` | 通过 Playwright 启动 Electron 并操作终端，DOM 选择器可用于生产构建 |
+| `interactivity-probes.mjs` | 用标记文件验证输入回显，并探测心跳和 Ctrl+C |
+| `daemon-processes.mjs` | 用命令行标记和 PID 文件在限定范围内查找 Daemon PID |
+| `window-enum.ps1` | 共用的可见顶层窗口枚举器，通过 P/Invoke 调用 `EnumWindows` |
+| `window-watch.ps1` | 后台循环对比 Baseline，将差异输出为 JSONL |
+| `window-watch.mjs` | Node 包装器，负责启动和停止窗口监测、执行 `--selftest` 及采集 Baseline |
+| `assertions.mjs` | 窗口事件分类和各方案的 PASS/FAIL 表格 |
+| `platform-guard.mjs` | `assertWin32` 和提权检测 |
+| `powershell-runner.mjs` | 启动 Windows PowerShell 5.1 的辅助代码 |
 
-- The daemon-log assertion is informational when `<userData>/logs/daemon.log`
-  is absent. When present, it fails on `uncaught-exception-fatal` records,
-  `client-hello-rejected` records with reason `invalid-token`, and non-JSON
-  lines containing `FATAL`. Suppressed exceptions are only counted.
-- The harness assumes the packaged main honors `ORCA_E2E_USER_DATA_DIR` to
-  relocate userData; verify this against a real packaged build.
+<a id="known-limitations"></a>
 
-## Update scenario matrix
+## 已知限制
 
-No workflow runs this matrix any more (the branch-build workflow that did was retired). To run it,
-build this branch's installers (N, N+1, N+2, one with main's process check, one with the check
-trace), then run `scenarios.mjs` plus two `run.mjs` passes on a disposable runner. Every update
-runs the real setup.exe as electron-updater does (`--updated /S`; `--force-run` is left out because
-it would start the app with the runner's real profile, so each step launches the installed app
-itself). It covers: a transitional update from a release, one leftover install-folder process
-(main's check vs this branch's), a fallback daemon in the install folder (`--daemon-fallback`), the
-relocated daemon surviving (`--updated`), a process the installer cannot end, two updates in a
-row, and a manual install with Orca running (the prompt is answered through
-`installer-dialog.ps1`). `scenarios.mjs` writes `scenarios.md`/`scenarios.json` to `--out`
-(default `artifacts/scenarios`).
+- 缺少 `<userData>/logs/daemon.log` 时，对 Daemon 日志的断言仅作提示。文件存在时，如发现 `uncaught-exception-fatal` 记录、原因为 `invalid-token` 的 `client-hello-rejected` 记录，或包含 `FATAL` 的非 JSON 行，则断言失败。被抑制的异常只计数。
+- 工具假设打包版的主进程会遵从 `ORCA_E2E_USER_DATA_DIR` 并重定位 userData。请用实际打包产物验证。
+
+<a id="update-scenario-matrix"></a>
+
+## 更新场景矩阵
+
+目前没有工作流运行此矩阵，因为先前运行它的分支构建流程已退役。如需执行，先构建本分支的安装包（N、N+1、N+2，其中一个采用 main 分支的进程检查逻辑，另一个记录检查轨迹），然后在一次性运行器上执行 `scenarios.mjs`，并运行两次 `run.mjs`。每次更新都按 electron-updater 的方式运行真正的 setup.exe（`--updated /S`）。省略 `--force-run`，避免应用使用运行器的实际档案自动启动，由各步骤自行启动已安装的应用。场景包括从正式发行版过渡更新、安装目录中残留一个进程（比较 main 与当前分支的检查）、回退到安装目录内运行的 Daemon（`--daemon-fallback`）、迁移后的 Daemon 在更新中存活（`--updated`）、安装器无法结束的进程、连续更新两次，以及 Orca 正在运行时手动安装（通过 `installer-dialog.ps1` 回应提示）。`scenarios.mjs` 将 `scenarios.md` 和 `scenarios.json` 写入 `--out` 指定的目录，默认为 `artifacts/scenarios`。

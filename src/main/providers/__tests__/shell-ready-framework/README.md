@@ -1,8 +1,12 @@
-# Shell-Script-Literal Test Framework
+<a id="shell-script-literal-test-framework"></a>
 
-Framework for writing shell-ready tests as literal shell scripts that can be copy-pasted into a terminal to replicate.
+# Shell 脚本字面量测试框架
 
-## Usage
+用 shell 脚本字面量编写真正可在 shell 中运行的测试。把脚本复制到终端即可复现。
+
+<a id="usage"></a>
+
+## 用法
 
 ```typescript
 import { shellScriptTest } from '../__tests__/shell-ready-framework/shell-script-test'
@@ -31,42 +35,48 @@ EOF
 })
 ```
 
-## How it works
+<a id="how-it-works"></a>
 
-1. **Creates temp directories** for `$HOME` and Orca's `userDataPath`
+## 工作原理
 
-2. **Splits the script** on the `# Run:` marker:
-   - Lines before the marker → setup commands
-   - Lines after the marker → run command to test
+1. **创建临时目录**，分别供 `$HOME` 和 Orca 的 `userDataPath` 使用。
 
-3. **Gets Orca's wrapper config** by calling `getShellLaunchConfig()` with the features `selectShellStartupFeatures()` picks for a startup-command launch
+2. **按 `# Run:` 标记拆分脚本**：
+   - 标记前的各行是准备命令。
+   - 标记后的各行是需要测试的执行命令。
 
-4. **Executes setup** (if present) with bash in temp HOME, using wrapper env
+3. **读取 Orca 的包装器配置**。调用 `getShellLaunchConfig()`，传入 `selectShellStartupFeatures()` 为带启动命令的启动方式选择的功能。
 
-5. **Executes run command** with the wrapper's shell + args + env
+4. **执行准备步骤**（如有）。在临时 HOME 中用 bash 执行，并传入包装器环境变量。
 
-6. **Normalizes output** by replacing temp paths with placeholders:
-   - Temp HOME → `<HOME>`
-   - Wrapper dir → `<WRAPPER_DIR>`
-   - Actual user HOME → `<USER_HOME>`
+5. **执行待测命令**，使用包装器配置的 shell、参数和环境变量。
 
-7. **Cleans up** temp directories
+6. **规范化输出**，用占位符替换实际路径：
+   - 临时 HOME → `<HOME>`
+   - 包装器目录 → `<WRAPPER_DIR>`
+   - 用户实际的 HOME → `<USER_HOME>`
 
-8. **Returns** stdout/stderr/exitCode ready for snapshot testing
+7. **清理**临时目录。
 
-## Supported shell syntax
+8. **返回**可用于快照测试的 stdout、stderr 和 exitCode。
 
-**All shell syntax is supported** because the script is executed directly by bash/zsh, not parsed:
+<a id="supported-shell-syntax"></a>
 
-- Heredocs (any delimiter, quoted or unquoted)
-- Pipes, redirects, command substitution
-- Conditionals (`if`, `[[ ]]`, `&&`, `||`)
-- Loops, functions, variables
-- Any valid shell script
+## 支持的 shell 语法
 
-## Manual replication
+脚本直接交给 bash 或 zsh 执行，不经过框架解析，因此**支持所有 shell 语法**：
 
-To manually replicate a test scenario, copy the shell commands from the test:
+- Here Document（分隔符可任意选择，可加引号也可不加）
+- 管道、重定向、命令替换
+- 条件判断（`if`、`[[ ]]`、`&&`、`||`）
+- 循环、函数、变量
+- 任何合法的 shell 脚本
+
+<a id="manual-replication"></a>
+
+## 手动复现
+
+要手动复现测试场景，复制测试里的 shell 命令：
 
 ```bash
 # Setup commands (before # Run: marker):
@@ -83,11 +93,13 @@ EOF
 zsh -c 'env | grep -E "^(ORCA_|ZDOTDIR|HOME)=" | sort'
 ```
 
-**Note**: The test framework applies Orca's wrapper configuration (sets `ZDOTDIR` to wrapper directory, etc.). When running manually, you'll see different output unless you also configure the wrapper environment.
+**注意**：测试框架会应用 Orca 的包装器配置，例如将 `ZDOTDIR` 设为包装器目录。手动运行时也要配置同样的环境，否则输出会不同。
 
-## Snapshot testing
+<a id="snapshot-testing"></a>
 
-Use `toMatchInlineSnapshot()` to keep expected output visible in the test file:
+## 快照测试
+
+使用 `toMatchInlineSnapshot()` 将预期输出直接写在测试文件中：
 
 ```typescript
 expect(stdout).toMatchInlineSnapshot(`
@@ -97,14 +109,16 @@ expect(stdout).toMatchInlineSnapshot(`
 `)
 ```
 
-Update snapshots with `vitest -u`.
+使用 `vitest -u` 更新快照。
 
-## When to use this framework
+<a id="when-to-use-this-framework"></a>
 
-Use this framework for **new shell-ready tests** where:
+## 适用场景
 
-- You want the test to be easy to replicate manually
-- The setup is shell-script-based (file creation, env vars)
-- You want a declarative snapshot-driven style
+新增需在 shell 中运行的测试时，下列情况适合采用本框架：
 
-**Don't migrate existing tests** - this framework is opt-in for new tests only.
+- 希望测试易于手动复现。
+- 准备工作通过 shell 脚本完成，例如创建文件、设置环境变量。
+- 希望用声明式快照表达预期结果。
+
+**现有测试无需迁移**，本框架仅供新增测试按需使用。

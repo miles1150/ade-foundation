@@ -1,50 +1,31 @@
-# AGENTS.md — Terminal Daemon
+<a id="agentsmd--terminal-daemon"></a>
 
-## Endpoint Ownership: Who May Touch the Socket Path
+# AGENTS.md — 终端 Daemon
 
-Two invariants govern the daemon's canonical socket path. Read this before changing anything that
-links, renames, unlinks or stats it — or that treats its existence as evidence a daemon is running.
+<a id="endpoint-ownership-who-may-touch-the-socket-path"></a>
 
-> **Only a daemon publishing itself onto the canonical endpoint may mutate that directory entry,
-> and only by replacing an entry it has itself just proven dead.**
+## 端点归属：谁可以操作套接字路径
+
+Daemon 的规范套接字路径遵守两条不变量。修改任何会对该路径执行链接、重命名、解除链接或 stat 的代码前，先读本节。将路径存在当作 Daemon 正在运行的依据时，也要先读本节。
+
+> **只有正将自身发布到规范端点的 Daemon 才能修改该目录项，且只能替换它刚刚亲自确认已失效的目录项。**
 >
-> **No actor removes a name it did not create.**
+> **任何参与方都不得删除别人创建的路径名。**
 
-**Why it exists.** `net.Server.close()` unlinks the pathname it bound with no ownership check, so a
-departing daemon deleted whichever socket then sat at the canonical path — including a live
-replacement's. The replacement stayed alive hosting PTYs no client could reach, which reads to the
-user as terminals that accept keystrokes and never run them. Seven review rounds against the older
-"launcher reclaims a dead process's name" shape produced twenty-three defects, all the same
-interleaving: a third party observing liveness at T and acting on the directory entry at T+1.
+`net.Server.close()` 会直接解除其绑定路径的链接，无需检查归属。退出中的 Daemon 因此可能删除规范路径当时所指向的任意套接字，包括已接班且仍在运行的实例。接班实例仍在托管 PTY，但客户端已经无法连接，用户看到的就是终端收到了按键却始终没有执行。此前尝试让启动器回收已退出进程的路径名，七轮审查发现了 23 个缺陷，都是同一种竞态：第三方在时刻 T 判定存活状态，却在 T+1 才操作目录项。
 
-**The protocol** (`daemon-endpoint-ownership.ts`): bind a private `.p<hex>` name → try an exclusive
-`link` → on `EEXIST` prove the incumbent dead by connecting → re-check the entry hasn't changed
-hands → probe once more → `rename` in one syscall → verify we kept it.
+**协议流程**（`daemon-endpoint-ownership.ts`）：绑定私有名称 `.p<hex>` → 尝试排他 `link` → 遇到 `EEXIST` 时尝试连接以确认原端点已失效 → 重新检查目录项未被其他进程接管 → 再探测一次 → 用一次系统调用执行 `rename` → 验证端点仍归自己持有。
 
-## Traps That Already Cost Us
+<a id="traps-that-already-cost-us"></a>
 
-- **Never collapse "can't tell" into "dead."** Only `connected` means occupied; only
-  `refused`/`missing` prove death. A timeout or `EPERM` proves nothing and must decline — treating
-  it as death deletes an endpoint still serving every terminal on the host.
-- **`link` first, never an unconditional `rename`.** `rename` replaces whatever it finds, so it
-  would let a starting daemon destroy a healthy one. `link` fails loudly and forces the liveness
-  question.
-- **`rename`, never `unlink`-then-`link`.** The latter leaves the name absent between two calls;
-  measured across a live handover it gapped on essentially every observation, where `rename` gapped
-  on none in ~14,500 probes.
-- **Do not identify an entry by `birthtimeMs`.** Node documents it as sometimes holding the ctime,
-  filesystems without a birth time report the epoch, and its granularity is often coarser than the
-  events it must separate. Three attempts to patch around this produced three more defects; inode
-  recycling is now settled by asking whether anything is _serving_.
-- **Do not add a sweeper.** Deciding whether someone else's leftover is safe to delete is the
-  question this design retired; the last one produced five defects, including deleting a live
-  listener's only pathname. Every actor removes its own scratch name on each non-crash path.
-- **Scratch namespaces must stay out of released builds' patterns.** Shipped versions sweep
-  `^\.b[0-9a-f]{10}$` on age alone with no liveness check, which is why the bind name is `.p`.
-  Deleting our sweeper does not un-ship theirs.
-- **Never remove the endpoint on shutdown.** A departing daemon leaves a dead entry; the next
-  publisher replaces it in one rename.
+## 已知陷阱
 
-**Residual risk.** The final probe and the `rename` are two syscalls, and POSIX has no
-rename-if-target-is-inode-X. The harm is separately unreachable: a daemon never creates a session
-on an endpoint it no longer holds (`daemon-server.ts`), and it drains rather than serving on.
+- **不可将「无法判断」视为「已失效」。** 只有 `connected` 表示已占用，只有 `refused` 或 `missing` 能证明端点已失效。超时或 `EPERM` 均无法证实，应放弃操作。误判会删除一个仍在为宿主机上所有终端提供服务的端点。
+- **先执行 `link`，严禁无条件 `rename`。** `rename` 会直接替换所找到的目录项，让启动中的 Daemon 毁掉一个健康的端点。`link` 会明确报错，迫使调用方检查存活状态。
+- **使用 `rename`，严禁先 `unlink` 再 `link`。** 两次调用之间路径会短暂消失。实测接班期间，几乎每次观察都会发现该间隙，而 `rename` 在约 14,500 次探测中一次也没有出现空档。
+- **不要用 `birthtimeMs` 识别目录项。** Node 文档说明该字段有时记录的是 ctime，没有创建时间的文件系统会报告纪元时间，且时间精度通常不足以区分相关事件。三次试图绕过该问题的修补又引入了三个缺陷。现在通过探测端点是否仍在_提供服务_来判断，规避 inode 重用问题。
+- **不要新增清理器。** 这套设计不再需要判断别的进程遗留的路径能否安全删除。上一版清理器引入了五个缺陷，其中就包括删除仍在监听的进程唯一可用的路径。除崩溃外，每个参与方都要清理自己创建的临时路径。
+- **临时名称必须避开已发布版本的清理规则。** 已发布版本按存在时长清理匹配 `^\.b[0-9a-f]{10}$` 的路径，并不验证其存活状态，所以这里用 `.p` 作为绑定名称的前缀。删掉当前代码里的清理器，也无法影响已发布的版本。
+- **关闭时绝不能删除端点。** 退出的 Daemon 留下已失效的目录项，由下一任发布者用一次重命名替换。
+
+**剩余风险。** 最后一次探测和 `rename` 是两次系统调用，POSIX 没有按目标 inode 有条件地执行重命名的操作。另有约束防止造成实际影响：Daemon 不会在已经失去控制的端点上创建会话（`daemon-server.ts`），它会收尾并退出服务。
