@@ -1,35 +1,41 @@
-# Security Policy
+# 安全政策
 
-## Reporting a Vulnerability
+<a id="reporting-a-vulnerability"></a>
 
-**Please do not report security vulnerabilities through public GitHub issues, pull requests, or discussions.**
+## 报告漏洞
 
-Report them privately through GitHub instead:
-[**Security → Report a vulnerability**](https://github.com/stablyai/orca/security/advisories/new).
-Only you and the maintainers can see the report. The maintainers may invite you to work on the fix with them in a temporary private fork.
+**请勿通过公开的 GitHub Issue、Pull Request 或 Discussion 报告安全漏洞。**
 
-Please include:
+请通过 GitHub 的 [**Security → Report a vulnerability**](https://github.com/stablyai/orca/security/advisories/new) 私下报告。只有你和维护者能看到报告。维护者可能邀请你在临时的私有 Fork 中共同修复。
 
-- the affected component (for example: desktop app, CLI, `orca serve`, SSH relay, mobile app or pairing, runtime RPC, browser pane, agent hooks, Orca Cloud relay)
-- the Orca version or commit, and the operating system
-- steps to reproduce, or a proof of concept
-- the impact: what an attacker could do, and what access they need first (local user, same network, a malicious repository, a malicious web page, a compromised SSH host)
+请提供以下信息。
 
-## Scope
+- 受影响的组件，例如桌面应用、CLI、`orca serve`、SSH Relay、移动端应用或配对功能、Runtime RPC、浏览器面板、Agent 钩子或 Orca Cloud Relay。
+- Orca 版本或提交，以及操作系统。
+- 复现步骤或概念验证。
+- 影响范围，包括攻击者能做什么，以及所需的前置访问条件，例如本地用户、同一网络、恶意仓库、恶意网页或已失陷的 SSH 主机。
 
-Orca runs agents, terminals and Git against local repositories, remote SSH hosts and paired devices. Examples of what is in scope:
+<a id="scope"></a>
 
-- secrets or credentials (agent-hook tokens, pairing keys, Git or provider credentials) reaching a process, host or page that should not have them
-- IPC or RPC trust boundaries that a renderer, web page, deep link or remote host can cross
-- command or path injection through repository content, branch names, file names or deep links
-- unauthenticated access to a local or network-reachable Orca service
+## 受理范围
 
-Out of scope: vulnerabilities in third-party agent CLIs, the user's own Git or SSH binaries, or upstream dependencies, unless Orca's use of them makes the problem worse. Please report those to their maintainers.
+Orca 可在本地仓库、远程 SSH 主机和配对设备上运行 Agent、终端和 Git。以下是受理范围内的问题示例。
 
-## Supported Versions
+- 机密信息或凭据（Agent 钩子令牌、配对密钥、Git 或服务商凭据）进入无权接收这些信息的进程、主机或网页。
+- 渲染进程、网页、深度链接或远程主机可越过 IPC 或 RPC 的信任边界。
+- 通过仓库内容、分支名、文件名或深度链接注入命令或路径。
+- 无需认证即可访问本地或网络可达的 Orca 服务。
 
-Fixes land on `main` and ship in the next release. Please check that the issue reproduces on the latest release or on `main` before reporting.
+第三方 Agent CLI、用户自行安装的 Git 或 SSH 二进制文件及上游依赖中的漏洞，请向对应维护者报告。如果 Orca 的使用方式加重了问题，也属于 Orca 的受理范围。
 
-## Disclosure
+<a id="supported-versions"></a>
 
-Please give the maintainers a reasonable chance to release a fix before you share details publicly. Once a fix ships, the advisory can be published with credit to the reporter if they want it.
+## 支持的版本
+
+修复会合入 `main` 并随下一版本发布。报告前请确认问题可在最新发布版或 `main` 上复现。
+
+<a id="disclosure"></a>
+
+## 披露
+
+在公开细节前，请给维护者留出合理的修复和发布时间。修复发布后可公开安全公告，并按报告者的意愿署名。

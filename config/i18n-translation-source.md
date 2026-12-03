@@ -1,91 +1,61 @@
-# I18n Translation Source and Automation
+# 国际化翻译源与自动化
 
-Date: 2026-07-29 (revised 2026-07-30)
+日期：2026-07-29（2026-07-30 修订）
 
-Status: accepted architecture decision; PR A
-([#8512](https://github.com/stablyai/orca/pull/8512)) merged; PR B not yet
-implemented
+状态：架构决定已采纳。PR A（[#8512](https://github.com/stablyai/orca/pull/8512)）已合并，PR B 尚未实施。
 
-Revision note: the original decision selected a constrained XLIFF 2.0 profile
-at 80% confidence, with gettext PO as the named fallback. A tooling,
-contributor-workflow, and repository-evidence review on 2026-07-30 resolved
-that uncertainty against XLIFF 2.0 before PR B was built. The architecture is
-unchanged; the canonical format is now gettext PO. The evidence is recorded
-under "Alternatives considered".
+修订说明：最初以 80% 的置信度选择受限的 XLIFF 2.0 规范子集，将 gettext PO 定为备选。2026-07-30 在构建 PR B 之前复核了工具、贡献者工作流和仓库证据，决定改用 gettext PO 作为权威格式。总体架构仍沿用原方案。证据见「备选方案」。
 
-## Goal
+<a id="goal"></a>
 
-Reduce the recurring engineering and human work required to localize Orca
-without presenting missing, copied-English, or stale values as completed
-translations.
+## 目标
 
-The format is not the goal. The intended steady-state workflow is:
+减少 Orca 本地化所需的重复工程工作和人工工作，避免将缺失、照抄英文或已经过时的值显示为已完成的翻译。
 
-- a feature developer adds a stable message ID and current English copy once;
-- extraction discovers new and changed messages automatically;
-- feature work does not wait for every target locale;
-- translation automation processes only missing and stale units;
-- humans review a small, risk-prioritized delta rather than whole catalogs;
-- missing or stale translations safely fall back to current English; and
-- deterministic, offline runtime bundles ship with the app.
+格式选择服务于以下常态工作流。
 
-## Decision
+- 功能开发者只需添加一次稳定的消息 ID 和当前英文文案。
+- 提取工具自动发现新消息和发生变化的消息。
+- 功能开发无需等待所有目标语言。
+- 翻译自动化只处理缺失和过时的条目。
+- 人工按风险优先级审查少量增量，无需审查整份词条目录。
+- 缺失或过时的译文安全回退到当前英文。
+- 应用附带确定性的离线 Runtime 资源包。
 
-Use gettext PO as Orca's canonical bilingual translation source, under a
-constrained profile:
+<a id="decision"></a>
 
-- `msgctxt` — the stable Orca message ID;
-- `msgid` — the English source, current as of the entry's last
-  reconciliation;
-- `msgstr` — the target translation;
-- `#, fuzzy` — not approved for runtime, whether stale or newly
-  machine-translated; never compiled into runtime bundles;
-- `#| msgid` — the prior English source associated with the retained
-  translation;
-- `#.` — translator context and notes;
-- `#:` — source references (optional, informational); and
-- `#~` — retired entries, kept only under the retention policy below.
+## 决定
 
-Product source owns stable message IDs and current English defaults. Maintained
-extraction produces the current English translation source. Each target locale
-owns a sparse PO file containing only translations that exist, each carrying
-the English source it is keyed against.
+Orca 的权威双语翻译源采用 gettext PO，并限定为以下规范子集。
 
-Responsibilities are split so target catalogs never change in feature work:
+- `msgctxt`：稳定的 Orca 消息 ID。
+- `msgid`：条目上次同步校准时的当前英文原文。
+- `msgstr`：目标语言译文。
+- `#, fuzzy`：尚未获准供 Runtime 使用，包括已过时或刚生成的机器译文，一律不编入 Runtime 资源包。
+- `#| msgid`：保留的译文所对应的上一版英文原文。
+- `#.`：供译者参考的上下文和备注。
+- `#:`：源码引用，可选，仅供参考。
+- `#~`：已弃用的条目，按下文的保留策略暂存。
 
-- **Feature PRs** change English only: source code, inline defaults, and the
-  extracted English source.
-- **A read-only compiler** joins the current English source with each target
-  PO file by `msgctxt` and generates the existing i18next JSON bundle shape.
-  An entry whose stored `msgid` differs from current English is stale; one
-  whose `msgid` is current but fuzzy is pending approval. Both are omitted so
-  i18next falls back to current English.
-  The compiler never writes to PO files. Generated runtime JSON is disposable
-  and must not be hand-edited.
-- **Post-merge localization automation** owns all PO mutations. Reconciliation
-  finds entries affected by merged English changes, updates `msgid` to current
-  English, preserves the old source in `#| msgid`, and sets `#, fuzzy` — so
-  translators and tools see the current source, the previous source, and the
-  prior translation in one unit. Reconciliation lands in localization-only
-  changes, never in the originating feature change.
+产品源码负责稳定的消息 ID 和当前英文默认值。持续维护的提取工具生成当前英文翻译源。每种目标语言各有一份稀疏的 PO 文件，只保存已有译文，每条译文都携带它所依据的英文原文。
 
-The reconciler — not gettext's own merge tooling — owns the join. `msgmerge`
-keys entries on the `(msgctxt, msgid)` pair, so under stable IDs a source
-change orphans the entry instead of marking it fuzzy. Reconciliation must join
-by `msgctxt` alone.
+通过以下职责划分，功能开发无需修改目标语言目录。
 
-Absence of `#, fuzzy` means approved to ship, whether approval came from a
-human or an explicitly configured low-risk automation policy. Machine or human
-provenance is recorded separately in a documented comment or flag; it must not
-be conflated with runtime eligibility.
+- **功能 PR** 只改英文，包括源码、内联默认值和提取后的英文翻译源。
+- **只读编译器**按 `msgctxt` 关联当前英文源和各目标 PO 文件，生成现有的 i18next JSON 资源包结构。条目保存的 `msgid` 与当前英文有差异时即为过时。若 `msgid` 是当前版本但仍有 fuzzy 标记，则为待审核。两种条目都不编译进资源包，让 i18next 回退到当前英文。编译器从不写入 PO 文件。生成的 Runtime JSON 可随时重建，禁止手改。
+- **合并后的本地化自动化**负责所有 PO 写入操作。同步校准找出已合入的英文改动所影响的条目，将 `msgid` 更新为当前英文，把旧原文保存在 `#| msgid` 中，并设置 `#, fuzzy`。这样译者和工具可以在同一条目中看到当前原文、上一版原文和旧译文。同步校准一律通过单独的本地化改动合入。
 
-PO is an authoring and translation-workflow boundary, not a runtime
-dependency. Orca must not require network access or a translation service to
-display localized UI.
+关联逻辑由同步校准工具负责。`msgmerge` 按 `(msgctxt, msgid)` 对识别条目，因此稳定 ID 所对应的原文一旦变化，旧条目便会失去关联，无法被标记为 fuzzy。同步校准须仅按 `msgctxt` 关联。
 
-## Why this solves the work problem
+没有 `#, fuzzy` 就表示获准发布，不论批准来自人工还是显式配置的低风险自动化策略。译文由机器生成还是人工提供，另用有文档说明的注释或标志记录，独立于 Runtime 可用状态。
 
-The system is organized around translating only the delta:
+PO 用于编写文案和翻译流程。Orca 显示本地化 UI 时无需网络或翻译服务，也无需在 Runtime 中依赖 PO。
+
+<a id="why-this-solves-the-work-problem"></a>
+
+## 增量翻译如何减少工作量
+
+整个系统只翻译变化的部分。
 
 ```text
 feature change: stable ID + English
@@ -106,112 +76,74 @@ feature change: stable ID + English
  sparse locale bundle or English fallback
 ```
 
-Feature developers do not synchronize target catalogs, copy English into
-untranslated locales, run whole-catalog repair, or wait for translation
-completion. A source change invalidates only the affected target units.
-Unchanged translations remain byte-stable.
+功能开发者无需同步目标语言目录、把英文复制到尚未翻译的语言、运行整份目录的修复流程，或等待翻译完成。源文变化只使受影响的目标条目失效。未变化的译文逐字节保持稳定。
 
-The bilingual source gives the compiler enough information to distinguish:
+双语翻译源让编译器能够识别以下状态。
 
-- **missing**: the locale has no entry for the ID;
-- **stale**: the stored `msgid` differs from current English — true the
-  moment the English change merges, before any reconciliation runs;
-- **pending approval**: the stored `msgid` is current, a target exists, and
-  `#, fuzzy` is set; and
-- **current/approved**: the stored `msgid` is current, a target exists, and
-  `#, fuzzy` is absent.
+- **缺失**：该语言没有对应 ID 的条目。
+- **过时**：保存的 `msgid` 与当前英文不同。英文改动一合并就能判定，无须等待同步校准。
+- **待审核**：保存的 `msgid` 为当前版本，目标译文存在，且设有 `#, fuzzy`。
+- **最新且已批准**：保存的 `msgid` 为当前版本，目标译文存在，且没有 `#, fuzzy`。
 
-Missing, stale, and pending-approval entries are omitted from generated
-target bundles so i18next uses current English. Staleness must not be inferred from Git history,
-file timestamps, copied-English ratios, or a second hand-maintained database.
+生成目标语言包时跳过缺失、过时和待审核的条目，让 i18next 使用当前英文。禁止凭 Git 历史、文件时间戳、照抄英文的比例或第二套手工数据库推断译文是否过时。
 
-## Constrained PO profile
+<a id="constrained-po-profile"></a>
 
-Orca will support only the subset needed for its message model. PR B must
-define and validate that subset rather than accepting arbitrary PO documents.
+## 受限 PO 规范
 
-Each supported entry must carry:
+Orca 只支持消息模型所需的子集。PR B 须定义并验证这个子集，拒绝任意 PO 文档结构。
 
-- one stable Orca message ID (`msgctxt`), unique within the file;
-- the English source (`msgid`), current as of the entry's last
-  reconciliation;
-- an optional target value (`msgstr`) in a target-locale file;
-- translator notes or UI context when provided (`#.`);
-- runtime workflow state (`#, fuzzy`), with provenance recorded in the
-  documented separate comment or flag; and
-- the information needed to validate interpolation placeholders.
+每个受支持的条目须包含以下信息。
 
-Plurals use Orca's existing per-key convention: each i18next plural-suffixed
-key (`…_one`, `…_other`) is its own PO entry. The profile must not use
-`msgid_plural`/`msgstr[n]`, which would collide with i18next's own CLDR plural
-selection and gettext's `nplurals` model.
+- 一个文件内唯一且稳定的 Orca 消息 ID（`msgctxt`）。
+- 条目上次同步校准时的当前英文原文（`msgid`）。
+- 目标语言文件中的可选译文（`msgstr`）。
+- 如果提供了译者备注或 UI 上下文，记录在 `#.` 中。
+- Runtime 工作流状态（`#, fuzzy`），来源另存于有文档说明的独立注释或标志中。
+- 验证插值占位符所需的信息。
 
-The compiler must reject:
+复数沿用 Orca 按键处理的约定。i18next 每个带复数后缀的键（`…_one`、`…_other`）都是独立的 PO 条目。该规范禁止使用 `msgid_plural` / `msgstr[n]`，以免 i18next 的 CLDR 复数选择与 gettext 的 `nplurals` 模型冲突。
 
-- duplicate or unstable IDs (including two entries sharing a `msgctxt`);
-- empty targets represented as completed translations;
-- unsupported states or constructs;
-- malformed source/target entries;
-- nondeterministic ordering or output — the profile must document exact
-  serialization normalization (entry order by `msgctxt`, fixed line folding,
-  LF endings, escaping rules) so every tool in the pipeline emits identical
-  bytes for identical content; and
-- locale files whose declared language headers are incorrect.
+编译器须拒绝以下情况。
 
-Placeholder validation is state-dependent (an entry is current only when its
-stored `msgid` matches current English and it carries no fuzzy flag):
+- ID 重复或不稳定，包括两个条目共用同一 `msgctxt`。
+- 空译文被标记为已完成翻译。
+- 不受支持的状态或结构。
+- 格式有误的源文或译文条目。
+- 顺序或输出不确定。规范须明确记录序列化的标准形式，包括按 `msgctxt` 排序、固定折行、LF 换行及转义规则。流水线内的各工具须为相同内容输出逐字节一致的结果。
+- 语言声明头错误的语言文件。
 
-- **stale or pending-approval entries**: a placeholder mismatch is expected
-  mid-flight; the entry is already omitted from bundles, so validation
-  reports it without failing;
-- **current/approved entries**: a placeholder mismatch is a hard validation
-  failure; and
-- **automation and import pipelines**: a produced target with mismatched
-  placeholders is demoted to fuzzy rather than committed as current.
+占位符检查取决于条目状态。只有已存的 `msgid` 与当前英文匹配且没有 fuzzy 标记时，条目才是当前有效版本。
 
-Source comparison is a semantic comparison of parsed source strings after
-documented text normalization. Line folding, wrapping, and PO escaping are
-serialization concerns and must never affect comparison. Reconciliation must
-never update an entry's stored source without either confirming or replacing
-the target, or marking the entry fuzzy.
+- **过时或待审核条目**：处理中出现占位符不匹配属正常。条目已经排除在资源包之外，因此只记录问题，不使检查失败。
+- **最新且已批准的条目**：占位符不匹配会使验证失败。
+- **自动化和导入流水线**：生成的译文若占位符不匹配，则降为 fuzzy，禁止以当前有效状态提交。
 
-If translator notes or placeholder semantics can change the required
-translation without changing visible English, the source-signature contract
-must include that information or explicitly invalidate the entry.
+先解析源字符串，再按文档约定规范化文本，最后进行语义比较。折行、换行宽度和 PO 转义纯属序列化细节，禁止影响比较。若未确认或替换译文，也未将条目标为 fuzzy，同步校准就不得更新条目中保存的原文。
 
-Retired entries (`#~`) are kept only while they provide useful translation
-memory for automation; a deterministic cleanup policy removes them rather than
-letting them accumulate indefinitely.
+译者备注或占位符语义有时会改变翻译要求，但可见的英文文案保持原样。此时源文签名契约须包含这些信息，或显式让该条目失效。
 
-## Message ID and placeholder policy
+只有还能为自动化提供有用翻译记忆时，才保留已弃用条目（`#~`）。使用确定性的清理策略及时移除，避免无限累积。
 
-The current catalog undermines the stable-ID premise in two ways the format
-alone cannot fix: 8,981 of 11,564 keys (77.7%) are codemod-generated content
-hashes, and 825 of 954 interpolated strings use positional placeholders
-(`{{value0}}`) that carry no meaning for a translator or a machine-translation
-prompt.
+<a id="message-id-and-placeholder-policy"></a>
 
-Policy:
+## 消息 ID 与占位符策略
 
-- hashed IDs already in the desktop catalog as of this decision (2026-07-30)
-  are grandfathered as opaque stable IDs; the generating codemod must not be
-  rerun against existing keys, and no mass rename happens during this
-  migration;
-- newly minted hash IDs — including in-flight bridge catalogs not yet merged
-  or merged after this decision — are **not** grandfathered: they are renamed
-  to intent-named IDs in a dedicated change adjacent to their landing, before
-  PO becomes canonical for that surface, never buried inside an otherwise
-  reviewed feature PR;
-- new keys must use intent-named IDs and named interpolation placeholders;
-- converting positional placeholders to named ones requires per-message
-  semantic judgment (the name is part of the translatable contract), not a
-  mechanical rename; and
-- legacy IDs and positional placeholders are improved opportunistically when
-  the copy itself is touched, never in bulk.
+现有目录有两个问题破坏了稳定 ID 的前提，仅换格式无法解决。11,564 个键中有 8,981 个（77.7%）是 codemod 生成的内容哈希，954 个含插值的字符串中有 825 个使用位置占位符（`{{value0}}`），对译者和机器翻译提示都无语义信息。
 
-## Runtime and source ownership
+适用策略如下。
 
-The ownership chain is:
+- 本决定日期（2026-07-30）前已在桌面端目录中的哈希 ID 可作为不透明的稳定 ID 沿用。禁止对既有键重新运行生成 codemod。迁移期间也不进行批量重命名。
+- 新生成的哈希 ID，包括尚未合并或在本决定后合并的过渡目录，不适用豁免。应在紧随其合入的单独改动中重命名为表达用途的 ID，且须在 PO 成为该界面的权威来源之前完成。禁止将重命名混入本应独立评审的功能 PR。
+- 新键须使用体现用途的 ID 和具名插值占位符。
+- 将位置占位符改成具名占位符时，要逐条判断语义。名称是翻译契约的一部分，不能机械替换。
+- 只在改动相关文案时顺手改善旧 ID 和位置占位符，禁止批量处理。
+
+<a id="runtime-and-source-ownership"></a>
+
+## Runtime 与源文件的职责归属
+
+职责沿以下流程传递。
 
 ```text
 product code and explicit dynamic declarations
@@ -229,296 +161,202 @@ product code and explicit dynamic declarations
        lazy-loaded offline app resources
 ```
 
-Inline English defaults remain readable at call sites and provide extraction
-input. Static extraction and explicit declarations for genuinely dynamic keys
-must reconcile to one current English translation source. CI must reject
-missing declarations and incompatible defaults rather than creating a
-permanent exception database.
+内联英文默认值保留在调用点，方便阅读，并作为提取输入。静态提取结果和真正动态的键的显式声明，须汇合为唯一一套当前英文翻译源。CI 须拒绝缺失声明和不兼容的默认值，避免形成长期例外数据库。
 
-Renderer, Electron main, web, SSH, WSL, and packaged execution continue to
-consume the same logical runtime bundles. The compiler and build paths must use
-cross-platform path handling and deterministic line endings.
+渲染端、Electron 主进程、Web、SSH、WSL 和打包后的运行环境继续使用逻辑上相同的 Runtime 资源包。编译器及构建路径须跨平台处理文件路径，并使用确定的换行符。
 
-Two additional surfaces are in scope:
+另外两类界面也在此范围内。
 
-- **Mobile.** The mobile app is acquiring its own catalog tree with its own
-  key scheme. Mobile must adopt the same canonical contract, ID policy, and
-  compiler — with its own PO files — rather than a second bespoke pipeline.
-  Mobile keys must not be folded into the desktop catalogs, and in-flight
-  mobile catalog JSON is a bridge the migration replaces, not a canonical
-  source. Mobile requires **two deterministic projections** from the same PO
-  source: the mobile i18next JSON bundle, and the native metadata resources
-  (iOS `InfoPlist.strings`, Android resources) that render before the JS
-  runtime exists. i18next fallback cannot cover pre-JS surfaces, so for a
-  missing, stale, or pending-approval native entry the compiler must either
-  omit the locale-specific native key with proven OS/base-locale fallback on
-  both platforms, or emit current English under a documented platform rule.
-  The intentional locale-ID mapping (JS `zh` vs native `zh-Hans`) is part of
-  the projection contract. The migration covers both projections.
-- **Plugin language packs.** Language packs remain external overrides
-  validated against compiled core keys. They are consumers of the contract,
-  not another canonical source, and the compiler must leave their runtime
-  path intact.
+- **移动端。** 移动应用正在引入自己的一套目录树和键命名方案。移动端须采用同一权威契约、ID 策略和编译器，并使用单独的 PO 文件，避免再建一套专用流水线。移动端的键不得并入桌面端目录。正在推出的移动端 JSON 目录只是过渡输入，迁移后由 PO 取代。同一份 PO 源须确定性地生成**两种产物**，即移动端 i18next JSON 包，以及在 JS Runtime 建立前就会渲染的原生元数据资源（iOS `InfoPlist.strings`、Android 资源）。i18next 回退覆盖不了 JS 运行前的界面。原生条目缺失、过时或待审核时，编译器应省略特定语言的原生键（前提是两平台都验证了操作系统或基础语言的回退行为），或按有文档说明的平台规则输出当前英文。有意采用的语言 ID 映射（JS 为 `zh`，原生为 `zh-Hans`）也是生成契约的一部分。迁移须覆盖两种产物。
+- **插件语言包。** 语言包继续作为外部覆盖值，以编译后的核心键校验。它们依照该契约接入，不能成为另一套权威来源。编译器须保留语言包的 Runtime 处理路径。
 
-## Translation automation
+<a id="translation-automation"></a>
 
-The architecture is incomplete until translation work is delta-driven.
-After the compiler and migration are stable, automation should:
+## 翻译自动化
 
-1. reconcile entries affected by merged English changes (update `msgid`,
-   preserve `#| msgid`, set fuzzy) and find target entries that are missing
-   or stale;
-2. batch only those entries into a translation change;
-3. supply translator notes, glossary terms, placeholder rules, the previous
-   source from `#| msgid`, and relevant existing translations;
-4. preserve all unaffected target entries byte-for-byte;
-5. mark runtime eligibility and provenance honestly;
-6. run placeholder, terminology, formatting, and catalog validation, demoting
-   invalid output to fuzzy; and
-7. fall back to English rather than shipping an invalid target.
+只有翻译按增量驱动，这套架构才完整。编译器与迁移稳定后，自动化应完成以下工作。
 
-Human review should be risk-based. Destructive actions, authentication,
-billing, privacy, security, legal copy, OS permission prompts (camera,
-microphone, photos, local network), native app metadata, and other sensitive
-flows require review. Routine labels and descriptions may use validated machine translation
-under the adopted release policy. A model-provided confidence score alone is
-not sufficient release evidence.
+1. 对已合并的英文改动所影响的条目执行同步校准（更新 `msgid`、保留 `#| msgid`、设置 fuzzy），找出缺失或过时的目标条目。
+2. 只将这些条目归入本次翻译改动。
+3. 提供译者备注、术语表词条、占位符规则、来自 `#| msgid` 的旧原文及相关已有译文。
+4. 所有未受影响的目标条目逐字节保留。
+5. 如实标记 Runtime 可用状态和译文来源。
+6. 验证占位符、术语、格式和目录，将不合格输出降为 fuzzy。
+7. 译文无效时回退到当前英文。
 
-Catalog QA should include an identical-to-English guard implemented as a
-ratchet with reviewed exemptions, not a blanket prohibition: brand names,
-commands, and terms that legitimately remain English live in the exemption
-inputs, and the untranslated ratio for everything else must not rise.
+人工审核应按风险分配。破坏性操作、身份验证、计费、隐私、安全、法律文案、操作系统权限提示（相机、麦克风、照片、本地网络）、原生应用元数据及其他敏感流程须经审核。常规标签和说明可按已采纳的发布策略使用通过验证的机器翻译。模型给出的置信度本身不足以作为发布依据。
 
-Glossary and forbidden-translation rules belong in stable QA inputs. The
-existing repair-script policy data (glossaries, never-translate lists,
-per-locale overrides) is converted into those inputs. They must replace
-historical whole-catalog repair scripts rather than coexist with them as
-another source of product behavior.
+目录质量检查应使用带有经审核例外的 Ratchet 防止照抄英文。可合法保留英文的品牌名、命令和术语列入例外，其他文案的未翻译比例不得上升。
 
-## Rollout
+术语表和禁译规则应作为稳定的质量检查输入。将已有修复脚本的策略数据（术语表、原样保留清单和各语言覆盖项）转换为这些输入。新输入须替代历史整套目录修复脚本，避免两者同时影响产品行为。
 
-### PR A: decouple feature copy — merged
+<a id="rollout"></a>
 
-PR #8512:
+## 分阶段实施
 
-- permits sparse target catalogs;
-- makes English runtime fallback authoritative for missing values;
-- makes catalog synchronization update English only;
-- preserves existing target values and rejects placeholder incompatibility;
-- adds maintained extraction and CI verification; and
-- removes whole-catalog translation and repair commands from ordinary product
-  workflows.
+<a id="pr-a-decouple-feature-copy--merged"></a>
 
-PR A is independently useful and format-neutral. It stops new parity work, but
-it does not permanently model reviewed or stale translation state.
+### PR A：解耦功能文案（已合并）
 
-PR A also created a deletion ratchet: extra target-locale keys hard-fail
-verification and sync no longer edits targets, so an English key cannot be
-retired without hand-editing every target catalog. Orphaned English keys
-(2,055 unreferenced at time of writing) grow with every rename until PR C
-lands. PR C should not wait long.
+PR #8512 包含以下改动。
 
-### PR B: define the source and compiler
+- 允许稀疏的目标语言目录。
+- 缺失值以 Runtime 英文回退为准。
+- 目录同步只更新英文。
+- 保留现有译文，并拒绝不兼容的占位符。
+- 加入持续维护的提取工具和 CI 验证。
+- 从日常产品工作流中移除整目录翻译和修复命令。
 
-PR B must remain a small architecture and implementation proof. It should add:
+PR A 可以独立发挥作用，也不依赖特定格式。它消除了新增文案时追齐所有语言的工作。已审核或过时的翻译状态仍待后续长期建模。
 
-1. the constrained PO profile and its serialization normalization;
-2. extraction into the current English source;
-3. sparse source/target parsing via maintained PO tooling;
-4. deterministic, read-only i18next bundle compilation, omitting entries
-   whose stored source mismatches current English or that are fuzzy — with a
-   compiler shape that admits additional per-locale projections (the mobile
-   native-resource output) even though PR B implements only the i18next
-   bundle;
-5. a separate reconciliation command owning all PO mutations (`msgid`
-   update, `#| msgid` preservation, `#, fuzzy`);
-6. state-dependent placeholder validation;
-7. representative fixtures for interpolation, plural-suffixed keys, multiline
-   copy, translator notes, and source changes; and
-8. packaged-build integration across local and remote execution boundaries.
+PR A 也引入了一个限制删除的 Ratchet。目标语言文件有额外的键时，验证会失败。同步又不再写入目标文件，因此弃用一个英文键需要逐个手改所有目标目录。在 PR C 合入之前，每次重命名都会增加失去引用的英文键（本文编写时已有 2,055 个）。PR C 应尽快实施。
 
-Acceptance tests must assert every workflow field — state, previous source,
-notes, retirement — field-by-field through parse → modify → serialize cycles.
-Byte-identical round-trip alone is not evidence: a lossy parser faithfully
-reproduces its own losses, so a round-trip gate can pass while the fields that
-justify the format are silently destroyed. This failure mode was demonstrated
-against the dominant XLIFF library during the format review.
+<a id="pr-b-define-the-source-and-compiler"></a>
 
-It must not migrate the complete locale inventory. That keeps the format and
-compiler independently reviewable and makes rejection inexpensive.
+### PR B：定义翻译源和编译器
 
-### PR C: migrate existing translations once
+PR B 应保持小规模，只验证架构与实现可行性。该 PR 应加入以下内容。
 
-The migration must:
+1. 受限 PO 规范及规范化的序列化规则。
+2. 提取当前英文翻译源的流程。
+3. 通过持续维护的 PO 工具解析稀疏的源语言和目标语言文件。
+4. 确定性、只读地编译 i18next 资源包，省略保存原文与当前英文不匹配或标记为 fuzzy 的条目。编译器结构须允许为各语言生成额外产物（移动端原生资源），即便 PR B 只实现 i18next 资源包。
+5. 单独的同步校准命令，独自负责所有 PO 写入（更新 `msgid`、保留 `#| msgid`、设置 `#, fuzzy`）。
+6. 依条目状态进行占位符验证。
+7. 具有代表性的 Fixture，覆盖插值、带复数后缀的键、多行文案、译者备注及原文变更。
+8. 跨本地和远程执行边界的打包构建集成。
 
-- export all current stable English IDs and values;
-- import real target values without retranslating them;
-- preserve known reviewed corrections;
-- mark unproven values as pending approval, with imported provenance —
-  bridge catalogs in particular mix reused desktop translations, machine
-  translation, and manual corrections, and must be classified rather than
-  assumed approved;
-- remove copied-English parity filler unless it is intentionally English,
-  seeding the identical-to-English exemption inputs from the existing policy
-  data;
-- turn terminology and known mistranslations into glossary and QA inputs;
-- drain the orphaned-English-key ratchet and delete the retired bootstrap and
-  repair script files; and
-- explain every difference between current and compiled runtime bundles.
+验收测试须在「解析 → 修改 → 序列化」过程中，逐字段断言状态、上一版原文、备注、弃用标记等所有工作流字段。仅凭往返后的字节一致不足以证明字段保存完整。有损解析器会稳定地重现自己的丢失结果，因此往返关卡可能通过，而选择该格式所依赖的字段已悄然消失。格式审查时已用主流 XLIFF 库复现了这种失败模式。
 
-Every existing target value must be byte-preserved, explicitly retired, or
-classified as filler. No Git-history inference should remain in the permanent
-runtime or verification path.
+PR B 不迁移完整语言清单。这样格式和编译器可以单独评审，否决方案时成本也低。
 
-### PR D: switch ownership and delete the bridge
+<a id="pr-c-migrate-existing-translations-once"></a>
 
-After bundle equivalence is proven:
+### PR C：一次性迁移现有译文
 
-- PO becomes the only editable target translation source;
-- generated runtime JSON stops being a canonical input;
-- development, test, build, and packaging compile the bundles
-  deterministically;
-- a JSON→PO importer ships for contributors, so existing full-catalog
-  community PRs can be converted instead of abandoned;
-- legacy bootstrap, repair, override, and migration-only bookkeeping is
-  removed; and
-- ordinary CI runs one focused extraction and compile verification path.
+迁移须完成以下工作。
 
-### Translation automation
+- 导出所有当前稳定的英文 ID 和文案。
+- 导入已有的真实译文，无需重新翻译。
+- 保留已知经过审核的修正。
+- 将未证实已审核的译文标为待审核，同时保留导入来源。尤其是过渡目录，混有沿用的桌面端译文、机器翻译和人工修正，须按实际情况分类，不能默认已经批准。
+- 删除仅为凑齐键而照抄英文的占位内容，有意保留英文的除外。用现有策略数据初始化与英文相同的例外清单。
+- 将术语和已知误译转化为术语表和质量检查输入。
+- 清理因 Ratchet 积存的孤立英文键，删除已退役的初始化和修复脚本文件。
+- 解释现有与编译后 Runtime 资源包之间的每项差异。
 
-The first automation follow-up should create or update localization-only
-changes containing only missing and stale entries. It should not rewrite a
-whole locale, modify feature code, or block the originating feature change.
+每条现有译文都须逐字节保留、明确弃用，或归类为填充内容。长期 Runtime 和验证路径都不应从 Git 历史推断状态。
 
-## Alternatives considered
+<a id="pr-d-switch-ownership-and-delete-the-bridge"></a>
 
-### Constrained XLIFF 2.0 — original choice, reversed 2026-07-30
+### PR D：切换职责归属并移除过渡层
 
-XLIFF 2.0 has the best abstract schema fit: stable IDs, source and target in
-one unit, standardized workflow state, and categorized notes. The decision was
-reversed when the stated uncertainties resolved against it:
+证明资源包等价后，再执行以下改动。
 
-- the dominant JS XLIFF library silently discards `state`, `subState`, and
-  note categories — the fields that motivate the format — while reporting a
-  clean round-trip, so the planned acceptance gate would have passed
-  vacuously; the only spec-faithful JS alternative has ~90 weekly downloads,
-  a single maintainer, and EPL-1.0 licensing;
-- XLIFF 2.0 core defines no previous-source mechanism, so the "what changed"
-  payload for translation automation requires a custom extension that breaks
-  the interoperability that justified the format (leaving the old `<source>`
-  in the target file and comparing against a separate current-English file is
-  possible, but then translators and tools see the wrong current source
-  unless another projection is built — PO represents the joined working state
-  natively);
-- tool and platform support for XLIFF 2.x remains weaker than 1.2 more than a
-  decade after standardization; no verified case of XLIFF 2.0 as an in-repo
-  canonical source was found, and the closest public precedent for this exact
-  compiler design chose 1.2; and
-- XML is the format most likely to let a hand-edited community PR fail on a
-  malformed entity, and there is no cross-tool XML formatting convention, so
-  external editors produce whole-file diffs; Orca's translation contributions
-  arrive overwhelmingly as direct catalog PRs.
+- PO 成为唯一可编辑的目标翻译源。
+- 生成的 Runtime JSON 不再作为权威输入。
+- 开发、测试、构建和打包都以确定性方式编译资源包。
+- 向贡献者提供 JSON→PO 导入器，使已有的社区整目录翻译 PR 可以转换后继续处理。
+- 移除旧初始化、修复、覆盖和仅用于迁移的记录。
+- 日常 CI 只运行一条专门的提取和编译验证流程。
 
-If a translation provider requires XLIFF, Orca should add a deterministic
-import/export adapter at the boundary rather than change the canonical
-representation.
+<a id="translation-automation-1"></a>
+
+### 后续翻译自动化
+
+首次后续自动化应创建或更新仅涉及本地化的改动，范围限定为缺失和过时条目。禁止重写整个语言目录、修改功能代码或阻塞触发翻译的功能改动。
+
+<a id="alternatives-considered"></a>
+
+## 备选方案
+
+<a id="constrained-xliff-20--original-choice-reversed-2026-07-30"></a>
+
+### 受限 XLIFF 2.0（原方案，2026-07-30 改选）
+
+从抽象数据结构看，XLIFF 2.0 最贴合需求。它支持稳定 ID、同一单元中的源文和译文、标准化工作流状态及分类备注。以下疑点得到验证后，决定改用其他方案。
+
+- 主流 JavaScript XLIFF 库静默丢弃 `state`、`subState` 和备注类别，恰好都是选用该格式的主要理由，却仍显示往返无误。计划中的验收关卡因此会在无效验证下通过。唯一忠实遵循规范的 JavaScript 备选库每周约 90 次下载，仅一位维护者，许可证为 EPL-1.0。
+- XLIFF 2.0 核心规范没有记录上一版原文的机制。自动化要携带「改了什么」的信息，就须增加自定义扩展，从而破坏原本选择它所看重的互操作性。也可在目标文件中保留旧 `<source>` 并与单独的当前英文文件比较，但如果不再生成另一份产物，译者和工具看到的当前原文会出错。PO 可直接表示关联后的工作状态。
+- XLIFF 2.x 标准发布十多年后，工具和平台支持仍弱于 1.2。未找到将 XLIFF 2.0 用作仓库内权威翻译源且可核实的实例。与本编译器设计最接近的公开先例使用 1.2。
+- 社区手工编辑的 PR 使用 XML 时，最容易因实体格式错误而失败。XML 也没有跨工具统一的排版约定，外部编辑器会造成整文件差异。Orca 的翻译贡献绝大多数直接通过目录 PR 提交。
+
+如果翻译服务商要求使用 XLIFF，Orca 应在边界增加确定性的导入导出适配器，继续使用既定的权威格式。
+
+<a id="xliff-12"></a>
 
 ### XLIFF 1.2
 
-Broader legacy tool support than 2.0, but more tool-specific dialects and a
-less coherent data model, and it shares XML's contributor and formatting
-costs. Adapter-only, as above.
+旧工具支持比 2.0 更广，但有更多工具专用方言，数据模型也缺乏一致性，同时承袭 XML 对贡献者及格式维护的成本。如上所述，只用于适配器。
 
-### Direct JSON or TypeScript catalogs
+<a id="direct-json-or-typescript-catalogs"></a>
 
-These are simple runtime inputs, but they do not standardize source snapshots,
-translator context, or review state. Meeting Orca's requirements would require
-custom sidecars or object schemas and synchronization rules. That recreates
-much of a bilingual standard while retaining the parity and stale-state risks
-the migration is intended to remove.
+### 直接使用 JSON 或 TypeScript 目录
 
-### Bespoke bilingual JSON — the current fallback
+这种 Runtime 输入简单易用，但没有标准化的原文快照、译者上下文或审核状态。为满足 Orca 的需求，需要自定义伴随文件或对象结构及同步规则。这相当于重建双语标准的大半能力，仍会留下迁移本要解决的逐键追齐和状态过时风险。
 
-A JSON schema with embedded per-locale state, source snapshots, and notes is a
-proven model (a major platform vendor ships exactly this shape, with per-key
-extraction state including staleness and per-locale review state) and would
-add no parsing dependency. It is second to PO because PO's workflow fields are
-standard rather than bespoke, existing translation editors and open tooling
-understand them, and its diffs are the smallest of the three formats. If the
-PR B PO proof fails, adopt this — not XLIFF — before PR C.
+<a id="bespoke-bilingual-json--the-current-fallback"></a>
 
-### Platform-native catalogs
+### 自定义双语 JSON（当前备选）
 
-Platform-native string catalogs provide strong translation state on their
-own platform but are not a suitable authority for Orca's macOS, Linux,
-Windows, web, WSL, and SSH surfaces.
+将各语言的状态、原文快照和备注嵌入 JSON Schema 已有实践验证。一家大型平台供应商发布的格式正是如此，既记录逐键的提取状态（包括是否过时），也记录各语言的审核状态。这种方式无须增加解析依赖。它排在 PO 之后，因为 PO 提供标准工作流字段，可由现有翻译编辑器和开源工具识别，且在这三种格式中改动差异最小。若 PR B 无法证明 PO 可行，应在 PR C 之前采用自定义双语 JSON。
 
-### Proprietary translation platform
+<a id="platform-native-catalogs"></a>
 
-A translation platform may later operate on the PO boundary, but it should
-not become Orca's sole source of truth or a runtime dependency. Selecting one
-before the repository contract exists would create premature vendor coupling.
+### 平台原生目录
 
-### Peer practice
+平台原生字符串目录在自身平台上能提供完善的翻译状态，但无法充当 Orca 在 macOS、Linux、Windows、Web、WSL 和 SSH 各界面的权威来源。
 
-Inspectable applications validate the architecture more strongly than any one
-format:
+<a id="proprietary-translation-platform"></a>
 
-- mature systems use stable keys or source messages, authoritative English,
-  sparse targets, and runtime fallback;
-- applications that keep canonical translations in-repo with PR-based
-  contribution use PO or stateful JSON catalogs; none inspected uses XLIFF
-  2.0 as a canonical source, and the only XLIFF observed was 1.2 as
-  interchange into an external pipeline;
-- the delta-driven machine-translation model this document targets is already
-  shipping in peer practice, keyed by per-entry source tracking;
-- structural key parity is not a completeness signal — peer catalogs exist
-  with perfect parity and majority copied-English content, which is what the
-  identical-to-English ratchet detects; and
-- gates that are written but not enforced decay — every verification in this
-  plan must run in CI from the PR that introduces it.
+### 专有翻译平台
 
-Closed-source applications do not publish enough of their authoring pipelines
-to establish a format decision. Orca therefore chooses based on its own
-requirements rather than presumed competitor internals.
+以后可以让翻译平台在 PO 边界上处理数据，Orca 的权威来源和 Runtime 不应依赖它。仓库契约建立前选定平台，会过早绑定厂商。
 
-## Confidence and decision gate
+<a id="peer-practice"></a>
 
-Confidence is:
+### 同类应用的做法
 
-- **97%** in the overall sparse-source, source-snapshot, deterministic-compiler,
-  and English-fallback architecture;
-- **90%** in PO over constrained XLIFF 2.0;
-- **85%** in PO over bespoke bilingual JSON; and
-- **95%** that a migration-free PR B prototype on PO is the correct next step.
+可查验的应用更能验证总体架构的合理性，具体格式则各有取舍。
 
-The remaining PO uncertainty concerns exact serialization normalization
-(folding, escaping) across the tools contributors use, the provenance
-convention recorded alongside `#, fuzzy`, and the `#~` retention policy.
+- 成熟系统使用稳定键或源消息、权威英文、稀疏目标语言目录和 Runtime 回退。
+- 把权威译文存放在仓库内、通过 PR 接收贡献的应用使用 PO 或带状态的 JSON 目录。在已检查的应用中，没有发现将 XLIFF 2.0 用作权威翻译源的案例，只看到 XLIFF 1.2 用来与外部流水线交换数据。
+- 本文拟采用的增量机器翻译已经用于同类应用，依据是逐条追踪原文。
+- 键结构齐全不能证明翻译已完成。有的同类应用目录键完全一致，但绝大多数内容照抄英文，这正是与英文一致的 Ratchet 要检测的情况。
+- 只写规则而不执行，规则会逐渐失效。本方案的每一项验证须从引入它的 PR 开始就纳入 CI。
 
-PR B closes the decision gate only if its representative fixtures preserve
-every workflow field through parse → modify → serialize verified
-field-by-field, output is deterministic, diffs remain reviewable, and the
-compiler/build integration is maintainable. If that proof fails, adopt bespoke
-bilingual JSON before PR C. Do not fall back to XLIFF 2.0, add compatibility
-layers, or create custom sidecar state merely to preserve a format choice.
+闭源应用没有公开足够的编写流程来支撑格式选择。Orca 应依据自身需求决策，避免猜测竞品内部实现。
 
-This is a deliberate, reversible senior-engineering decision — and it has
-already been exercised once: the original XLIFF 2.0 selection was reversed
-when evidence resolved its stated uncertainties, at zero migration cost
-because the staged rollout deferred format commitment until PR B.
+<a id="confidence-and-decision-gate"></a>
 
-## Explicit non-goals
+## 置信度与 Decision Gate
 
-The completed system must not:
+各项判断的置信度如下。
 
-- require every target locale to contain every English key;
-- copy English into target catalogs to simulate coverage;
-- infer permanent translation state from Git history;
-- retranslate or rewrite complete catalogs for ordinary copy changes;
-- make generated runtime JSON another hand-edited source;
-- rename existing hashed message IDs in bulk;
-- treat plugin language packs as a canonical source;
-- block feature PRs while translations catch up;
-- require runtime network access; or
-- maintain multiple canonical translation databases.
+- **97%**：采用稀疏翻译源、原文快照、确定性编译器和英文回退的总体架构。
+- **90%**：PO 优于受限的 XLIFF 2.0。
+- **85%**：PO 优于自定义双语 JSON。
+- **95%**：下一步应是采用 PO 且不做迁移的 PR B 原型。
+
+PO 尚存的疑问包括贡献者使用的不同工具能否实现完全一致的序列化规范（折行与转义）、`#, fuzzy` 旁如何记录来源，以及 `#~` 的保留策略。
+
+只有 PR B 的代表性 Fixture 在「解析 → 修改 → 序列化」中逐字段验证所有工作流字段都被保留，且输出确定、差异清楚可审、编译器与构建集成可维护，才算通过 Decision Gate。如果验证失败，在 PR C 前改用自定义双语 JSON。禁止回退到 XLIFF 2.0、增加兼容层，或仅为维持既有格式选择而自建旁路状态文件。
+
+这是经过权衡、可以撤销的工程决策，且已实践过一次。证据解答了最初对 XLIFF 2.0 的疑问后，团队在没有迁移成本的情况下改选，因为分阶段实施将正式选定格式的时间推迟到了 PR B。
+
+<a id="explicit-non-goals"></a>
+
+## 明确排除的目标
+
+最终系统须避免以下行为。
+
+- 强制每种目标语言包含所有英文键。
+- 将英文复制进目标语言目录，以制造覆盖假象。
+- 从 Git 历史推导长期翻译状态。
+- 为普通文案变更重译或重写整个目录。
+- 将生成的 Runtime JSON 用作另一份手工编辑的源。
+- 批量重命名现有的哈希消息 ID。
+- 将插件语言包视为权威来源。
+- 等待翻译期间阻塞功能 PR。
+- 要求 Runtime 访问网络。
+- 维护多套权威翻译数据库。

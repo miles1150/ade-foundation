@@ -1,53 +1,35 @@
-# CI runners
+# CI Runner
 
-Default to free GitHub-hosted standard runners: the repository is public and the
-Enterprise plan allows 1,000 concurrent jobs (50 macOS). Use Blacksmith only for:
+默认使用 GitHub 免费托管的标准 Runner。仓库为公开仓库，Enterprise 方案允许同时运行 1,000 个作业（其中 macOS 50 个）。以下场景使用 Blacksmith。
 
-- macOS packaging: adhoc, hourly and `release-mac-build.yml`. Hosted
-  `macos-15` cannot boot the packaged x64 terminal host that `afterPack` verifies.
+- macOS 打包，包括 adhoc、hourly 和 `release-mac-build.yml`。托管的 `macos-15` 无法启动由 `afterPack` 验证的打包版 x64 终端宿主。
 
-PR checks, Linux and Windows builds (including adhoc and hourly Windows),
-template qualification, node-server lanes, and benchmarks run entirely on
-GitHub-hosted `ubuntu-*`, `macos-15`, and `windows-2022` runners. Unit tests
-run as 12 shards on `ubuntu-24.04-arm`, which match the old five 8-vCPU
-Blacksmith shards; `ORCA_UNIT_FULL_SHARD_COUNT` tunes the count. Preflight (lint
-and typecheck) also runs on hosted ARM: shards, packaging and the layout oracle
-do not wait for it, so its slower runner stays off the gate's critical path.
-The layout oracle and advisory e2e lanes run on `ubuntu-24.04`. Git
-compatibility runs one Git version per hosted job: three lanes sharing one
-4-vCPU runner pushed real-Git tests past their timeouts.
+PR 检查、Linux 和 Windows 构建（包括 Windows adhoc 和 hourly 构建）、模板资格验证、Node 服务端流水线和基准测试全部使用 GitHub 托管的 `ubuntu-*`、`macos-15` 和 `windows-2022` Runner。单元测试在 `ubuntu-24.04-arm` 上分成 12 片，效果相当于原先 Blacksmith 的五个 8-vCPU 分片。可通过 `ORCA_UNIT_FULL_SHARD_COUNT` 调整数量。预检（Lint 和类型检查）也在托管 ARM Runner 上运行。分片、打包和布局判定均无需等待预检，所以较慢的 Runner 不会拖长关卡的关键路径。布局判定和仅供参考的 E2E 流水线使用 `ubuntu-24.04`。Git 兼容性每个托管作业只测试一个 Git 版本，同时在单个 4-vCPU Runner 上运行三条流水线曾使真实 Git 测试超时。
 
-Keep matrix platform keys separate from runner labels: platform keys select
-native slots, architectures, cache identities, and upload conditions.
+矩阵的平台键须与 Runner 标签分开。平台键决定原生构建槽位、架构、缓存标识及上传条件。
 
-## Cache stores
+<a id="cache-stores"></a>
 
-All Linux and Windows jobs share GitHub's Actions cache store (macOS packaging
-jobs on Blacksmith use Blacksmith's transparent cache). Native module keys
-include the OS image, so a hosted `ubuntu-22.04` consumer needs a hosted
-`ubuntu-22.04` warm leg.
+## 缓存存储
 
-GitHub's Actions cache is capped at 10 GB per repository and evicts the least
-recently used entries first. Seed shared caches from `main`; avoid per-PR saves
-of large or single-use artifacts, and prefer the lookup-only and restore-only
-patterns in `.github/actions`.
+Linux 和 Windows 的所有作业共用 GitHub Actions 缓存。Blacksmith 上的 macOS 打包作业使用 Blacksmith 的透明缓存。原生模块缓存键包含操作系统镜像，因此使用托管 `ubuntu-22.04` 的作业需要同样使用托管 `ubuntu-22.04` 的预热作业。
 
-## Production signing
+GitHub Actions 每仓库缓存上限为 10 GB，超出时优先淘汰最久未使用的条目。从 `main` 预热共用缓存，避免在每个 PR 中保存大型或一次性产物，优先采用 `.github/actions` 里仅查询和仅还原的模式。
 
-SignPath requires every job in the signing workflow to use GitHub-hosted runners,
-including jobs inside reusable workflows. `release-cut.yml` runs template
-qualification, dependency security, and shared JavaScript compilation on
-GitHub-hosted runners.
+<a id="production-signing"></a>
 
-The production Mac build runs on Blacksmith in the separately dispatched
-`release-mac-build.yml`. Keep its exact-run identity checks and publication gates.
-Moving more production work to Blacksmith requires another isolated workflow;
-changing a runner label inside `release-cut.yml` breaks signing provenance.
+## 生产签名
 
-## Platform exceptions
+SignPath 要求签名工作流中的每项作业都使用 GitHub 托管 Runner，包括可重用工作流内的作业。`release-cut.yml` 的模板资格验证、依赖安全检查和共享 JavaScript 编译均在 GitHub 托管 Runner 上运行。
 
-- Windows signing and its rehearsal stay on GitHub-hosted runners for SignPath provenance.
-- Linux libc qualification keeps its pinned manylinux and Alpine containers.
+Mac 生产构建在独立调度的 `release-mac-build.yml` 中使用 Blacksmith。保留该工作流针对确切运行实例的身份校验和发布关卡。若将更多生产工作迁往 Blacksmith，需要另建隔离工作流。在 `release-cut.yml` 内更改 Runner 标签会破坏签名来源可追溯性。
 
-Runner availability: <https://docs.blacksmith.sh/blacksmith-runners/overview>.
-Signing requirements: <https://docs.signpath.io/trusted-build-systems/github>.
+<a id="platform-exceptions"></a>
+
+## 平台例外
+
+- Windows 签名及其演练继续使用 GitHub 托管 Runner，以满足 SignPath 的来源要求。
+- Linux libc 资格验证继续使用固定版本的 manylinux 和 Alpine 容器。
+
+Runner 可用性参见 <https://docs.blacksmith.sh/blacksmith-runners/overview>。
+签名要求参见 <https://docs.signpath.io/trusted-build-systems/github>。

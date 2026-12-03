@@ -1,45 +1,47 @@
-# Test anti-patterns
+# 测试反模式
 
-Default to no test: prove a change by running it. The suite is deliberately small (security, wire formats, data integrity, concurrency invariants, a few golden E2E journeys); keep it that way.
+默认用实际运行来证明改动，仅在必要时写测试。测试套件刻意保持精简，覆盖安全、传输格式、数据完整性、并发不变量和少量 Golden E2E 流程。
 
-Keep a test only if it fails when your change is reverted, its expected values are hardcoded (not computed by production code), it lives at the one cheapest layer that owns the behavior, and its size matches the change (a one-line fix gets about one case).
+仅保留同时符合以下条件的测试。撤销改动时测试会失败，预期值直接写死而非由生产代码计算，测试放在负责该行为且成本最低的一层，规模与改动相称。一行修复通常一个用例就够了。
 
-Tests that:
+应避免下列测试。
 
-- Reimplement production logic, or use it as the oracle (`expect(out).toBe(buildX(input))`).
-- Assemble production pieces (pipelines, adapters, subclasses) instead of calling the real entry point.
-- Assert nothing meaningful: `expect(true)`, lone `toBeDefined()`, `expect(a || b)`, `.not.toBe('')`, unpinned `toThrow()`, `not.toHaveBeenCalled()` on unreachable spies.
-- Assert only mock calls, mock-supplied values, or fixtures the test built; or check `mock.calls[i][j]` when order doesn't matter.
-- Promise inputs or behavior the setup never exercises, including unread fields and scale params (`it.each([1_000, 10_000])`) that change nothing.
-- Claim pixel, layout, or interaction coverage from static markup, happy-dom/jsdom, or Tailwind/`data-slot` class strings.
-- Re-test one contract per layer (shared/IPC/renderer/mobile/CLI), per desktop+mobile copy, or per locale/agent.
-- Use Cartesian `it.each`, or branch inside a parameterized body, instead of one case per distinct behavior.
-- Copy inventories, manifests, exports, strings, registry lists, or counts (`registry.size).toBe(50)`).
-- Assert copy or translations (`changeLanguage('es')` + `getByText`, `key.replace('{{x}}', …)`).
-- Pin constants, defaults, versions, or schema values.
-- Test third-party behavior (Radix focus, zustand selectors, zod, i18next).
-- Count internal work (`String.prototype` spies, getter/Proxy counts, read budgets) or assert wall-clock timing. Perf changes get correctness tests only, except for the perf contracts below.
-- Reach into private state (`obj['x']`, `*ForTests()`, test-only subclasses).
-- Check persistence at a path the code never writes, or capability flags instead of delivery.
-- Wait on real time or networks instead of fake clocks.
+- 重写生产逻辑，或用它计算预期结果，例如 `expect(out).toBe(buildX(input))`。
+- 拼装生产组件（管道、适配器或子类），却绕过真实入口。
+- 没有有效断言，例如 `expect(true)`、单独使用 `toBeDefined()`、`expect(a || b)`、`.not.toBe('')`、未限定异常的 `toThrow()`，或对执行不到的 Spy 使用 `not.toHaveBeenCalled()`。
+- 只断言 Mock 调用、Mock 提供的值或测试自己构建的 Fixture，或在顺序无关时检查 `mock.calls[i][j]`。
+- 声称覆盖布置阶段从未真正触及的输入或行为，例如未被读取的字段、没有实际改变测试行为的规模参数（`it.each([1_000, 10_000])`）。
+- 凭静态标记、happy-dom/jsdom 或 Tailwind/`data-slot` 类字符串宣称覆盖了像素、布局或交互。
+- 在各层（共享层、IPC、渲染端、移动端、CLI）、桌面端与移动端副本，或不同语言、Agent 上重复测试一条契约。
+- 对参数做笛卡尔积后用 `it.each` 穷举，或在参数化测试体内分支。每种不同的行为用一个独立用例即可。
+- 抄录清单、软件包清单、导出项、字符串、注册表列表或数量，例如 `registry.size).toBe(50)`。
+- 断言文案或翻译，例如 `changeLanguage('es')` 配合 `getByText`，或 `key.replace('{{x}}', …)`。
+- 固定常量、默认值、版本号或 Schema 值。
+- 测试第三方行为，例如 Radix 焦点、zustand 选择器、zod 或 i18next。
+- 统计内部工作量（`String.prototype` Spy、Getter/Proxy 次数、读取预算）或断言实际耗时。性能改动通常仅测正确性，下方性能契约除外。
+- 访问私有状态，例如 `obj['x']`、`*ForTests()` 或仅用于测试的子类。
+- 在生产代码从不写入的路径检查持久化，或仅凭能力标记判断是否送达。
+- 等待真实时钟或网络，未使用模拟时钟。
 
-Mocks and fixtures that:
+应避免具有以下做法的 Mock 和 Fixture。
 
-- Fake React hooks while ignoring effect deps or cleanup.
-- Hide wrong tables, fields, joins, filters, or arguments behind mocked internal chains.
-- Contradict real producers (e.g. mocking a feature gate back to old logic).
-- Implement the behavior under test (e.g. a mocked lock that sets the state it guards), or supply outputs production should generate.
-- Are hand-copied across files instead of extending a shared typed fake.
+- 模拟 React Hook 时忽略 Effect 依赖或清理。
+- 用模拟的内部调用链掩盖错误的表、字段、联接、过滤条件或参数。
+- 与真实数据生产者不一致，例如用 Mock 把功能开关恢复为旧逻辑。
+- 实现被测行为，例如模拟锁自行设置它所保护的状态，或直接提供本应由生产代码生成的输出。
+- 跨文件手工复制一份模拟实现，而未扩展共享的带类型实现。
 
-Production code that adds exports, globals, wrappers, dependency overrides, or code paths only for tests.
+生产代码也应避免仅为测试增加导出、全局变量、封装、依赖覆盖或代码路径。
 
-## Perf contracts
+<a id="perf-contracts"></a>
 
-The only tests allowed to count work. A perf contract:
+## 性能契约
 
-- lives in a `*.performance.test.{ts,tsx,mjs}` file, which `pnpm test:perf:contracts` (`config/vitest.performance.config.ts`) and its CI job select;
-- names, in a comment, the incident it guards (PR number) and fails when that fix is reverted (show it in the PR);
-- counts operations at the layer that owns the behavior (frames sent, store publications, our own listener registrations, admitted launches), against hardcoded values, and never wall time;
-- runs in seconds, with fake clocks.
+只有性能契约可以统计工作量。性能契约须满足以下要求。
 
-No test outside those files may count work, and a perf contract may not test third-party behavior, reach into private state, or use test-only subclasses. The older regression tests that `config/vitest.performance.config.ts` also lists by name get no exception.
+- 位于 `*.performance.test.{ts,tsx,mjs}` 文件中，由 `pnpm test:perf:contracts`（`config/vitest.performance.config.ts`）及对应 CI 作业选中。
+- 在注释中标记所防止的事故（填写 PR 编号），且在撤销修复后失败。须在 PR 中给出失败结果。
+- 在负责该行为的层统计操作次数，例如发送的帧数、Store 发布次数、自有监听器注册次数或允许启动的次数。预期值须写死，且不得统计实际耗时。
+- 使用模拟时钟，在几秒内完成。
+
+这些文件之外的测试不得统计工作量。性能契约同样不得测试第三方行为、访问私有状态或使用仅供测试的子类。`config/vitest.performance.config.ts` 按名称列出的旧回归测试也没有例外。

@@ -1,45 +1,14 @@
-# Dependency security checks
+# 依赖安全检查
 
-`pnpm check:dependencies` audits the desktop, mobile, cloud, docs, and isolated
-audit-tool lockfiles, including development and optional dependencies. It does not
-install those workspaces or execute their pnpm hooks. High/critical advisories and
-scanner failures fail the check; lower severities remain visible in JSON reports
-under `tmp/dependency-security/`.
+`pnpm check:dependencies` 审计桌面端、移动端、云端、文档和独立审计工具的锁文件，涵盖开发依赖和可选依赖。检查过程中既不安装这些工作区，也不执行其 pnpm 钩子。高危或严重安全公告以及扫描器故障都会导致检查失败，较低严重级别的问题仍会记录在 `tmp/dependency-security/` 下的 JSON 报告中。
 
-The Linux workflow runs on dependency-change PRs, manually, and when cutting a
-stable desktop release. There is no daily schedule. The release check scans the
-exact release tag in parallel with builds; RC releases skip it. Audit findings are
-advisory in CI, and release publishing proceeds independently of the scans.
-Findings that fail the audit command, or scans that cannot complete, send a review
-notice with the Actions reports link to `orca-releases` through the existing
-`SLACK_WEBHOOK_URL`. Fork PRs without access to that secret retain their reports
-in Actions. Notification delivery is also advisory. Stable releases audit the
-desktop and embedded mobile-web lockfiles plus native Rust. Cloud, docs, and isolated audit tooling
-remain covered by dependency PR checks and do not block desktop releases.
-Scanner tooling and exception policy come from the workflow commit, while
-lockfiles, patch registrations, and patch bytes come from the release tag. Only candidate Rust manifests, lockfiles, and patches are extracted; candidate
-package manifests, pnpm/Cargo configuration, and toolchain overrides are excluded. The candidate is
-not installed and its pnpm hooks do not run. Branch protection is unchanged.
+Linux 工作流在依赖变更 PR、手动触发及发布桌面端稳定版时运行，没有每日定时任务。发布检查针对确切的发布标签，与构建并行执行。RC 版本跳过这项检查。CI 中的审计发现仅供参考，版本发布独立进行。导致审计命令失败的问题或未能完成的扫描，会通过现有的 `SLACK_WEBHOOK_URL` 向 `orca-releases` 发送含 Actions 报告链接的复核通知。无权读取机密变量的 Fork PR 仍会在 Actions 中保留报告。通知发送结果同样只供参考。稳定版审计桌面端和内嵌移动 Web 的锁文件，以及原生 Rust。云端、文档和独立审计工具仍由依赖变更 PR 的检查覆盖，不阻塞桌面端发布。扫描工具与例外策略来自工作流对应的提交，锁文件、补丁注册信息和补丁字节则取自发布标签。只提取候选版本的 Rust 清单、锁文件和补丁，排除候选版本的软件包清单、pnpm/Cargo 配置和工具链覆盖设置。候选版本不安装，其 pnpm 钩子也不会运行。分支保护保持原有配置。
 
-The Rust job runs pinned cargo-deny 0.20.2 directly against every native manifest
-with `--locked`, all features, and no target restriction. The scanner binary is
-cached; advisory data is fetched on every run. Reports upload even on failure.
-The first CI run took 44 seconds for JavaScript and 2m04s for Rust, including a
-cold scanner installation; the audit steps themselves took 2 and 1 seconds.
+Rust 作业使用固定版本的 cargo-deny 0.20.2 直接扫描每份原生清单，采用 `--locked`、启用所有特性，且不限制目标平台。扫描器二进制文件会缓存，每次运行都会重新拉取公告数据。失败时也上传报告。首次 CI 运行中，JavaScript 用时 44 秒，Rust 用时 2 分 04 秒，包括首次安装扫描器的时间。审计步骤本身分别用时 2 秒和 1 秒。
 
-The only JavaScript exceptions cover previously reviewed local patches. Each
-names an exact workspace, package, version, advisory, owner, expiry, patch path,
-and SHA-256. An exception is considered only for an actual high/critical finding.
-The patch bytes, workspace registration, and locked patch hash/snapshots must
-match before the exception applies. Expired exceptions stop exempting findings;
-stale exceptions for removed/fixed packages do not fail clean scans. Remove an
-exception and its patch when an upstream fixed version replaces them.
+JavaScript 仅对已经审查过的本地补丁开放例外。每条例外须准确指定工作区、软件包、版本、公告、负责人、到期时间、补丁路径和 SHA-256。只有实际发现高危或严重问题时才会考虑例外，且补丁字节、工作区注册信息以及锁定的补丁哈希和快照均须匹配。例外到期后停止豁免。已移除或修复的软件包即便还有过时的例外，也不会使干净的扫描失败。上游修复版替换补丁后，移除对应例外和补丁。
 
-This initial check covers JavaScript and native Rust advisories. It does not
-establish reachability or scan licenses, container layers, downloaded binaries,
-CocoaPods, Gradle, or Ruby dependencies. Registry/advisory outages remain visible
-in reports and Slack notices. After installing
-cargo-deny, the Rust command can also be run locally:
+首版检查覆盖 JavaScript 和原生 Rust 的安全公告。它不判定漏洞是否可达，也不扫描许可证、容器层、下载的二进制文件及 CocoaPods、Gradle 或 Ruby 依赖。软件包注册表或公告数据源故障会体现在报告和 Slack 通知中。安装 cargo-deny 后也可在本地运行 Rust 检查。
 
 ```sh
 cargo deny --manifest-path native/windows-agent-hook/Cargo.toml --locked --config config/cargo-deny.toml check advisories
