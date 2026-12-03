@@ -1,17 +1,17 @@
-# Unit test input ownership
+# 单元测试输入归属
 
-Unit selection remains advisory. Every PR still executes the full unit inventory.
+单元测试选择只提供参考。每个 PR 仍会运行全部单元测试。
 
-`config/scripts/ci/unit-selection/dependency-graph/ci-unit-input-ownership.json` records reviewed indirect repository inputs. A record covers the entire local source closure reachable from its `file`, including type imports. It does not remove ordinary import edges. Other callers of an indirect reader retain their own conservative fallback.
+`config/scripts/ci/unit-selection/dependency-graph/ci-unit-input-ownership.json` 记录已审查的仓库间接输入。一条记录覆盖从其 `file` 可达的完整本地源码依赖闭包，包括类型导入。常规导入边仍然保留。同一间接读取模块的其他调用方沿用各自的保守回退策略。
 
-- `inputs`: exact repository paths or directory prefixes ending in `/`. Directory ownership includes new files. Unknown, deleted, renamed and global inputs still select the full suite.
-- `emptyEnv`: optional external input overrides that must be absent or empty for the declaration to apply.
-- `sourceClosureSha256`: `unitInputSourceDigest` of the sorted path/content entries in the local import closure. Unresolved or ambiguous package-directory imports cannot qualify.
-- `contextSha256`: fingerprint of locked dependencies and the selection policy and unit runner/setup source closures. Dependency, policy or shared-runtime changes invalidate earlier review.
-- `reason`: what was reviewed and why these inputs are sufficient.
+- `inputs`：准确的仓库路径，或以 `/` 结尾的目录前缀。目录的归属覆盖其中新增的文件。遇到未知、删除、重命名或全局输入时，仍选择完整套件。
+- `emptyEnv`：可选的外部输入覆盖项，只有这些项均未设置或为空时，声明才有效。
+- `sourceClosureSha256`：将本地导入闭包中的路径及内容条目排序后，以 `unitInputSourceDigest` 计算的摘要。包目录导入无法解析或存在歧义时，不符合条件。
+- `contextSha256`：锁定的依赖、选择策略和单元测试运行器及初始化代码闭包的指纹。依赖、策略或共享 Runtime 发生变化时，原审查失效。
+- `reason`：审查内容，以及这些输入足以覆盖读取范围的原因。
 
-The transcript replay record owns its captured-fixture directories and rejects optional external transcript/addon overrides. The compiler census owns all source, configuration and test directories. Reviewed URL/data projections have no indirect repository inputs.
+会话记录回放条目负责录制的 Fixture 目录，拒绝可选的外部会话记录和插件覆盖。编译器清点涵盖所有源码、配置和测试目录。已审查的 URL 和数据投影没有仓库间接输入。
 
-A missing, malformed, duplicated or stale record keeps the conservative behavior. Before updating fingerprints, review the changed source closure, dependency/runtime context and any indirect reads again. Regenerating a digest does not establish ownership. The graph exposes `ownershipContextSha256`; source digests use `unitInputSourceDigest` from `ci-unit-input-ownership.mjs`.
+记录缺失、格式错误、重复或过期时，继续采用保守策略。更新指纹前，重新审查发生变化的源码闭包、依赖及 Runtime 上下文，以及所有间接读取。仅重新生成摘要无法建立归属。依赖图提供 `ownershipContextSha256`，源码摘要使用 `ci-unit-input-ownership.mjs` 中的 `unitInputSourceDigest`。
 
-For an eligible plan, `ci-shards/unit-selection.json` lists `checkedInputOwners`. Full successful and failing references, input addition/deletion/rename cases and hosted timing evidence are required before changing execution policy. Omitted worker time overlaps across processes and must not be reported as runner savings.
+符合条件的计划会在 `ci-shards/unit-selection.json` 中列出 `checkedInputOwners`。调整执行策略前，须提供完整的成功和失败参考运行、输入增删和重命名用例，以及托管环境的耗时证据。多个进程中被省略的 Worker 时间可能重叠，不能将其当成运行器节省的时间。

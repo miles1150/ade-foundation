@@ -1,31 +1,37 @@
-# UX rules: rationale
+# UX 规则的设计依据
 
-The reasoning behind the UX rules in [`docs/STYLEGUIDE.md`](../STYLEGUIDE.md#ux-rules). Read when a rule's application is unclear or you need to justify a divergence.
+本文解释 [`docs/STYLEGUIDE.md`](../STYLEGUIDE.md#ux-rules) 中 UX 规则的取舍。规则如何应用不明确，或有必要偏离现有做法时，请查阅本页。
 
-## 1. Match in-flight feedback to perceived duration
+<a id="1-match-in-flight-feedback-to-perceived-duration"></a>
 
-The right question isn't _"should this control change while it's working?"_ — it's _"how long does the action take, and what does the user need to know during that time?"_
+## 1. 让进行中反馈符合用户感知的耗时
 
-| Duration           | Feedback                                      |
-| ------------------ | --------------------------------------------- |
-| 0–100 ms           | None. Anything visible reads as a glitch.     |
-| 100 ms–1 s         | Disabled state only.                          |
-| 1 s–3 s            | Disabled + spinner or label swap.             |
-| 3 s+ or multi-step | Stage labels, progress, optional reassurance. |
+设计进行中反馈时，先确定操作耗时和用户在这段时间里需要知道什么，再决定控件外观是否变化。
 
-Two corollaries:
+| 耗时 | 反馈 |
+| --- | --- |
+| 0–100 ms | 无可见反馈。短暂闪动容易被当成故障。 |
+| 100 ms–1 s | 仅禁用控件。 |
+| 1 s–3 s | 禁用控件，并显示加载图标或切换标签。 |
+| 3 s 以上或多步骤 | 阶段标签、进度，按需补充安抚说明。 |
 
-- **Pre-reserve any space you'll later occupy.** If a control may swap to a longer label or grow an icon, fix its footprint up front (use `width`, not `min-width`). A control that resizes mid-action looks broken even when the action succeeded.
-- **Don't pick worst-case feedback for everyone.** If the action is fast locally and slow remotely (SSH), defer the visible loading state by ~200ms. Local users see nothing; remote users get appropriate feedback. Bind the _disabled_ state immediately (so double-clicks don't double-submit) and the _visible_ state on a timer.
+由此还有两项做法。
 
-## 2. Look for sibling components before designing in isolation
+- **提前留出位置。** 控件可能切换到较长标签或多出图标时，提前固定占用宽度，使用 `width` 而非 `min-width`。操作中途尺寸跳变，即使最终成功也让人以为界面出了问题。
+- **根据实际速度决定反馈。** 若本地很快、远程 SSH 较慢，将可见加载状态延后约 200 ms。本地操作通常不会闪现提示，远程操作也有适当反馈。立即绑定禁用状态，防止双击重复提交。可见状态通过定时器控制。
 
-If your component has a sibling — same domain, overlapping behavior, often visible at adjacent moments in the same flow — the two should read as one design. Same icons, same shortcut conventions, same submit semantics. A user moving between them shouldn't perceive a seam.
+<a id="2-look-for-sibling-components-before-designing-in-isolation"></a>
 
-This is _not_ "match every existing pattern." Some repo patterns are debt and copying them spreads the debt. The narrower claim is about _adjacent_ components. Diverging from a sibling needs a reason: either the sibling is wrong (fix both) or the new component has a real difference in role (commit to it).
+## 2. 设计前先找同类组件
 
-When there's no sibling, match the surrounding chrome — button sizes, icon weights, copy tone — and don't manufacture a sibling from a screen the user will never correlate with this one.
+如果已有组件属于同一业务，行为重叠，且常出现在同一流程的相邻环节，两者应采用一致的图标、快捷键约定和提交语义。用户往返使用时应感觉自然连贯。
 
-## 3. Don't overload the back-out path
+这一要求针对**使用场景相邻**的组件。仓库里有些旧模式属于技术债，照搬会使问题扩散。偏离同类组件时必须有依据：若旧组件做错了，就同时修正两处。若新组件职责确实不同，就让设计明确体现差别。
 
-`destructive` is for actions that lose data or can't be undone. **Cancel, Dismiss, Close, and Discard are not destructive** — they back the user out of an in-progress action and should stay quiet (default ghost button, no color, no keyboard chip, no animated affordance). Save the visual weight for the affirmative action so the two don't compete. Keyboard handlers can still honor Esc; the visible decoration is what stays minimal.
+没有同类组件时，使用周围界面的按钮尺寸、图标线条和文案语气。用户不会把两处界面联系起来时，无须生搬其他界面的组件。
+
+<a id="3-dont-overload-the-back-out-path"></a>
+
+## 3. 保持退出操作低调
+
+`destructive` 用于会丢失数据或不可撤销的操作。**取消、关闭提示、关闭界面和放弃当前编辑**是退出正在进行的操作，应维持低调：默认使用幽灵按钮，无强调色、无快捷键标签、无动效提示。将视觉重心留给确认操作，避免两者争抢注意力。键盘处理仍可响应 Esc，降低的只是可见装饰。

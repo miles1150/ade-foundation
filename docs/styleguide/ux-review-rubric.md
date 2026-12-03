@@ -1,32 +1,36 @@
-# Screen UX review rubric
+# 界面 UX 评审标准
 
-Use this rubric when reviewing any Orca IDE screen, screenshot, or prototype, and when polishing a whole screen or flow. Core rules: [`docs/STYLEGUIDE.md`](../STYLEGUIDE.md#ux-rules). A good review names the highest-impact friction first, then gives concrete changes the implementer can make.
+评审 Orca IDE 界面、截图或原型，以及打磨完整界面或流程时，使用这份标准。基本规则见 [`docs/STYLEGUIDE.md`](../STYLEGUIDE.md#ux-rules)。评审先指出影响最大的问题，再给出实施者可直接落实的改法。
 
-## Review output format
+<a id="review-output-format"></a>
 
-1. **Top fixes:** the 3 changes that would most improve the screen.
-2. **Friction notes:** specific clutter, alignment, copy, focus, or flow issues, with the affected UI element named.
-3. **Suggested changes:** exact changes to layout, hierarchy, controls, copy, empty/error states, and disclosure.
-4. **Keyboard and speed check:** whether the primary workflow can be completed in 1-2 actions where appropriate, with good default focus and Enter/Esc behavior.
-5. **Follow-up links or states:** missing external links, acquisition actions, or persistent errors the user needs to recover.
+## 评审输出格式
 
-## What to judge
+1. **优先修复项**：最能改善当前界面的三项改动。
+2. **使用障碍**：指出拥挤、对齐、文案、焦点或流程问题，并列明受影响的界面元素。
+3. **修改建议**：给出布局、层级、控件、文案、空状态、错误状态及信息展开方式的具体改法。
+4. **键盘与操作效率**：评估主要流程是否能在适宜的情况下通过 1～2 个操作完成，默认焦点是否合适，Enter 和 Esc 是否符合预期。
+5. **后续链接或状态**：指出缺少的外部链接、获取数据的操作，或需要持续展示以便用户恢复的错误。
 
-- **Progressive disclosure:** keep high-frequency actions visible and prominent. Move low-frequency actions out of the common pointer path into menus, overflow controls, detail drawers, or advanced sections. Do not make menus so long that the user has to scan unrelated actions; group or split them when they grow.
-- **Action hierarchy:** the primary action must be obvious through placement, size, and `default` button styling. Put high-frequency actions at the top of menus and in the most reachable toolbar positions. Secondary and rare actions should not compete with the primary action.
-- **Click count:** remove unnecessary intermediate steps. Common workflows should complete in 1-2 actions when the app already has enough information to proceed.
-- **Default focus:** dialogs, popovers, and command surfaces should focus the field or primary action the user is most likely to use. If Enter submits, focus must land where Enter triggers the intended primary action. Esc should back out without adding visual noise to Cancel/Dismiss.
-- **Keyboard navigation:** prefer searchable command surfaces for long option lists. Add search fields when users need to find repositories, branches, worktrees, agents, commands, settings, files, or providers from a list.
-- **Shortcut labels:** show shortcut chips only for shortcuts that are actually implemented and useful at that location. Labels must match the platform binding. If a shortcut strategy is undecided, do not expose a placeholder label in product UI.
-- **Alignment:** rows and columns must line up to a visible grid. Left-align text and labels for scanability; right-align numbers, counts, shortcuts, and trailing metadata when comparison matters; center-align only compact icon controls, empty states, and table cells where symmetry is the clearest read.
-- **Copy quality:** displayed text must be typo-free, concise, and specific. Prefer direct verbs and concrete nouns. Remove filler like "please", "simply", "just", "you can", and generic success language that is not backed by state.
-- **Settings subtext:** at most one line per section, row or card (aim for 80 characters). Say what the thing is, not how it works: no storage, fallback or lifecycle mechanics, and no reassurance outside security copy. Omit subtext the title already says. Errors name what failed and one action; details belong in logs.
-- **Dialogs and overlays:** choose a dialog size that matches the amount of input. Short confirmations stay compact; forms with multi-line text, path pickers, provider setup, or review content need a larger dialog or sheet. Floating surfaces must use the documented shadow/elevation and background treatment so they read as above the page.
-- **Empty and error states:** when data is missing, show a direct action to acquire or configure that data. Use toasts for transient failures or confirmations; persist errors inline when the user needs to read, retry, copy, or act on the message.
-- **External links:** add direct links when the user may need provider docs, token settings, billing/setup pages, Git provider resources, or troubleshooting context. Put links near the relevant empty state, error, helper text, or setup step instead of burying them in a generic menu.
-- **Affordance:** users should be able to discover available features without intrusive education. Use familiar icons, visible hover/focus states, clear labels where needed, and tooltips for icon-only controls. Prefer simple lucide icons already used nearby over obscure alternatives.
-- **Layout density:** avoid jamming controls together. Preserve breathing room around the primary workflow, reduce competing buttons, and keep toolbar groups visually distinct. Dense screens are acceptable only when grouping, alignment, and hierarchy make scanning faster.
-- **Cards and containers:** cards must be visually distinct from their parent surface through the existing `card`/`border` treatment. Avoid nesting cards inside cards. If a section is not a repeated item, modal, or framed tool, consider an unframed layout or full-width band instead.
-- **Side-by-side layouts:** default to row-by-row layouts for complex workflows because they are easier to align and scan. Use side-by-side layouts only when space is constrained or comparison is the point, then polish column widths, baselines, and wrapping states carefully.
-- **Animation:** use subtle animation to soften expanding/collapsing content and prevent jumpy layout changes. Animation should clarify continuity, not decorate. Respect reduced motion element by element: turn movement off with `motion-reduce:` (slides, rotations, size changes); give spinners, pulses and progress indicators a still state that still says "working" (`LoadingSpinner` does this for spinners) instead of freezing them; short opacity fades can stay. Scripted scrolls ignore CSS, so pass them through `motionSafeScrollBehavior()`.
-- **SSH and latency:** assume actions may run remotely. Disable submit controls immediately, delay visible loading feedback when appropriate, and keep focus stable while remote data arrives.
+<a id="what-to-judge"></a>
+
+## 评审维度
+
+- **渐进展示**：让高频操作明显且易于触达。把低频操作移出鼠标常走路径，放入菜单、更多操作、详情抽屉或高级设置。菜单变长后应分组或拆分，避免用户扫描无关选项。
+- **操作层级**：通过位置、尺寸和 `default` 按钮样式，明确哪个是主要操作。高频操作放在菜单顶部和工具栏最易触达的位置。次要和低频操作的视觉权重应更低。
+- **操作次数**：移除不必要的中间步骤。应用掌握继续所需的信息时，常用流程应在 1～2 个操作内完成。
+- **默认焦点**：对话框、浮层和命令界面应默认聚焦最可能使用的字段或主要操作。如果 Enter 会提交，焦点所在位置须能触发预期的主要操作。Esc 应能退出，无须为取消或关闭提示添加醒目的样式。
+- **键盘导航**：长选项列表优先采用可搜索的命令界面。用户需要在列表中查找仓库、分支、Worktree、agent、命令、设置、文件或提供方时，加入搜索字段。
+- **快捷键标签**：仅为已实现且在当前位置有用的快捷键显示标签，标签须符合平台绑定。快捷键方案尚未确定时，不在产品界面展示占位标签。
+- **对齐**：行列采用清晰可辨的网格。文字和标签左对齐便于扫描。需要比较时，数字、数量、快捷键和末尾元数据右对齐。只有紧凑的图标控件、空状态或对称布局最易读的表格单元格才居中。
+- **文案质量**：文字准确无错字、简洁且具体，优先使用直接的动词和具体的名词。删掉“请”“只需”“您可以”等赘词，以及缺少状态依据的泛泛成功提示。
+- **设置说明**：每个区块、行或卡片最多一行说明，目标为 80 个字符。说明该设置的用途，存储、回退和生命周期细节无需呈现。安抚性文案只在安全场景使用。标题已说明的内容不必重复。错误要指出哪一步失败，并给出一项操作，细节留在日志中。
+- **对话框和覆盖层**：按内容量选尺寸。简短确认保持紧凑，多行文字、路径选择、提供方配置或审阅内容需要更大的对话框或侧滑面板。浮层采用规范定义的阴影、层级和背景，明确显示在页面上方。
+- **空状态和错误状态**：缺数据时给出直接获取或配置数据的操作。短暂的失败或确认用 toast。用户需要阅读、重试、复制或采取措施时，在原位持续展示错误。
+- **外部链接**：用户可能需要提供方文档、令牌设置、账单或配置页面、Git 提供方资源或排障信息时，提供直达链接。链接放在对应空状态、错误、辅助文字或配置步骤附近。
+- **可发现性**：用熟悉的图标、可见的悬停和焦点状态、必要的清晰标签，以及为仅图标控件提供的工具提示，让用户自然发现功能。优先采用附近已有的简单 lucide 图标。
+- **布局密度**：控件之间留出空间，为主要流程保留呼吸感，减少互相争夺注意力的按钮，工具栏分组应视觉清晰。只有分组、对齐和层级能帮助用户扫读时，才采用高密度界面。
+- **卡片和容器**：沿用 `card` 和 `border` 样式，使卡片与父级背景明显区分。避免在卡片里再套卡片。如果区块不是重复条目、模态窗口或带边框的工具，可以使用无边框布局或通栏区块。
+- **并排布局**：复杂流程默认纵向逐行排列，便于对齐和扫读。空间有限或主要目的是比较时可并排排列，并仔细调整列宽、基线及换行状态。
+- **动画**：用细微动画缓和展开、收起和布局跳动，帮助用户理解界面是如何连续变化的。逐元素尊重减少动态效果的偏好，通过 `motion-reduce:` 关闭滑动、旋转和尺寸变化。为旋转加载图标及脉冲进度指示提供仍能表达“正在处理”的静态样式，`LoadingSpinner` 即如此。可保留轻微的不透明度淡入淡出。脚本控制的滚动不受 CSS 约束，要通过 `motionSafeScrollBehavior()` 处理。
+- **SSH 与延迟**：按操作可能在远程执行来设计。立即禁用提交控件，视情况延后可见的加载提示，远程数据返回期间保持焦点稳定。

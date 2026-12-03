@@ -1,17 +1,16 @@
-# VS Code Default Themes for Orca
+# Orca 的 VS Code 默认主题
 
-- VS Code Dark+ (dark)
-- VS Code Dark Modern (dark)
-- VS Code Light+ (light)
-- VS Code Light Modern (light)
+- VS Code Dark+（深色）
+- VS Code Dark Modern（深色）
+- VS Code Light+（浅色）
+- VS Code Light Modern（浅色）
 
-Choose a theme under Settings → Appearance.
+在 Settings → Appearance（设置 → 外观）中选择主题。
 
-## Attribution
+<a id="attribution"></a>
 
-Converted from the VS Code color theme [Default Themes](https://github.com/microsoft/vscode/tree/main/extensions/theme-defaults) with `tools/import-vscode-theme` in
-[stablyai/orca-plugins](https://github.com/stablyai/orca-plugins). The upstream license notice is kept in [LICENSE](LICENSE).
+## 来源与许可
 
-Visual Studio Code is a trademark of Microsoft Corporation. This port is unofficial and not
-endorsed by Microsoft. VS Code's terminal colors are not part of these themes, so Orca's default
-terminal colors apply.
+使用 [stablyai/orca-plugins](https://github.com/stablyai/orca-plugins) 中的 `tools/import-vscode-theme`，从 VS Code 的 [Default Themes](https://github.com/microsoft/vscode/tree/main/extensions/theme-defaults) 配色主题转换而来。[LICENSE](LICENSE) 中保留了上游许可声明。
+
+Visual Studio Code 是 Microsoft Corporation 的商标。此移植为非官方版本，未经 Microsoft 背书。这些主题不含 VS Code 的终端配色，因此使用 Orca 默认的终端配色。

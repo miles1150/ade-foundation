@@ -1,108 +1,67 @@
-# Shared historical source for cross-version tests (P2)
+# 跨版本测试共享历史源码（P2）
 
-Cross-version tests extract historical releases under each worktree's
-`tests/e2e/.cross-version-checkouts`. Previously, branches testing the same release each
-retained a full copy. Local tests now prepare one read-only source seed and share its file
-data with each worktree's independent import directory.
+跨版本测试将历史版本解包到各 Worktree 的 `tests/e2e/.cross-version-checkouts` 下。过去，即使多个分支测试的是同一版本，也各自保留一份完整副本。现在，本地测试先准备一份只读源码种子，再将其文件数据共享给各 Worktree 独立的导入目录。
 
-## How it works
+<a id="how-it-works"></a>
 
-Seeds live under `<git-common-dir>/orca-cache/release-source/format-8/<commit>`.
-The resolved commit and extraction format identify the source, including its rewritten imports.
-The common Git directory lets sibling worktrees reuse the same seed without scanning them.
-Existing local checkouts remain in place; the new format creates fresh import directories.
+## 工作原理
 
-Missing-package stand-ins depend on the current branch's dependencies, so each worktree
-creates those locally. Mutable copies of current-branch modules also remain local.
-The existing lock, staging directory, and rename transaction publishes complete seeds and
-import directories. Invalid stamps, missing protocol source, or invalid package metadata
-cause rebuilding or ordinary local extraction.
+种子位于 `<git-common-dir>/orca-cache/release-source/format-8/<commit>`。解析得到的提交和解包格式共同标识源码，其中包括改写过的导入路径。借助 Git 公用目录，同级 Worktree 无须互相扫描即可复用种子。已有本地检出保留，新格式会创建新的导入目录。
 
-macOS uses APFS clones. Linux tries reflinks, then read-only hardlinks. Copies preserve the
-seed's read-only permissions; these historical files are never edited by the harness.
-Windows uses independent copies because removing read-only hardlinks can change permissions
-on surviving links. Unsupported sharing falls back to a private copy. If the optional shared
-cache fails, the harness extracts locally and continues the test.
+缺失包的替代模块取决于当前分支的依赖，因此由各 Worktree 在本地生成。当前分支模块的可写副本也留在本地。种子和导入目录沿用锁、暂存目录及重命名事务，确保发布时内容齐全。标记无效、协议源码缺失或包元数据无效时，会重建或改用常规本地解包。
 
-The current format retains at most eight seeds, ordered by recent use. A shared lock covers
-publication, copying, and eviction, so cleanup cannot delete a source while another test
-copies it. Copying and permission changes are asynchronous so the lock heartbeat keeps running.
-Interrupted staging directories are removed on the next use. Retention only touches the
-current format; older implementations may still be using other formats. Eviction leaves
-already-created import directories usable.
+macOS 使用 APFS 克隆。Linux 先尝试 reflink，再尝试只读硬链接。副本继承种子的只读权限，测试框架从不修改这些历史文件。Windows 使用独立副本，因为删除只读硬链接可能改变剩余链接的权限。不支持共享时会回退到私有副本。可选的共享缓存出错时，测试框架会在本地解包并继续测试。
 
-## Controls and scope
+当前格式按最近使用顺序最多保留八份种子。发布、复制和淘汰共用一把锁，避免清理任务删除其他测试正在复制的源码。复制和权限变更均异步执行，确保锁的心跳持续更新。中断时遗留的暂存目录会在下次使用时移除。保留策略只处理当前格式，旧实现可能仍在使用其他格式。淘汰种子后，已有的导入目录仍可使用。
 
-Sharing is enabled for ordinary local cross-version tests. Set
-`ORCA_DISABLE_SHARED_RELEASE_CACHE=1` to keep ordinary local extraction. CI and explicit
-`cacheRoot` options remain isolated unless a caller explicitly supplies `sharedCacheRoot`.
+<a id="controls-and-scope"></a>
 
-This only changes test tooling. It adds no development-server task or background worktree
-scan. Sharing does not migrate or delete existing local caches. Tests running on a remote host use that
-host's repository and filesystem; no client filesystem or remote protocol is involved.
-Folder contexts without a Git repository cannot provide a historical release checkout.
+## 开关与适用范围
 
-## Cleaning up older historical caches
+常规的本地跨版本测试默认启用共享。设置 `ORCA_DISABLE_SHARED_RELEASE_CACHE=1` 可沿用常规本地解包。CI 和显式传入的 `cacheRoot` 仍各自隔离，除非调用方显式提供 `sharedCacheRoot`。
 
-Preview historical-cache cleanup across the registered local worktrees and shared source cache:
+变更仅涉及测试工具，没有增加开发服务器任务或后台 Worktree 扫描。既有本地缓存无需迁移，也不会由共享机制删除。远程测试使用执行主机上的仓库与文件系统，不涉及客户端文件系统或远程协议。没有 Git 仓库的 Folder Workspace 无法提供历史版本检出。
+
+<a id="cleaning-up-older-historical-caches"></a>
+
+## 清理旧的历史缓存
+
+以下命令可预览本地已注册 Worktree 和共享源码缓存中的清理项目。
 
 ```sh
 pnpm reclaim-space
 ```
 
-The default selects stamped release checkouts older than 30 days, including previous extraction
-formats. Answer `Y` after the preview to apply it, or run the same selection directly:
+默认选择超过 30 天且带有效标记的版本检出，包括旧解包格式。预览后输入 `Y` 执行，也可直接按相同条件清理。
 
 ```sh
 pnpm reclaim-space --apply
 ```
 
-Use `--release-cache-min-age-days 7` for a shorter retention window, or `--release-cache-min-age-days 0` to select all
-recognised completed release checkouts. `--repo DIRECTORY` selects another local repository.
-Each run rescans and rechecks eligibility; it does not apply a saved preview.
+用 `--release-cache-min-age-days 7` 缩短保留期，或用 `--release-cache-min-age-days 0` 选中所有可识别且已完成的版本检出。`--repo DIRECTORY` 可指定另一处本地仓库。每次运行都会重新扫描并核对资格，不会照搬上次预览。
 
-Shared seeds are always eligible because the format lease blocks deletion while tests copy them.
-Older harnesses do not hold a lease while importing a local checkout, so local checkouts are
-selected only from worktrees idle for 7 days (no process references the worktree path, HEAD has
-not moved, and no changed or untracked Git path was modified); active worktrees are reported as
-retained. After stopping cross-version tests in all worktrees, add `--tests-stopped`
-to include active worktrees too; it acknowledges stopped consumers but does not detect them.
-Locks prevent deletion during publication or shared-source copying. Local checkout age uses
-directory modification time, which ordinary reuse does not refresh; shared seed timestamps reflect
-recent copying.
+共享种子始终纳入检查，因为格式租约会在测试复制期间阻止删除。旧版测试框架导入本地检出时不持有租约，因此只选取已闲置 7 天的 Worktree 内的检出：没有进程引用其路径，HEAD 未移动，Git 中已改动或未跟踪的路径也未发生修改。仍活跃的 Worktree 会标记为保留。停止所有 Worktree 的跨版本测试后，可加 `--tests-stopped` 纳入活跃 Worktree。该选项由操作者确认测试已停止，本身不会探测测试进程。锁会阻止清理正在发布或复制共享源码的数据。本地检出的年龄以目录修改时间为准，日常复用不会刷新。共享种子的时间戳则反映最近一次复制。
 
-The script checks matching commit/format stamps, skips symlinked cache paths and future formats,
-and leaves mutable `working-tree` copies, source, dependencies, and worktree registrations alone.
-It reports logical bytes rather than promised disk savings: another clone may retain the same
-blocks. Deleted historical source rebuilds on the next test run. Run the command on the execution
-host for SSH repositories. The same command also performs P1's Electron maintenance; automatic
-dev cleanup includes historical test caches under the idle-worktree rule, without `--tests-stopped`.
+脚本检查提交和格式标记是否匹配，跳过符号链接和未来格式，并保留可写的 `working-tree` 副本、源码、依赖和 Worktree 注册。报告列出逻辑字节数，其他克隆可能仍占用相同的磁盘块。已删除的历史源码会在下次测试时重建。SSH 仓库应在执行主机上运行命令。同一命令也执行 P1 的 Electron 维护。开发环境自动清理按 Worktree 闲置规则处理历史测试缓存，不传 `--tests-stopped`。
 
-## Measurement and validation
+<a id="measurement-and-validation"></a>
 
-A disposable macOS/APFS run against `v1.4.190` compared ordinary extraction with two separate
-local caches using one shared seed. Each import tree contained 8,175 files. APFS private file
-allocation was measured after all three views existed, without following symlinks.
+## 测量与验证
 
-| Method                           | Elapsed time | Private file data per import directory |
-| -------------------------------- | ------------ | -------------------------------------- |
-| Ordinary extraction              | 4.64 s       | 68.79 MiB                              |
-| Shared source, creating the seed | 22.06 s      | 44 KiB                                 |
-| Shared source, reusing the seed  | 1.33 s       | 44 KiB                                 |
+在临时 macOS/APFS 环境中，以 `v1.4.190` 对比常规解包和两个复用同一共享种子的独立本地缓存。每棵导入目录树均包含 8,175 个文件。三个视图都建好后，再测量 APFS 独占文件分配量，期间不跟随符号链接。
 
-Shared blocks still occupy approximately one source copy. Private bytes exclude those blocks
-and filesystem metadata, so they are not the total footprint. The cold seed costs extra work;
-one timing sample on a busy machine does not establish a speed guarantee. Deleting the seed
-left the other import directory readable. No existing worktrees were cleaned up.
+| 方法 | 耗时 | 每个导入目录的独占文件数据 |
+| --- | --- | --- |
+| 常规解包 | 4.64 s | 68.79 MiB |
+| 共享源码，创建种子 | 22.06 s | 44 KiB |
+| 共享源码，复用种子 | 1.33 s | 44 KiB |
 
-The focused unit tests for concurrent publication, lock heartbeats and eviction, independent
-branch stand-ins, corrupt seeds, fallback, the opt-out, and preserved read-only files were
-removed in the test-suite reduction; no automated coverage of this cache remains.
+共享块仍会占据约一份源码副本的空间。独占字节数未计入这些块和文件系统元数据，不能代表总占用。首次生成种子需要额外工作，繁忙机器上的单次测量无法保证性能。删掉种子后，另一个导入目录仍可读取。测量期间未清理任何已有 Worktree。
 
-## P3 remains an experiment
+曾有针对并发发布、锁心跳和淘汰、各分支独立替代模块、种子损坏、回退、关闭共享和只读文件保留的专项单测。这些测试已在精简测试套件时移除，目前该缓存没有自动化测试覆盖。
 
-P3 shares the tracked source of new Orca worktrees. It requires independent writable files,
-Git indexes, and matching checkout settings, and has more compatibility risk than P2's
-immutable test source. The APFS experiment demonstrated substantial storage savings but
-variable creation time and stays out of this change. Its code, measurements, and design notes
-are preserved on `nwparker/tracked-source-sharing-experiment`; [the draft PR is closed](https://github.com/stablyai/orca/pull/27618).
+<a id="p3-remains-an-experiment"></a>
+
+## P3 仍处于实验阶段
+
+P3 共享 Orca 新建 Worktree 中受 Git 跟踪的源码。它需要保证各自的可写文件和 Git 索引独立，且检出设置一致，兼容性风险高于 P2 的不可变测试源码。APFS 实验节省了大量存储空间，但创建耗时不稳定，故未纳入此次变更。代码、测量结果和设计笔记保存在 `nwparker/tracked-source-sharing-experiment` 上，[草稿 PR 已关闭](https://github.com/stablyai/orca/pull/27618)。

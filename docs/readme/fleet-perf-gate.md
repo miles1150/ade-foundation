@@ -1,91 +1,105 @@
-# Fleet perf gate
+# 大规模性能门禁
 
-A real-app OLD vs NEW check at fleet scale (~1,900 workspaces, ~1,800 chat tabs, synthetic). It exists because some regressions only show when every workspace pays: an idle desktop that sends itself 143 tab-update frames per second looks fine with 10 workspaces.
+在真实应用上对比 OLD 和 NEW，负载来自合成数据，覆盖约 1,900 个工作区和 1,800 个聊天标签页。有些回归只有成本作用于每个工作区时才会显现。例如，空闲桌面每秒向自己发送 143 帧标签页更新，在只有 10 个工作区时看着仍然正常。
 
 ```sh
 pnpm perf:fleet-gate --old <base-ref> [--new HEAD] [--runs 2] [--scenarios idle,typing,streaming,switch,combined-load,burst,chat-memory,app-memory-soak] [--chat-settle-ms 120000] [--soak-hours 1] [--out <dir>]
 ```
 
-It runs from any checkout with dependencies installed (`pnpm install`), on Linux or macOS. Refs can be commits, branches or tags; one that isn't local yet is fetched from origin.
+可在 Linux 或 macOS 上任何已安装依赖（`pnpm install`）的检出中运行。引用可以是提交、分支或标签，本地不存在时会从 origin 获取。
 
-It is a no-op unless the change touches a hot path (main process, preload/IPC, shared contracts, renderer stores, runtime/session sync, renderer hooks). Otherwise it prints `skipped: no hot-path changes` and exits 0. `--force` runs it anyway; `--paths-only` only reports the filter result. The filter lives in `config/scripts/performance/fleet-gate/fleet-gate-hot-paths.mjs`.
+只有变更涉及热点路径才实际执行，包括主进程、Preload/IPC、共享契约、渲染进程 Store、Runtime 和会话同步，以及渲染进程钩子。否则输出 `skipped: no hot-path changes` 并以 0 退出。`--force` 可强制执行，`--paths-only` 只报告筛选结果。筛选逻辑位于 `config/scripts/performance/fleet-gate/fleet-gate-hot-paths.mjs`。
 
-## What it does
+<a id="what-it-does"></a>
 
-1. Builds OLD and NEW in e2e mode, each in its own shared clone under `~/.cache/orca-fleet-gate/builds/<sha>` (cached by commit; the newest four are kept).
-2. Seeds a synthetic fleet once per OLD commit (below). For each run, clones the seed into a throwaway user-data dir and home, launches the copy hidden, waits for the session to load, and lets it settle (`--settle-ms`, 120 s).
-3. Measures up to five windows: `idle` (60 s, no input), `typing` (10 keys/s into the first visible input), `streaming` (20 agent hook events/s across 10 workspaces, through the real hook endpoint), `switch` (click the titles of two workspace cards in turn, once a second), and `combined-load` (25 streaming terminals emitting OSC working titles and output alongside 25 streaming native chats on the stub, while typing into a focused terminal and a focused chat composer; reports and gates typing echo p99, renderer busy %, and frames slower than 50 ms in addition to the standard probe rates). Before measuring, each copy answers the worktree-cards intro and keeps classic cards. Builds that have the intro otherwise preview the new cards, and the click would land on something different in OLD and NEW.
-4. Runs a launch burst once, on NEW only (`burst`). It quits with 25 native chats mid-turn, then restarts with every core loaded and continues them all in one call, the way the restart dialog's Continue does. Then it starts 25 new chats at once. Each chat runs the repo's stream-json Claude stub (`tests/e2e/fixtures/structured-claude-stub.cjs`) through the real native-chat launch path, provider ownership included, so no model is called. It fails if any chat doesn't start, fewer restart offers come back than chats quit mid-turn, any continuation is refused, or any `Cannot establish provider process ownership` refusal is logged. OLD runs no burst: the result is absolute, so OLD's would only add a second fleet launch under full CPU load. To see whether a burst failure predates the change, rerun with `--old <old-ref> --new <old-ref> --scenarios burst --force`, plus the same `--seed` if the run used one (`--old` keeps the seed fleet the same, and `--force` runs the burst even though the refs change no hot path).
-5. Checks main's memory per idle chat once, on NEW only (`chat-memory`, on by default on Linux, where its bound was calibrated; elsewhere ask for it with `--scenarios` and read the number). It turns the idle stop off in the copy, checks that the full fleet loaded, and starts 10 native chats on the stub, waits (up to 5 min) until the host reports each one idle after a successful first turn, then waits `--chat-settle-ms` (2 min). Then it sends a simulated memory-pressure signal, waits a minute, and reads main's private memory footprint (`process.getProcessMemoryInfo().private`) as the lowest of 12 samples over a minute. Unlike RSS, it still counts pages a loaded machine swapped or compressed, which otherwise read as a drop. Then it starts 190 more in other workspaces and reads again the same way. It fails if main grew by more than 0.75 MB per added chat. A reading is judged only if every chat it started is still running then, with its first turn finished successfully (the host reports it idle); a slope below -0.25 MB/chat means a reading was wrong and reports INCOMPLETE. The pressure signal matters: right after a burst of chats, main holds 50-120 MB of freed V8 pages from the burst's churn. V8 otherwise returns those over several minutes. Memory a build really keeps per chat survives the signal: on the seed, main reads 0.25-0.40 MB per chat (what a live idle chat costs main today), and a build that keeps an extra 1 MB per chat reads 1.25-1.31. It needs a fleet of at least 1,900 workspaces with the synthetic seed's worktrees; a smaller `--seed` reports INCOMPLETE before starting any chats.
-6. Soaks the whole app once, on NEW only, when asked (`app-memory-soak`; never on by default because it runs for `--soak-hours` of load, 1 h by default, up to 12; a nightly run passes `--force` so it runs without hot-path changes). It reads Orca's own memory: every process Electron lists (main, renderers, GPU, utility) plus Orca's own processes Electron doesn't list: those running the copy's Electron binary (the terminal daemon, which hosts the chat relays, and other Node children) and each chat's native provider processes (the `orca-provider-exec` the app launches, as `resolveProviderExecPath` picks it: the supervisor and the watcher it forks under the agent). Such a process belongs to this copy when its parent chain reaches main, or, if its parent exited, when it carries the copy's own HOME; another copy of the same build fails both and is skipped. Agents, shells and git run other programs and are left out. It reads proportional set size plus swapped share. Each reading follows a GC and a memory-pressure signal, then takes the lowest total of 12 samples over a minute, counting only samples whose set of processes matches the sample before or after (a process that started or exited during one scan can't make that scan the low one). A sample is dropped when a process's memory can't be read, when a process exited or its pid was reused between being found and being read (start time re-checked), or when the census is unsure: a read error on a process counted earlier (same pid and start time), or one still running that no longer matches, or any read error but permission denied. Orca never makes its processes undumpable, so a process never counted that answers permission denied (a same-user ssh-agent, say) isn't Orca's and is skipped; a pid reused by such a process is treated as new. It starts 10 chats on the stub, shows each (all ten must come on screen), and reads a baseline. Then it starts 190 more and, every 10 s, shows the next of the 200 chats in turn (the workspace view, its workspace and its tab, counted only once at least 1 px of that chat's composer is visible after clipping by the window and its containers, so a workbench that crashed into its error screen, or a 0x0, clipped, transparent or covered pane (another element on top at the centre of its visible part), doesn't count) and sends it a turn that gets an ~8 KB markdown answer, reading again every 15 min (that pause is added back to the soak). At the end it waits until every chat is idle and reads once more. It fails if the end reading is more than 10% (or 100 MB, whichever is larger) above the baseline: Orca's footprint must not grow with running chats, shown chats or time. The bound also covers fixed per-chat cost (main's state and the provider processes of the 190 added chats), so a FAIL can mean per-chat cost, not only a leak; the checkpoint split by process type says which. It reports INCOMPLETE when the soak was too short to give every chat a turn (under about 35 min), more than 5% of sends or shows failed, the agents received more than 5% fewer follow-ups than were sent (each follow-up names its chat; startup prompts don't count), any chat was never both shown and reached by a follow-up, a baseline chat never came on screen, the window reloaded during a reading, a chat died, the fleet is short, a reading had no readable sample, main restarted or the window reloaded, or memory fell past the bound. Only Linux readings are judged; elsewhere it shows resident memory of Electron's processes without a verdict, so the row reads `n/a` and the gate exits 2 (INCOMPLETE) even when the workload ran.
-7. Runs OLD and NEW alternately (`--runs` pairs, counterbalanced) so drift on the machine hits both.
+## 执行过程
 
-On Linux each copy gets a private Xvfb display (install `Xvfb`; without it the copy runs headless). macOS has no private display, and the gate never shows a test window, so copies stay hidden and unpainted. Clicks and keyboard focus need paint, so on macOS the default scenarios are `idle,streaming,burst`; `--scenarios` can still ask for `typing` or `switch`. Compare macOS numbers with macOS numbers only.
+1. 以 e2e 模式分别构建 OLD 和 NEW，各用 `~/.cache/orca-fleet-gate/builds/<sha>` 下独立的共享克隆。构建按提交缓存，保留最近四份。
+2. 每个 OLD 提交仅生成一次合成负载种子（见下文）。每轮将种子克隆到一次性的用户数据目录和主目录，隐藏启动副本，等会话加载完毕后再等待稳定（`--settle-ms`，120 秒）。
+3. 至多测量五个窗口。`idle` 空闲 60 秒，无输入。`typing` 向第一个可见输入框每秒输入 10 个键。`streaming` 通过真实钩子端点向 10 个工作区合计每秒发送 20 个 agent 钩子事件。`switch` 轮流点击两个工作区卡片的标题，每秒一次。`combined-load` 同时运行 25 个持续发出 OSC 工作标题和输出的终端，以及 25 个基于桩的流式原生聊天，并向获得焦点的终端和聊天输入区输入文字。在标准探针速率之外，此场景还报告并检查打字回显 p99、渲染进程繁忙占比和超过 50 ms 的帧。测量前，每份副本都会处理 Worktree 卡片引导并选择保留经典卡片，否则带有引导的构建会预览新版卡片，导致 OLD 和 NEW 点击不同元素。
+4. 仅在 NEW 上进行一次集中启动（`burst`）。先在 25 个原生聊天还在一轮交互中时退出，再在所有 CPU 核心承压的情况下重启，一次调用继续全部会话，行为与重启对话框中的 Continue 相同。随后同时新开 25 个聊天。每个聊天均通过真实的原生聊天启动链路运行仓库的 stream-json Claude 桩（`tests/e2e/fixtures/structured-claude-stub.cjs`），包含提供方进程归属逻辑，无须调用模型。只要有聊天启动失败、重启后可继续的会话少于退出时进行中的聊天、续跑被拒绝，或日志出现 `Cannot establish provider process ownership`，就判为失败。该场景以绝对标准判定，所以 OLD 不再重复承受一次满 CPU 负载的集中启动。如需区分此次变更与既有故障，可用 `--old <old-ref> --new <old-ref> --scenarios burst --force` 重跑。如果原来用了 `--seed`，应沿用相同参数。`--old` 保持种子不变，`--force` 确保两个引用间没有热点路径变更时也执行。
+5. 仅在 NEW 上检查一次主进程的单个空闲聊天内存成本（`chat-memory`）。默认在 Linux 运行，阈值也在该平台标定。其他平台可用 `--scenarios` 显式请求并读数。在副本中关闭空闲停止，确认所有工作区都已加载，随后用桩启动 10 个原生聊天。最多等 5 分钟，待宿主确认每个聊天成功完成首轮并进入空闲，再等 `--chat-settle-ms`（2 分钟）。接着发送模拟内存压力信号，等一分钟，再在一分钟内采样 12 次，取主进程的私有内存占用（`process.getProcessMemoryInfo().private`）最低值。私有内存包含高负载机器上已换出或压缩的页面，可以避免 RSS 降低被误判为实际成本下降。再在其他工作区启动 190 个聊天，并以相同方式读数。每新增一个聊天，主进程增长超过 0.75 MB 即判定失败。读数只有在本轮启动的所有聊天仍运行、均成功完成首轮且宿主报告空闲时才有效。斜率低于 -0.25 MB/chat 表示读数异常，报告 INCOMPLETE。集中启动后，主进程会暂存 50～120 MB 由 V8 释放的页面，不施加压力时 V8 要花数分钟才陆续归还。构建真正为每个聊天保留的内存不会被压力信号释放。在种子负载上，每个聊天的主进程读数为 0.25～0.40 MB，即当前存活空闲聊天的成本。每个聊天额外保留 1 MB 的构建读数为 1.25～1.31 MB。场景至少需要 1,900 个包含合成种子 Worktree 的工作区，较小的 `--seed` 会在启动任何聊天前报告 INCOMPLETE。
+6. 仅在明确请求时，对 NEW 做一次整应用内存长稳测试（`app-memory-soak`）。测试按 `--soak-hours` 持续施加负载，默认 1 小时，最多 12 小时，因此默认不启用。夜间运行传入 `--force`，即使没有热点路径变更也会执行。统计 Orca 自身内存：Electron 列出的所有进程（主进程、渲染进程、GPU、utility），以及 Electron 未列出的 Orca 自有进程。后者包含使用该副本 Electron 二进制运行的进程（托管聊天 Relay 的终端 Daemon 及其他 Node 子进程）和各聊天的原生提供方进程（由 `resolveProviderExecPath` 选出、由应用启动的 `orca-provider-exec` 监督进程及其在 agent 下派生的监视进程）。父进程链能追溯到主进程，或父进程已退出但进程仍携带该副本的 HOME，才算属于该副本。同一构建的其他副本不符合这两项条件，会被跳过。Agent、shell 和 git 运行的是其他程序，不计入。内存读数为比例分摊内存 PSS 加上分摊的交换区用量。每轮先做 GC 并发送内存压力信号，再在一分钟内采样 12 次，取总量最低值。样本的进程集合须与前后至少一个样本一致，防止单次扫描期间进程启动或退出造成人为低值。读取内存失败、发现到读取之间进程退出或 PID 被复用（会重新核对启动时间），或进程清点不可靠时丢弃该样本。清点不可靠包括：先前计入的同 PID、同启动时间进程读取出错，仍在运行的进程已不再匹配，或出现权限拒绝以外的读取错误。Orca 不会把进程设为不可转储，所以未曾计入且返回权限拒绝的进程（例如同用户的 ssh-agent）会跳过。被这类进程复用的 PID 视为新进程。场景先在桩上启动 10 个聊天，逐个显示（10 个都必须实际出现在屏幕上），并读取 Baseline。随后启动另外 190 个，按顺序每 10 秒显示一个，共轮转 200 个。显示时切换到工作区视图、对应工作区及聊天标签页。只有经过窗口及容器裁剪之后，聊天输入区至少有 1 px 可见才算显示成功。工作台崩溃后出现错误页，或窗格为 0x0、被完全裁剪、透明，或可见部分的中心点被其他元素覆盖，均不算。每次显示后发送一轮请求，收到约 8 KB 的 Markdown 回复。每 15 分钟重新测量一次，该暂停会加回长稳测试时长。结束时等所有聊天空闲后再次读数。如果最终读数超出 Baseline 10% 或 100 MB（取较大者），则判定失败。Orca 的占用不能随运行中聊天数、已展示聊天数或时间持续增长。阈值也包含每个聊天的固定成本，例如主进程状态和新增 190 个聊天的提供方进程，因此 FAIL 也可能源于固定成本。按进程类型拆分的检查点读数可定位来源。以下情形报告 INCOMPLETE：测试太短，来不及给每个聊天发送一轮请求（少于约 35 分钟），超过 5% 的发送或显示失败，agent 收到的后续请求比发送数少超过 5%（每条后续请求都带有聊天名，启动提示不计），有聊天未同时满足已显示且收到后续请求，Baseline 中有聊天未显示，读取期间窗口重新加载，有聊天退出，工作区数量不足，某轮无可读样本，主进程重启或窗口重新加载，或内存跌破负向阈值。只对 Linux 的读数作判定。其他平台只显示 Electron 进程的驻留内存，结果行写为 `n/a`，即使负载运行过，门禁也以 2（INCOMPLETE）退出。
+7. OLD 和 NEW 交替运行（由 `--runs` 指定成对次数，平衡先后顺序），使机器状态变化同时影响两者。
 
-## What it counts
+Linux 上每份副本使用独立的 Xvfb 显示（需安装 `Xvfb`，缺少时以无界面模式运行）。macOS 没有独立显示，门禁也不会展示测试窗口，因此副本保持隐藏且不绘制。点击和键盘焦点需要实际绘制，所以 macOS 默认只跑 `idle,streaming,burst`。仍可用 `--scenarios` 指定 `typing` 或 `switch`。macOS 的读数只与同平台的读数比较。
 
-| Metric                                                 | Where                                                                                                                                           |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| M→R msg/s, R→M msg/s                                   | every `webContents.send`, `ipc-message` and `invoke` in main                                                                                    |
-| no-op M→R msg/s                                        | a message identical to the previous one on the same channel, subscription and workspace once version, sequence and timestamp fields are removed |
-| store pubs/s, no-op store pubs/s, subscriber wakeups/s | a conditional breakpoint on the store notify loop: one publication, how many listeners it woke, and whether any top-level field changed         |
-| long tasks ms/s                                        | renderer `longtask` entries                                                                                                                     |
-| main stalls >100ms, main stall max ms                  | a 50 ms timer's lateness in main                                                                                                                |
-| main heap MB, renderer heap MB                         | at the end of each window                                                                                                                       |
+<a id="what-it-counts"></a>
 
-The probes cost the same on both builds, but they do add overhead, so compare OLD with NEW, not with numbers taken without the gate.
+## 采集指标
 
-## Verdict
+| 指标 | 数据来源 |
+| --- | --- |
+| M→R 消息/秒、R→M 消息/秒 | 主进程中的每次 `webContents.send`、`ipc-message` 和 `invoke` |
+| 无实际变化的 M→R 消息/秒 | 去除版本、序列号和时间戳字段后，与同一通道、订阅和工作区的上一条消息相同 |
+| Store 发布/秒、无变化发布/秒、订阅方唤醒/秒 | Store 通知循环上的条件断点，统计发布次数、唤醒的监听器数量和是否有顶层字段变化 |
+| 长任务毫秒/秒 | 渲染进程的 `longtask` 条目 |
+| 主进程卡顿 >100 ms 次数、最长卡顿毫秒数 | 主进程内 50 ms 定时器的延迟 |
+| 主进程堆 MB、渲染进程堆 MB | 每个测量窗口结束时读取 |
 
-A metric fails when every NEW run is worse than every OLD run by more than the metric's relative and absolute margins (`METRICS` in `fleet-gate-report.mjs`). In the idle window, NEW also fails above a fixed ceiling (`IDLE_CEILINGS`) unless OLD is already over it, which prints `WARN`.
+探针在两个构建上的开销相同，但仍会增加负担。比较时以 OLD 对 NEW 的门禁结果为准。
 
-A run that didn't do what it measures can't pass. If any run of either build had a workload that didn't happen, or a required probe or metric that's missing, the result is `INCOMPLETE` and each gap is printed as an `incomplete:` line. Examples:
+<a id="verdict"></a>
 
-- fewer than 80% of the planned workspace switches landed;
-- more than 20% of the hook posts failed;
-- no typed key reached main;
-- the fleet loaded fewer than 1,900 workspaces.
+## 判定规则
 
-If the store probe cannot attach, the report prints `store pubs/wakeups: not measured (probe could not attach)` for the affected build. The gate skips those store comparisons and judges the remaining metrics.
+某项指标在每轮 NEW 中都比每轮 OLD 差，且同时超出该指标的相对与绝对容差（`fleet-gate-report.mjs` 中的 `METRICS`），即判定失败。空闲窗口中，NEW 超过固定上限（`IDLE_CEILINGS`）也会失败。若 OLD 已经超限，则输出 `WARN`。
 
-| Exit | Result                                                        |
-| ---- | ------------------------------------------------------------- |
-| 0    | `RESULT: PASS`, or `skipped: no hot-path changes`             |
-| 1    | `RESULT: FAIL`: NEW regressed (the line names the rows)       |
-| 2    | `RESULT: INCOMPLETE`, or the gate couldn't build, seed or run |
+只有实际执行了测量所需负载的运行才可能通过。任一构建的任何一轮如果负载未实际发生、缺少必需的探针或指标，结果即为 `INCOMPLETE`，每处缺口用一行 `incomplete:` 输出。例如：
 
-## Release candidates
+- 实际触发的工作区切换不足计划的 80%。
+- 钩子 POST 请求超过 20% 失败。
+- 没有一个输入键传到主进程。
+- 实际加载的工作区不足 1,900 个。
 
-To compare a release candidate with the last release, run this from a clean checkout of `main` (the gate's code comes from the checkout; both builds come from their tags):
+若 Store 探针无法挂接，对应构建的报告会输出 `store pubs/wakeups: not measured (probe could not attach)`。门禁跳过 Store 对比，继续判定剩余指标。
+
+| 退出码 | 结果 |
+| --- | --- |
+| 0 | `RESULT: PASS` 或 `skipped: no hot-path changes` |
+| 1 | `RESULT: FAIL`，NEW 出现回归（结果行会列明相应指标行） |
+| 2 | `RESULT: INCOMPLETE`，或门禁无法构建、生成种子或运行 |
+
+<a id="release-candidates"></a>
+
+## 发布候选版本
+
+在干净的 `main` 检出中运行以下命令，可将发布候选版本与上一版本比较。门禁代码来自当前检出，两个构建来自各自标签。
 
 ```sh
 pnpm install
 pnpm perf:fleet-gate --old <last-release-tag> --new <candidate-tag-or-sha> --force --out ~/fleet-gate/<candidate>
 ```
 
-For example, `--old v1.4.262 --new v1.4.263`.
+例如 `--old v1.4.262 --new v1.4.263`。
 
-- `--force` is required: a release always runs, even if the hot-path filter finds nothing.
-- Each tag is built from its own source in e2e mode, the same code as the release but not the signed artifact. Packaged apps (`--old-app`/`--new-app`) are refused because they don't expose the store the gate drives and probes.
-- Runtime: on the 28-core Linux QA machine, v1.4.261 vs v1.4.262 took about 35 minutes cold (building both tags and seeding the fleet took about 10 minutes) and 25 minutes once both builds and the seed were cached. Builds are cached under `~/.cache/orca-fleet-gate/builds` and the seed per old tag. A laptop takes longer: allow 90 minutes cold. Keep about 15 GB of disk free; set `ORCA_FLEET_GATE_CACHE` to put the cache somewhere else.
-- PASS means no measured metric got worse beyond its margin, at fleet scale, in any scenario, and all launches in the burst started. FAIL names the scenario and metric that regressed. Check the raw numbers before blocking: two `--runs` pairs is the minimum, and a FAIL with one pair at the margin should be rerun with `--runs 4`. INCOMPLETE means the run couldn't show anything; rerun it or report the `incomplete:` lines, but don't treat it as a pass. A FAIL that also prints `incomplete:` lines comes from a run that didn't fully drive its workload: rerun it before blocking.
-- Runs on one machine can overlap safely: each cache entry is built under a lock, and each copy's terminal daemon is stopped when it quits. They share the machine's cores, though, so their numbers get noisy. Run candidates one at a time. If a run is killed while building, its lock stays behind, and the next run stops with exit 2 and prints the `rm -rf` that clears it.
-- A killed run leaves nothing running. Each run works in `~/.cache/orca-fleet-gate/runs/<id>`, never `/tmp`; copies get their `TMPDIR` there too. The folder records its owner (pid and start time) and every copy it launched. On any exit the gate kills its copies' process groups and their terminal daemons. The next run reaps folders whose owner is gone, including after SIGKILL, a timeout or a lost host: it stops their recorded copies and verified daemons, then deletes the folder.
-- Results go to `--out` (default `~/.cache/orca-fleet-gate/reports`): `fleet-gate-<old>-<new>-<time>.txt` is the table that was printed, `.json` has every run's raw numbers, and a screenshot of each copy after settling is saved next to them.
+- 必须传 `--force`。即使热点路径筛选没有命中，发布也要执行门禁。
+- 每个标签都用自己的源码以 e2e 模式构建，源码与发行版相同，产物未经发行签名。门禁拒绝已打包应用（`--old-app`、`--new-app`），因为它们不会暴露门禁操作及探测的 Store。
+- 耗时：在 28 核 Linux QA 机器上，v1.4.261 对 v1.4.262 无缓存约 35 分钟，其中构建两个标签并生成种子约 10 分钟。两份构建和种子都命中缓存后约 25 分钟。构建缓存位于 `~/.cache/orca-fleet-gate/builds`，种子按旧版标签缓存。笔记本电脑更慢，无缓存时预留 90 分钟。保留约 15 GB 可用空间，也可设置 `ORCA_FLEET_GATE_CACHE` 将缓存放到其他位置。
+- PASS 表示在大规模负载下，所有场景的已测指标均未恶化到超出容差，集中启动也全部成功。FAIL 会给出回归的场景和指标。阻断发布前先看原始数据。至少跑两对（`--runs`），若某一对刚好处在失败临界点，用 `--runs 4` 重跑。INCOMPLETE 表示运行未能给出有效结论，可重跑或报告 `incomplete:` 行。若 FAIL 同时有 `incomplete:` 行，说明运行未完整施加负载，阻断前也应重跑。
+- 同一台机器的多个运行可安全重叠。每条缓存记录在锁内构建，各副本退出时会停止自己的终端 Daemon。不过它们共享 CPU 核心，数据噪声会变大。候选版本应逐个跑。运行在构建中途被杀时会遗留锁，下次运行会以状态码 2 停止并打印用于清锁的 `rm -rf` 命令。
+- 被杀掉的运行不会留下长期运行的进程。每轮在 `~/.cache/orca-fleet-gate/runs/<id>` 下工作，副本的 `TMPDIR` 也在该目录，不用 `/tmp`。目录记录归属进程（PID 和启动时间），以及启动的每个副本。退出时，门禁终止副本的进程组及其终端 Daemon。即使遭遇 SIGKILL、超时或主机失联，下一轮也会回收归属进程已消失的目录，先停止有记录的副本及经验证的 Daemon，再删除目录。
+- 结果写入 `--out`（默认 `~/.cache/orca-fleet-gate/reports`）。`fleet-gate-<old>-<new>-<time>.txt` 保存终端所打印的表格，`.json` 保存每轮原始数据，旁边还有各副本稳定之后的截图。
 
-## Launch bursts and macOS
+<a id="launch-bursts-and-macos"></a>
 
-On Linux, a launch's process-ownership check reads `/proc` directly and can't time out. The 2 s read timeout that broke #42760's restart burst exists only on macOS (`provider-process-row-read.ts`). The Linux burst therefore guards launches at fleet scale, but it can't reproduce that timeout. Two layers cover it:
+## 集中启动与 macOS
 
-| Layer                                                                         | Runs                                         | Triggered by                                                                                                                 |
-| ----------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Linux launch burst (`burst` scenario)                                         | This gate, on the Linux QA machine           | Any hot-path change (above)                                                                                                  |
-| macOS launch burst: `pnpm perf:fleet-gate --scenarios burst --force` on a Mac | On demand, and in every release run on a Mac | Launch, restart or process-ownership changes (`fleet-gate-hot-paths.mjs --launch-paths` exits 11 when a change touches them) |
+Linux 的启动进程归属检查直接读 `/proc`，不会超时。导致 #42760 集中重启失败的 2 秒读取超时只存在于 macOS（`provider-process-row-read.ts`）。Linux 集中启动场景可覆盖大规模启动，却无法复现该超时。因此采用两层覆盖。
 
-## Seed
+| 检查 | 在哪里运行 | 触发条件 |
+| --- | --- | --- |
+| Linux 集中启动（`burst` 场景） | Linux QA 机器上的本门禁 | 上文列出的任意热点路径变更 |
+| macOS 集中启动：在 Mac 上运行 `pnpm perf:fleet-gate --scenarios burst --force` | 按需运行，以及 Mac 上每次发布运行 | 启动、重启或进程归属发生变化（命中时 `fleet-gate-hot-paths.mjs --launch-paths` 以 11 退出） |
 
-The gate builds its own synthetic fleet; no real user data is involved. It makes one small git repo with 1,800 linked worktrees plus 100 plain folders (`~/.cache/orca-fleet-gate/corpus`). Then it adds them through the app's own APIs, creates 1,800 chat tabs at rest (no agent process runs) and 200 terminals. A seed short of any of these is refused rather than cached. The seed is built by the OLD build, so NEW opens it the way an upgrade would. It is cached per OLD commit (`seeds/<sha>`, newest two kept), and each run starts from a copy-on-write clone of it. The table header prints the census read back from the app after settling. `--seed <user-data dir>` (or `ORCA_FLEET_SEED_DIR`) measures on an existing profile instead.
+<a id="seed"></a>
 
-## Why not CI
+## 测试数据种子
 
-It needs two app builds and 45 minutes or more of a quiet machine, and wall-clock rates on shared hosted runners are too noisy for 25% margins. Count contracts that need neither (`pnpm test:perf:contracts`) stay in CI.
+门禁生成自己的合成负载，不涉及真实用户数据。它创建一个小型 Git 仓库，含 1,800 个关联 Worktree 和 100 个普通文件夹（`~/.cache/orca-fleet-gate/corpus`），然后通过应用自带的 API 导入，创建 1,800 个静止的聊天标签页（无 agent 进程运行）和 200 个终端。任何一项数量不足都会拒绝缓存种子。种子由 OLD 构建生成，NEW 打开种子的方式与升级一致。种子按 OLD 提交缓存（`seeds/<sha>`，保留最新两份），每轮从其写时复制克隆开始。表格标题会打印稳定后从应用读回的统计数据。用 `--seed <user-data dir>` 或 `ORCA_FLEET_SEED_DIR` 可改为在现有配置上测量。
+
+<a id="why-not-ci"></a>
+
+## 为何不放进 CI
+
+门禁需要构建两份应用，并独占一台负载稳定的机器至少 45 分钟。共享托管运行器的实测速率噪声过大，无法支撑 25% 的容差。无须满足上述条件的计数契约（`pnpm test:perf:contracts`）仍在 CI 中运行。
