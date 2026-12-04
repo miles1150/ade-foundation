@@ -104,7 +104,7 @@ pnpm generate:bundled-skill-guides
 pnpm fixtures:shot <fixture-id> --theme both
 ```
 
-完整的 733 模块物理对账清单、64 个 CLI 规格裁决表与静态跨界解耦指南见仓内交互式蓝图：`docs/ade-foundation/ade-foundation-blueprint.html`。
+完整的 733 模块物理对账清单、64 个 CLI 规格裁决表与静态跨界解耦指南见仓内交互式蓝图：[docs/ade-foundation/ade-foundation-blueprint.html](./docs/ade-foundation/ade-foundation-blueprint.html)。下载或克隆后直接用浏览器打开，即可交互筛选全部 733 个模块与 64 个 CLI 规格。
 
 ---
 
