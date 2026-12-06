@@ -1,6 +1,9 @@
 // Claude Code takes servers for one run from a 0600 file passed as `--mcp-config=<path>`, as a plain
 // `claude` terminal or an Agent Teams lead started by `orca claude-teams`.
 import { claudeServerConfig } from '../../bots/bot-tools-claude'
+import { getOrcaCliCommandNameForPlatform } from '../../../shared/cli/orca-cli-command-name'
+import { product } from '../../../shared/product/product-config'
+import { DEV_COMMAND_NAME } from '../../cli/installation/cli-install-constants'
 import {
   claudeRefusesMcpConfig,
   launchFileBasename,
@@ -50,7 +53,13 @@ export const claude: TerminalMcpAdapter = {
  *  teammate's command line; the relay env reaches teammates through the team's env. */
 export const claudeAgentTeams: TerminalMcpAdapter = {
   agent: 'claude',
-  executables: ['orca', 'orca-dev', 'orca-ide'],
+  executables: [
+    ...new Set([
+      product.applicationName,
+      DEV_COMMAND_NAME,
+      getOrcaCliCommandNameForPlatform('linux')
+    ])
+  ],
   launcher: { subcommand: 'claude-teams', runs: 'claude' },
   // Agent Teams runs in neither WSL nor Windows (tui-agent-config.ts).
   wsl: false,

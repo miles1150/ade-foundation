@@ -28,7 +28,10 @@ describe.skipIf(process.platform === 'win32')(
     for (const file of [
       launcherFile,
       'config/scripts/development/launch/dev-cli-terminal-wrapper.mjs',
-      'config/scripts/development/instance-isolation/dev-instance-isolation.mjs'
+      'config/scripts/development/instance-isolation/dev-instance-isolation.mjs',
+      'config/product-config.cjs',
+      'src/shared/product/product-schema.ts',
+      'product.json'
     ]) {
       mkdirSync(path.dirname(path.join(root, file)), { recursive: true })
       copyFileSync(path.join(projectDir, file), path.join(root, file))

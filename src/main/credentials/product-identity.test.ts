@@ -30,6 +30,7 @@ async function identity(config: typeof alternate) {
   const { getDevInstanceIdentity } =
     await import('../startup/profile-startup/dev-instance-identity')
   const { RELAY_REMOTE_DIR } = await import('../managed-server/install/remote-install-root')
+  const { claudeAgentTeams } = await import('../mcp-servers/terminal/terminal-mcp-claude-adapters')
   const path = `/tmp/${'long-home/'.repeat(18)}${config.userDataDirName}`
   const unix = createRuntimeTransportMetadata(path, 456, 'darwin').endpoint
   return {
@@ -40,6 +41,7 @@ async function identity(config: typeof alternate) {
     remote: RELAY_REMOTE_DIR,
     deepLink: formatBotDeepLink({ botId: 'example' }),
     command: getOrcaCliCommandNameForPlatform('linux'),
+    teamsCommands: claudeAgentTeams.executables,
     productCapabilities
   }
 }
@@ -57,9 +59,11 @@ it('derives isolated OS identities and fits the Unix socket path budget', async 
     remote: '.grocat-remote',
     deepLink: 'grocat://bot/example',
     command: 'grocat',
+    teamsCommands: ['grocat', 'grocat-dev'],
     productCapabilities: { publicCloudEnabled: false, autoUpdateEnabled: false }
   })
   expect(vanilla.command).toBe('orca-ide')
+  expect(vanilla.teamsCommands).toContain('orca-ide')
   expect(grocat.launchd).toMatch(/^com\.sankuai\.grocat\./)
   expect(grocat.pipe).toContain('grocat-456')
   expect(grocat.unix).not.toEqual(vanilla.unix)
