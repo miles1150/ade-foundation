@@ -1,3 +1,4 @@
+import { product } from '../../../shared/product/product-config'
 import { randomUUID } from 'node:crypto'
 import { chmod, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -47,7 +48,10 @@ export async function prepareOrcadCliLauncher(): Promise<void> {
   )
   await mkdir(binDir, { recursive: true })
   // Older clients type the Linux desktop `orca-ide claude-teams` into server terminals.
-  const names = process.platform === 'linux' ? ['orca', 'orca-ide'] : ['orca']
+  const names =
+    process.platform === 'linux' && product.applicationName === 'orca'
+      ? ['orca', 'orca-ide']
+      : [product.applicationName]
   for (const name of names) {
     const path = join(binDir, name)
     const current = await readFile(path, 'utf8').catch(() => null)
@@ -56,7 +60,7 @@ export async function prepareOrcadCliLauncher(): Promise<void> {
     }
     await chmod(path, 0o700)
   }
-  launcherPath = join(binDir, 'orca')
+  launcherPath = join(binDir, product.applicationName)
 }
 
 export function buildWindowsCliLauncherConfig(
@@ -80,7 +84,7 @@ async function prepareWindowsLauncher(
   if (!existsSync(source)) {
     return null
   }
-  const path = join(binDir, 'orca.exe')
+  const path = join(binDir, `${product.applicationName}.exe`)
   await mkdir(binDir, { recursive: true })
   await removeRetiredLaunchers(binDir)
   const binary = await readFile(source)
@@ -110,7 +114,11 @@ async function removeRetiredLaunchers(binDir: string): Promise<void> {
   const names = await readdir(binDir).catch(() => [])
   await Promise.all(
     names
-      .filter((name) => name.startsWith('orca.exe.') && name.endsWith(RETIRED_LAUNCHER_SUFFIX))
+      .filter(
+        (name) =>
+          name.startsWith(`${product.applicationName}.exe.`) &&
+          name.endsWith(RETIRED_LAUNCHER_SUFFIX)
+      )
       // Running retired images remain until a later cleanup.
       .map((name) => rm(join(binDir, name), { force: true }).catch(() => {}))
   )

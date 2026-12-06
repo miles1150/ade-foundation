@@ -317,7 +317,7 @@ export async function activateBackendRuntime(
       console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
     })
   startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
-  connector.connect()
+  connector?.connect()
   relay.start(rpc)
   startOrcadDesktopPushService(runtime, rpc)
   console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)

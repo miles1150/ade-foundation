@@ -1,8 +1,20 @@
 import { app, safeStorage } from 'electron'
 import { guardedSafeStorage, safeStorageWithheldReason } from './safe-storage-availability'
-import type { SecretSealing, SecretStore } from '../../shared/secure-storage/secret-store'
+import type {
+  SecretProtectionAssessment,
+  SecretSealing,
+  SecretStore
+} from '../../shared/secure-storage/secret-store'
+
+import { createProductSecretStore } from '../credentials/product-secret-store'
+
+export function createDesktopSecretStore(): SecretStore {
+  return createProductSecretStore(() => new ElectronSecretStore())
+}
 
 export class ElectronSecretStore implements SecretStore {
+  assessProtection = assessSecretProtection
+
   isEncryptionAvailable(): boolean {
     return guardedSafeStorage.isEncryptionAvailable()
   }
@@ -29,15 +41,6 @@ export class ElectronSecretStore implements SecretStore {
     // Withheld, unavailable and basic_text all leave secrets readable without the OS keychain.
     return gap === null ? { kind: 'os-keychain' } : { kind: 'none', reason: gap }
   }
-}
-
-/** `os`: sealed by the OS keyring; `obfuscated`: Linux basic_text built-in key; `unavailable`: no sealing. */
-export type SecretProtectionLevel = 'os' | 'obfuscated' | 'unavailable'
-
-export type SecretProtectionAssessment = {
-  level: SecretProtectionLevel
-  /** Null when protected; otherwise a user-facing remediation message. */
-  gap: string | null
 }
 
 export function assessSecretProtection(): SecretProtectionAssessment {

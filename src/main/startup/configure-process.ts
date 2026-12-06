@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { product } from '../../shared/product/product-config'
 import { installBestEffortSocketTypeOfService } from '../network/best-effort-socket-type-of-service'
 import { guardExternalOpensInE2E } from './testing/e2e-external-open-guard'
 import { quitProcess } from './quit/process-quit-request'
@@ -221,6 +222,7 @@ export function configureDevUserDataPath(isDev: boolean): void {
   }
 
   if (!isDev) {
+    app.setPath('userData', join(app.getPath('appData'), product.userDataDirName))
     return
   }
   const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
@@ -230,7 +232,7 @@ export function configureDevUserDataPath(isDev: boolean): void {
     return
   }
   // Why: launches that bypass the dev runner still need a dev-only path, or they overwrite the packaged app's runtime pointer under userData and break the orca CLI.
-  app.setPath('userData', join(app.getPath('appData'), 'orca-dev'))
+  app.setPath('userData', join(app.getPath('appData'), `${product.applicationName}-dev`))
 }
 
 function areSameE2EHomePath(left: string, right: string): boolean {
@@ -244,7 +246,7 @@ function areSameE2EHomePath(left: string, right: string): boolean {
 export function configureOrcaUserDataPathEnv(): void {
   const userDataPath = app.getPath('userData')
   captureOrcaRootTraceAtEntry(
-    [userDataPath, join(homedir(), '.orca')],
+    [userDataPath, join(homedir(), product.dataFolderName)],
     ['orca-profile-index.json', 'orca-profile-index.json.bak', 'orca-data.json'].map((name) =>
       join(userDataPath, name)
     )

@@ -2,6 +2,8 @@
 
 # 检查
 
+- **平台验签**　提交 PR 前运行 `pnpm harness:verify --base <base>`，在回执中保留未执行的原生宿主门禁。
+
 - **提交关卡**　`pnpm check:changed` 检查格式、Lint、类型、导入所改代码的测试和改动路径对应的 Ratchet，仅输出失败项。编辑完毕后运行一次，变基或修复后再运行，然后推送。通过结果会缓存，无需为确认而重复运行，也无需再运行 `pnpm tc`、`pnpm lint` 或全量测试。严禁使用 `--no-verify`。
 - **迭代期间**　只检查改动所涉范围，可用 `pnpm test <file.test.ts> --maxWorkers=2`、`pnpm tc:node|tc:web|tc:cli`、`pnpm exec oxlint <files>`、`pnpm exec oxfmt --write <files>`。间接受影响的测试和全量测试由 CI 运行。参见[详情](.github/CONTRIBUTING.md#targeting-local-tests)。
 - 使用 `timeout 900` 在前台运行检查。禁止将检查放入后台后用 `sleep` 轮询。
@@ -60,6 +62,9 @@
 <a id="first-class-citizens"></a>
 
 # 必须兼顾的使用场景
+
+- 新增应用路径、自定义协议和 Daemon 端点时，从 `product-config` 派生产品身份。
+- 新增应用凭证能力时，使用统一 `SecretStore`。业务层禁止直接调用 Electron `safeStorage` 或创建 `ElectronSecretStore`。
 
 每项改动都须考虑以下场景。
 

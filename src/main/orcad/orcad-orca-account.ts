@@ -1,3 +1,4 @@
+import { product } from '../../shared/product/product-config'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { botAccountSwitchBlocker } from '../bots/bot-account-switch-blocker'
 import { OrcaAccountService } from '../orca-profiles/orca-account-service'
@@ -26,7 +27,10 @@ export async function installOrcadRelayAndAccount(
 /** The daemon's connector host, loaded on first use like its relay. */
 export async function installOrcadConnectorHost(
   ...args: Parameters<typeof OrcadConnector.installOrcadConnector>
-): Promise<ReturnType<typeof OrcadConnector.installOrcadConnector>> {
+): Promise<ReturnType<typeof OrcadConnector.installOrcadConnector> | null> {
+  if (!product.publicCloudEnabled) {
+    return null
+  }
   const { installOrcadConnector } = await import('./orcad-connector')
   return installOrcadConnector(...args)
 }
@@ -48,6 +52,11 @@ export function installOrcadOrcaAccount(
 ): void {
   if (profileId) {
     runtime.serveOrcaProfile(profileId)
+  }
+  installGoogleConnect(new GoogleConnect())
+  registerCleanup(() => installGoogleConnect(null))
+  if (!product.publicCloudEnabled) {
+    return
   }
   const account = new OrcaAccountService({
     openBrowser: async () => {
@@ -80,7 +89,4 @@ export function installOrcadOrcaAccount(
   // A rotation saved only in memory would be replayed after restart and end the session family.
   getAppEnvironment().onWillQuit(flushUnsavedCloudSessions)
   registerCleanup(() => installOrcaServerSignIn(null))
-  // No browser here: Google sign-in prints its link and takes the pasted address, or a paired desktop's.
-  installGoogleConnect(new GoogleConnect())
-  registerCleanup(() => installGoogleConnect(null))
 }

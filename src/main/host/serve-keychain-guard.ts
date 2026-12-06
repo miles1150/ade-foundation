@@ -1,3 +1,4 @@
+import { product } from '../../shared/product/product-config'
 import {
   describeKeychainUnavailable,
   probeMacosKeychainReachability
@@ -14,7 +15,11 @@ export async function withholdUnreachableKeychainForServe(
     warn?: (message: string) => void
   } = {}
 ): Promise<void> {
-  if ((deps.platform ?? process.platform) !== 'darwin' || deps.usesMockKeychain === true) {
+  if (
+    product.secretStorageMode !== 'os-keychain' ||
+    (deps.platform ?? process.platform) !== 'darwin' ||
+    deps.usesMockKeychain === true
+  ) {
     return
   }
   const reachability = await (deps.probe ?? probeMacosKeychainReachability)()

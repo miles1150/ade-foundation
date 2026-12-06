@@ -1,3 +1,4 @@
+import { requirePublicCloud } from '../../../../../shared/product/product-config'
 import { defineMethod } from '../../core'
 import {
   ArtifactsDeleteParams,
@@ -17,31 +18,46 @@ export const ARTIFACT_METHODS = [
     name: 'artifacts.getPublishedLink',
     permission: 'workspace',
     params: SourceRequest,
-    handler: (params, { runtime }) => runtime.getPublishedArtifactLink(params)
+    handler: (params, { runtime }) => {
+      requirePublicCloud()
+      return runtime.getPublishedArtifactLink(params)
+    }
   }),
   defineMethod({
     name: 'artifacts.share',
     permission: 'workspace',
     params: WriteRequest,
-    handler: (params, { runtime }) => runtime.shareArtifact(params)
+    handler: (params, { runtime }) => {
+      requirePublicCloud()
+      return runtime.shareArtifact(params)
+    }
   }),
   defineMethod({
     name: 'artifacts.publish',
     permission: 'workspace',
     params: WriteRequest,
-    handler: (params, { runtime }) => runtime.publishArtifact(params)
+    handler: (params, { runtime }) => {
+      requirePublicCloud()
+      return runtime.publishArtifact(params)
+    }
   }),
   defineMethod({
     name: 'artifacts.update',
     permission: 'workspace',
     params: WriteRequest,
-    handler: (params, { runtime }) => runtime.updateArtifact(params)
+    handler: (params, { runtime }) => {
+      requirePublicCloud()
+      return runtime.updateArtifact(params)
+    }
   }),
   defineMethod({
     name: 'artifacts.unshare',
     permission: 'workspace',
     params: SourceRequest,
-    handler: (params, { runtime }) => runtime.unshareArtifact(params)
+    handler: (params, { runtime }) => {
+      requirePublicCloud()
+      return runtime.unshareArtifact(params)
+    }
   }),
   defineMethod({
     name: 'artifacts.delete',

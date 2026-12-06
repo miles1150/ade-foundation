@@ -1,3 +1,4 @@
+import { requirePublicCloud } from '../../../../shared/product/product-config'
 import { defineMethod, defineStreamingMethod, type RpcContext } from '../core'
 import { rpcCallerOperationKey } from '../callers/rpc-caller-identity'
 import type { OrcaServerSignIn } from '../../../orca-profiles/orca-server-sign-in'
@@ -15,6 +16,7 @@ import {
 let subscriptionSeq = 0
 
 async function server(): Promise<OrcaServerSignIn> {
+  requirePublicCloud()
   const installed = await resolveOrcaServerSignIn()
   if (!installed) {
     throw new Error('Signing in to Orca is not available on this host. Update Orca on it.')

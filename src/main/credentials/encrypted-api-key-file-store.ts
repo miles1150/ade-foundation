@@ -1,3 +1,4 @@
+import { product } from '../../shared/product/product-config'
 import type { BigIntStats } from 'node:fs'
 import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { readFile, rm, stat } from 'node:fs/promises'
@@ -50,7 +51,7 @@ export function createEncryptedApiKeyFileStore({
   }
 
   function getOrcaDir(): string {
-    return join(homedir(), '.orca')
+    return join(homedir(), product.dataFolderName)
   }
 
   function getApiKeyPath(): string {

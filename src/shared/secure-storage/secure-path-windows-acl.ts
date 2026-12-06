@@ -51,22 +51,29 @@ export function restrictWindowsFile(filePath: string): Promise<boolean> {
 }
 
 /** Verifies and, only when that fails, rewrites the DACL on the calling thread. */
-export function restrictWindowsPathSync(targetPath: string, isDirectory: boolean): boolean {
+export function restrictWindowsPathSync(
+  targetPath: string,
+  isDirectory: boolean,
+  currentUserOnly = false
+): boolean {
   const security = securityFor(targetPath)
   if (!security) {
     return false
   }
-  if (violationOf(security, targetPath, isDirectory) === null) {
+  if (violationOf(security, targetPath, isDirectory, currentUserOnly) === null) {
     return true
   }
   try {
-    security.addon.setDaclSddl(targetPath, hardenedDaclSddl(security.userSid, isDirectory))
+    security.addon.setDaclSddl(
+      targetPath,
+      hardenedDaclSddl(security.userSid, isDirectory, currentUserOnly)
+    )
   } catch (error) {
     // Why not fatal: a failed apply must not crash the caller; false leaves the path retryable.
     report(targetPath, 'apply', String(error))
     return false
   }
-  return verifyAfterApply(security, targetPath, isDirectory)
+  return verifyAfterApply(security, targetPath, isDirectory, currentUserOnly)
 }
 
 /** Create restricted so secrets never inherit a broader directory DACL. Missing addon writes plainly/returns false;
@@ -76,7 +83,7 @@ export function writeRestrictedWindowsFile(
   contents: string | Buffer,
   strict = false,
   // ownerOnly: nothing without the addon, and the contents only into a file whose DACL is verified.
-  options: { ownerOnly?: boolean } = {}
+  options: { ownerOnly?: boolean; currentUserOnly?: boolean } = {}
 ): boolean {
   const security = securityFor(targetPath)
   if (!security) {
@@ -89,15 +96,15 @@ export function writeRestrictedWindowsFile(
     return false
   }
   const data = typeof contents === 'string' ? Buffer.from(contents, 'utf-8') : contents
-  const sddl = hardenedDaclSddl(security.userSid, false)
+  const sddl = hardenedDaclSddl(security.userSid, false, options.currentUserOnly)
   if (!options.ownerOnly) {
     security.addon.createFileWithDacl(targetPath, sddl, data, strict)
     // Why read it back: FAT32 and some shares accept the descriptor and silently drop it.
-    return verifyAfterApply(security, targetPath, false)
+    return verifyAfterApply(security, targetPath, false, options.currentUserOnly)
   }
   // Empty until verified: on a filesystem that drops the descriptor, no reader ever sees the contents.
   security.addon.createFileWithDacl(targetPath, sddl, Buffer.alloc(0), strict)
-  if (!verifyAfterApply(security, targetPath, false)) {
+  if (!verifyAfterApply(security, targetPath, false, options.currentUserOnly)) {
     return false
   }
   // r+ opens the verified file as is, keeping its DACL.
@@ -105,7 +112,11 @@ export function writeRestrictedWindowsFile(
   return true
 }
 
-export function readPrivateWindowsFile(path: string, maxBytes: number): Buffer | null {
+export function readPrivateWindowsFile(
+  path: string,
+  maxBytes: number,
+  currentUserOnly = false
+): Buffer | null {
   const security = loadWindowsSecurity()
   if ('error' in security) {
     throw new Error('Private Windows credential-file protection is unavailable.')
@@ -114,7 +125,7 @@ export function readPrivateWindowsFile(path: string, maxBytes: number): Buffer |
   if (!file) {
     return null
   }
-  if (findPrivateDaclViolation(file.dacl, security.userSid)) {
+  if (findPrivateDaclViolation(file.dacl, security.userSid, currentUserOnly)) {
     throw new Error('The Windows credential file permits access by another user.')
   }
   return Buffer.from(file.data.buffer, file.data.byteOffset, file.data.byteLength)
@@ -123,9 +134,10 @@ export function readPrivateWindowsFile(path: string, maxBytes: number): Buffer |
 function verifyAfterApply(
   security: WindowsSecurity,
   targetPath: string,
-  isDirectory: boolean
+  isDirectory: boolean,
+  currentUserOnly = false
 ): boolean {
-  const invalid = violationOf(security, targetPath, isDirectory)
+  const invalid = violationOf(security, targetPath, isDirectory, currentUserOnly)
   if (invalid) {
     report(targetPath, 'verify', invalid)
     return false
@@ -137,13 +149,15 @@ function verifyAfterApply(
 function violationOf(
   security: WindowsSecurity,
   targetPath: string,
-  isDirectory: boolean
+  isDirectory: boolean,
+  currentUserOnly = false
 ): string | null {
   try {
     return findSecureDaclViolation(
       security.addon.getDaclAces(targetPath),
       security.userSid,
-      isDirectory
+      isDirectory,
+      currentUserOnly
     )
   } catch (error) {
     return String(error)

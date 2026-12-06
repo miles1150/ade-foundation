@@ -10,6 +10,8 @@ import { createNodeServiceEnvironment } from '../../backend/node-service-environ
 import { setSecretStore } from '../../../shared/secure-storage/secret-store'
 import { resolveOrcadInstallRoot, resolveOrcadPath } from './orcad-app-paths'
 import { getOrcadCliLauncherPath } from '../serve-startup/orcad-cli-launcher'
+import { createProductSecretStore } from '../../credentials/product-secret-store'
+import type { SecretStore } from '../../../shared/secure-storage/secret-store'
 import { createOrcadSecretStore, type OrcadSecretStore } from '../credentials/orcad-secret-store'
 import { setSpeechServiceFactories } from '../../speech/speech-runtime-service'
 import { orcadSpeechServiceFactories } from './orcad-speech-services'
@@ -32,7 +34,7 @@ function createNodeAppEnvironment(): AppEnvironment {
   return host.environment
 }
 
-let orcadSecretStore: OrcadSecretStore | null = null
+let orcadSecretStore: SecretStore | OrcadSecretStore | null = null
 
 export async function prepareOrcadSecretStore(
   keyDir: string,
@@ -41,7 +43,9 @@ export async function prepareOrcadSecretStore(
   if (!orcadSecretStore) {
     throw new Error('orcad_secret_store_not_installed — call installOrcadHostAdapters() first')
   }
-  return orcadSecretStore.prepare({ keyDir, userDataPath })
+  return 'prepare' in orcadSecretStore
+    ? orcadSecretStore.prepare({ keyDir, userDataPath })
+    : (orcadSecretStore.ready?.() ?? false)
 }
 
 /** Stamp the bundle’s own release so inherited desktop versions cannot misidentify this server. */
@@ -62,7 +66,7 @@ export function stampOrcadAppVersion(installRoot: () => string = resolveOrcadIns
 export function installOrcadHostAdapters(): void {
   stampOrcadAppVersion()
   setAppEnvironment(createNodeAppEnvironment())
-  orcadSecretStore = createOrcadSecretStore()
+  orcadSecretStore = createProductSecretStore(createOrcadSecretStore)
   setSecretStore(orcadSecretStore)
   setSpeechServiceFactories(orcadSpeechServiceFactories)
 }

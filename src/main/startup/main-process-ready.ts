@@ -1,4 +1,5 @@
 import { initializeMainProcessI18nAndMenu } from './main-window/main-process-i18n-menu'
+import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { mainProcessState as state } from './main-process-state'
 import { markHostShuttingDown } from './quit/host-shutdown-state'
 import { initializeReadyFoundation } from './main-process-ready-foundation'
@@ -20,6 +21,7 @@ export async function initializeMainProcessReady(
     )
   }
   try {
+    await getSecretStore().ready?.()
     await initializeReadyFoundation()
     await state.wslMoveStartupRewriteReady
     await initializeReadyRuntimeServices()

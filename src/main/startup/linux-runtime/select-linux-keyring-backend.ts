@@ -1,3 +1,4 @@
+import { product } from '../../../shared/product/product-config'
 import { app } from 'electron'
 import { resolveLinuxPasswordStore } from './linux-keyring-backend-selection'
 import { probeSecretServiceCollection } from './linux-secret-service-probe'
@@ -6,7 +7,7 @@ import { probeSecretServiceCollection } from './linux-secret-service-probe'
 export function selectLinuxKeyringBackend(
   log: (message: string) => void = (message) => console.log(message)
 ): void {
-  if (process.platform !== 'linux') {
+  if (process.platform !== 'linux' || product.secretStorageMode !== 'os-keychain') {
     return
   }
   const decision = resolveLinuxPasswordStore({

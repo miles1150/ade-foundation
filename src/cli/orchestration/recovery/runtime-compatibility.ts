@@ -1,4 +1,6 @@
 import { basename } from 'node:path'
+import { product } from '../../../shared/product/product-config'
+import { desktopCommandName } from '../../../shared/product/product-schema'
 import { RuntimeClientError } from '../../runtime/connection/types'
 
 export function resolveCompatibilityCliCommand(): 'orca' | 'orca-ide' | 'orca-dev' {
@@ -14,6 +16,9 @@ export function resolvePackagedWindowsCompatibilityCommand(): 'orca' | 'orca-ide
     return undefined
   }
   const command = process.env.ORCA_CLI_COMMAND
+  if (product.applicationName !== 'orca' && command === product.applicationName) {
+    return 'orca'
+  }
   if (command === 'orca' || command === 'orca-ide') {
     return command
   }
@@ -38,7 +43,7 @@ export async function flushOrchestrationStdout(): Promise<void> {
 export function isDevCliInvocation(): boolean {
   return (
     process.env.ORCA_DEV_CLI_INVOCATION === '1' ||
-    (process.env.ORCA_USER_DATA_PATH?.includes('orca-dev') ?? false)
+    (process.env.ORCA_USER_DATA_PATH?.includes(`${product.applicationName}-dev`) ?? false)
   )
 }
 
@@ -47,14 +52,16 @@ export function isDevCliInvocation(): boolean {
 // SSH/headless Node CLIs stay `orca`.
 export function resolveInvokedCliCommand(): string {
   if (process.platform !== 'linux') {
-    return 'orca'
+    return product.applicationName
   }
   const configured = process.env.ORCA_CLI_COMMAND?.trim()
   if (configured) {
     return basename(configured)
   }
   if (isDevCliInvocation()) {
-    return 'orca-dev'
+    return `${product.applicationName}-dev`
   }
-  return process.env.ELECTRON_RUN_AS_NODE === '1' ? 'orca-ide' : 'orca'
+  return process.env.ELECTRON_RUN_AS_NODE === '1'
+    ? desktopCommandName(product, 'linux')
+    : product.applicationName
 }

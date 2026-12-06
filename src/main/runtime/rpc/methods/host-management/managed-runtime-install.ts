@@ -1,5 +1,6 @@
 // Install on the agent's chat host without a workspace; negotiate install.v1/remove.v1 and stream a snapshot followed by state revisions.
 
+import { product } from '../../../../../shared/product/product-config'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   ManagedRuntimeAgentParams,
@@ -252,6 +253,9 @@ function checkForUpdate(key: string): void {
 /** Keep Orca's own copies current without a client ever prompting: once after launch, then as they're used.
  *  Installs only add a release folder, so chats on the older one keep running it. */
 export function startManagedRuntimeAutoUpdates(): void {
+  if (!product.autoUpdateEnabled) {
+    return
+  }
   if (autoUpdatesStarted) {
     return
   }

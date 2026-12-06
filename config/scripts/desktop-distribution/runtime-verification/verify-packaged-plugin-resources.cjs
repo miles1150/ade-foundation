@@ -1,6 +1,6 @@
 const { createHash } = require('node:crypto')
 const { existsSync, lstatSync, readFileSync, readdirSync, statSync } = require('node:fs')
-const { isAbsolute, join, relative, resolve, sep } = require('node:path')
+const { dirname, isAbsolute, join, relative, resolve, sep } = require('node:path')
 
 const MAX_PLUGIN_FILES = 2_000
 const MAX_PLUGIN_TOTAL_BYTES = 50 * 1024 * 1024
@@ -126,4 +126,8 @@ module.exports = {
   hashPackagedPluginTree,
   verifyPackagedPluginResources,
   verifyPackagedPluginTypings
+}
+
+if (require.main === module) {
+  verifyPackagedPluginResources(dirname(sourcePluginsDir))
 }

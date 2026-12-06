@@ -1,4 +1,5 @@
 /** Relocate overlong Unix socket paths; token, PID record and history stay under userData (#17840). */
+import { product } from '../../../../shared/product/product-config'
 import { createHash } from 'node:crypto'
 import { lstatSync, mkdirSync } from 'node:fs'
 import { posix } from 'node:path'
@@ -7,7 +8,7 @@ import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
 import { PRIVATE_DIR_MODE } from './daemon-private-file-modes'
 
 // Keep the fallback path independent of user-directory length.
-export const SHORT_DAEMON_SOCKET_DIR_PREFIX = '/tmp/.orca-daemon-'
+export const SHORT_DAEMON_SOCKET_DIR_PREFIX = `/tmp/.${product.socketPrefix}-daemon-`
 
 export function shortDaemonSocketDir(runtimeDir: string, uid: number): string {
   const runtimeHash = createHash('sha256').update(runtimeDir).digest('hex').slice(0, 12)
@@ -27,7 +28,11 @@ export function resolveDaemonUnixSocketPath(
   ) {
     return preferred
   }
-  return posix.join(shortDaemonSocketDir(runtimeDir, uid), socketName)
+  const relocated = posix.join(shortDaemonSocketDir(runtimeDir, uid), socketName)
+  if (!unixSocketPathFits(relocated, platform === 'darwin' ? 'darwin' : 'linux')) {
+    throw new Error('Daemon Unix socket exceeds the host path limit')
+  }
+  return relocated
 }
 
 /** Refuse untrusted directories without repairing their permissions. */
