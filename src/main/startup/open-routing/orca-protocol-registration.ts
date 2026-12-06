@@ -1,3 +1,4 @@
+import { product } from '../../../shared/product/product-config'
 import type { App } from 'electron'
 
 /**
@@ -12,11 +13,11 @@ export function registerOrcaProtocolClient(
   if (options.platform !== 'win32' || !app.isPackaged || !options.desktopLaunch) {
     return false
   }
-  if (app.isDefaultProtocolClient('orca')) {
+  if (app.isDefaultProtocolClient(product.urlProtocol)) {
     return false
   }
   try {
-    return app.setAsDefaultProtocolClient('orca')
+    return app.setAsDefaultProtocolClient(product.urlProtocol)
   } catch (error) {
     console.warn('[protocol] Failed to register orca:// links:', error)
     return false

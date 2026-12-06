@@ -189,7 +189,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  dompurify@<3.4.17: 3.4.17
+  dompurify@<3.5.0: 3.5.0
+  cross-spawn@>=7.0.0 <7.1.1: 7.1.1
   katex@>=0.11.0 <0.18.2: 0.18.10
   '@radix-ui/react-dialog': 1.1.23
   i18next-cli>glob: ^14.0.6
@@ -487,8 +488,8 @@ importers:
         specifier: 8.0.4
         version: 8.0.4
       dompurify:
-        specifier: 3.4.17
-        version: 3.4.17
+        specifier: 3.5.0
+        version: 3.5.0
       electron:
         specifier: 45.4.1
         version: 45.4.1(supports-color@7.2.0)
@@ -5129,8 +5130,8 @@ packages:
   cross-dirname@0.1.0:
     resolution: {integrity: sha512-+R08/oI0nl3vfPcqftZRpytksBXDzOUveBq/NBVx0sUp1axwzPQrKinNx5yd5sxPu8j1wIy8AfnVQ+5eFdha6Q==}
 
-  cross-spawn@7.1.0:
-    resolution: {integrity: sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==}
+  cross-spawn@7.1.1:
+    resolution: {integrity: sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==}
     engines: {node: '>= 8'}
 
   css.escape@1.5.1:
@@ -5396,8 +5397,8 @@ packages:
   dom-accessibility-api@0.6.3:
     resolution: {integrity: sha512-7ZgogeTnjuHbo+ct10G9Ffp0mif17idi0IyWNVA/wcwcm7NPOD/WEHVP3n7n3MhXqxoIYm8d6MuZohYWIZ4T3w==}
 
-  dompurify@3.4.17:
-    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+  dompurify@3.5.0:
+    resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==}
 
   dotenv-expand@11.0.7:
     resolution: {integrity: sha512-zIHwmZPRshsCdpMDyVsqGmgyP0yT8GAgXUnkdAoJisxvf33k7yO6OuoKmcTGuXPWSsm8Oh88nZicRLA9Y0rUeA==}
@@ -9115,7 +9116,7 @@ snapshots:
 
   '@malept/cross-spawn-promise@2.0.0':
     dependencies:
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.1
 
   '@malept/flatpak-bundler@0.4.0(supports-color@7.2.0)':
     dependencies:
@@ -9137,7 +9138,7 @@ snapshots:
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
       cors: 2.8.6
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.1
       eventsource: 3.0.7
       eventsource-parser: 3.0.8
       express: 5.3.0(supports-color@7.2.0)
@@ -11632,7 +11633,7 @@ snapshots:
       '@types/debug': 4.1.13
       builder-util-runtime: 9.7.0(supports-color@7.2.0)
       chalk: 4.1.2
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.1
       debug: 4.4.3(supports-color@7.2.0)
       fs-extra: 10.1.0
       http-proxy-agent: 7.0.2(supports-color@7.2.0)
@@ -11858,7 +11859,7 @@ snapshots:
   cross-dirname@0.1.0:
     optional: true
 
-  cross-spawn@7.1.0:
+  cross-spawn@7.1.1:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -12148,7 +12149,7 @@ snapshots:
 
   dom-accessibility-api@0.6.3: {}
 
-  dompurify@3.4.17:
+  dompurify@3.5.0:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -12400,7 +12401,7 @@ snapshots:
       '@humanwhocodes/retry': 0.4.3
       '@types/estree': 1.0.8
       ajv: 6.15.0
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.1
       debug: 4.4.3(supports-color@7.2.0)
       escape-string-regexp: 4.0.0
       eslint-scope: 9.1.2
@@ -13620,7 +13621,7 @@ snapshots:
       d3-sankey: 0.12.3
       dagre-d3-es: 7.0.14(@types/d3-selection@3.0.11)
       dayjs: 1.11.23
-      dompurify: 3.4.17
+      dompurify: 3.5.0
       es-toolkit: 1.46.1
       fastdom: 1.0.12
       katex: 0.18.10
@@ -13913,7 +13914,7 @@ snapshots:
 
   monaco-editor@0.55.1(patch_hash=53b71f7d8a7c00b76ffdb73ce83d18e31692f193f5fafa6a390e48f5b3fdd636):
     dependencies:
-      dompurify: 3.4.17
+      dompurify: 3.5.0
       marked: 14.0.0
 
   ms@2.1.3: {}

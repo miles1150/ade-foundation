@@ -1,3 +1,4 @@
+import { product } from '../../../shared/product/product-config'
 import { readFile, stat, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
@@ -80,7 +81,12 @@ export class PluginInstallStatsService {
   }
 
   private refreshIfStale(): void {
-    if (this.inFlight || this.now() < this.nextFetchAt || !this.isFetchAllowed()) {
+    if (
+      !product.publicCloudEnabled ||
+      this.inFlight ||
+      this.now() < this.nextFetchAt ||
+      !this.isFetchAllowed()
+    ) {
       return
     }
     this.inFlight = this.performRefresh()

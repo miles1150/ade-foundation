@@ -1,3 +1,4 @@
+import { product } from '../../../shared/product/product-config'
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import { join } from 'node:path'
@@ -178,6 +179,9 @@ export function setupHeadlessServeAutoUpdater(
   runtime: Pick<OrcaRuntimeService, 'getAgentStatusSnapshotFn'>,
   options: UpdaterSetupHooks
 ): void {
+  if (!product.autoUpdateEnabled) {
+    return
+  }
   setImmediate(() => {
     void setupAutoUpdaterWithAppProxy(null, nativeSettings, {
       ...options,
@@ -200,6 +204,9 @@ export function scheduleMainWindowAutoUpdaterSetup(
   nativeSettings: NativeSettingsProjection,
   options?: UpdaterSetupHooks
 ): void {
+  if (!product.autoUpdateEnabled) {
+    return
+  }
   // Cold Windows/Defender makes electron-updater require slow (#7225); defer past paint, with a timer for crash-looping renderers.
   let updaterSetupPromise: Promise<void> | null = null
   let updaterSetupFallback: ReturnType<typeof setTimeout> | null = null

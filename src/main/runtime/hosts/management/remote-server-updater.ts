@@ -1,3 +1,4 @@
+import { product } from '../../../../shared/product/product-config'
 import type {
   RemoteServerUpdateInstallMode,
   RemoteServerUpdateInstallOptions,
@@ -53,6 +54,9 @@ export function configureRemoteServerUpdater(
   next: RemoteServerUpdaterAdapter,
   installMode: RemoteServerUpdateInstallMode
 ): void {
+  if (!product.autoUpdateEnabled) {
+    return
+  }
   adapter = next
   configuredInstallMode = installMode
   configured = true

@@ -116,7 +116,8 @@ export async function createWindowsCredentialStage(
   path: string,
   data: string | Buffer,
   strict: boolean,
-  syncFile = false
+  syncFile = false,
+  currentUserOnly = false
 ): Promise<boolean> {
   const security = await loadWindowsSecurityAsync()
   if ('error' in security) {
@@ -139,7 +140,7 @@ export async function createWindowsCredentialStage(
     security,
     'createFileWithDacl',
     nativePath,
-    hardenedDaclSddl(security.userSid, false),
+    hardenedDaclSddl(security.userSid, false, currentUserOnly),
     typeof data === 'string' ? Buffer.from(data) : data,
     strict
   )
@@ -153,7 +154,7 @@ export async function createWindowsCredentialStage(
   }
   try {
     const aces = await fileOperation(security, 'getDaclAces', nativePath)
-    const invalid = findSecureDaclViolation(aces, security.userSid, false)
+    const invalid = findSecureDaclViolation(aces, security.userSid, false, currentUserOnly)
     if (invalid) {
       report(path, 'verify', invalid)
     }
@@ -173,7 +174,14 @@ async function fileStamp(path: string): Promise<string> {
 
 const hardeningDirectories = new Map<string, Promise<boolean>>()
 
-export function hardenWindowsCredentialPath(path: string, directory: boolean): Promise<boolean> {
+export function hardenWindowsCredentialPath(
+  path: string,
+  directory: boolean,
+  currentUserOnly = false
+): Promise<boolean> {
+  if (currentUserOnly) {
+    return hardenWindowsPath(path, directory, true)
+  }
   const key = toNamespacedPath(path).toLowerCase()
   if (!directory) {
     return hardenWindowsPath(path, false)
@@ -188,8 +196,12 @@ export function hardenWindowsCredentialPath(path: string, directory: boolean): P
   return operation
 }
 
-async function hardenWindowsPath(path: string, directory: boolean): Promise<boolean> {
-  if (directory && hardenedDirectories.get(path)) {
+async function hardenWindowsPath(
+  path: string,
+  directory: boolean,
+  currentUserOnly = false
+): Promise<boolean> {
+  if (!currentUserOnly && directory && hardenedDirectories.get(path)) {
     return true
   }
   if (!mayAttemptHardening(path)) {
@@ -201,10 +213,13 @@ async function hardenWindowsPath(path: string, directory: boolean): Promise<bool
       recordHardeningOutcome(path, false)
       return false
     }
-    if (!directory && hardenedFiles.get(path) === (await fileStamp(path))) {
+    if (!currentUserOnly && !directory && hardenedFiles.get(path) === (await fileStamp(path))) {
       return true
     }
     const remember = async () => {
+      if (currentUserOnly) {
+        return
+      }
       if (directory) {
         hardenedDirectories.set(path, true)
       } else {
@@ -216,7 +231,8 @@ async function hardenWindowsPath(path: string, directory: boolean): Promise<bool
       findSecureDaclViolation(
         await fileOperation(security, 'getDaclAces', nativePath),
         security.userSid,
-        directory
+        directory,
+        currentUserOnly
       )
     if ((await violation()) === null) {
       recordHardeningOutcome(path, true)
@@ -227,7 +243,7 @@ async function hardenWindowsPath(path: string, directory: boolean): Promise<bool
       security,
       'setDaclSddl',
       nativePath,
-      hardenedDaclSddl(security.userSid, directory)
+      hardenedDaclSddl(security.userSid, directory, currentUserOnly)
     )
     const restricted = (await violation()) === null
     recordHardeningOutcome(path, restricted)
@@ -244,7 +260,8 @@ async function hardenWindowsPath(path: string, directory: boolean): Promise<bool
 
 export async function readPrivateWindowsCredentialFile(
   path: string,
-  maxBytes: number
+  maxBytes: number,
+  currentUserOnly = false
 ): Promise<Buffer | null> {
   const security = await loadWindowsSecurityAsync()
   if ('error' in security) {
@@ -254,7 +271,7 @@ export async function readPrivateWindowsCredentialFile(
   if (!file) {
     return null
   }
-  if (findPrivateDaclViolation(file.dacl, security.userSid)) {
+  if (findPrivateDaclViolation(file.dacl, security.userSid, currentUserOnly)) {
     throw new Error('The Windows credential file permits access by another user.')
   }
   return Buffer.from(file.data)

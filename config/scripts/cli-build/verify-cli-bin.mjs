@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 
+import { createRequire } from 'node:module'
 import { execFileSync } from 'node:child_process'
 import { chmodSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { resolveBuildSourceCommit } from '../build-identity/build-source-commit.mjs'
+
+const { readProductConfig } = createRequire(import.meta.url)('../../product-config.cjs')
 
 // Packager restamps channel version after compilation; compiled CLI’s commit pins official skill installs.
 function buildOutPackageJson(version, commit) {
@@ -45,7 +48,17 @@ export function verifyPackageCliBin({
 
   const outPackageJsonPath = path.join(projectDir, 'out', 'package.json')
   if (fixPackageJson) {
-    mkdirSync(path.dirname(outPackageJsonPath), { recursive: true })
+    const compiledProductDir = path.join(projectDir, 'out', 'shared', 'product')
+    mkdirSync(compiledProductDir, { recursive: true })
+    const config = readProductConfig()
+    writeFileSync(
+      path.join(compiledProductDir, 'product-config-data.js'),
+      `exports.DEFAULT_PRODUCT_CONFIG = ${JSON.stringify(config)}\n`
+    )
+    writeFileSync(
+      path.join(projectDir, 'out', 'product.json'),
+      `${JSON.stringify(config, null, 2)}\n`
+    )
     writeFileSync(
       outPackageJsonPath,
       buildOutPackageJson(packageJson.version, sourceCommit),

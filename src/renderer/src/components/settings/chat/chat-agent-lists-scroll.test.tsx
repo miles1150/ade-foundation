@@ -96,27 +96,13 @@ it('scrolls the per-agent permission rows under a fixed header row', () => {
   expect(directScrollRows(scroller)).toHaveLength(agentRows.length)
 })
 
-it('scrolls the default launch mode rows inside their card past five rows', () => {
-  const { container } = render(
-    <TooltipProvider>
-      <ChatAgentLaunchSettings settings={settings} updateSettings={() => {}} />
-    </TooltipProvider>
-  )
-  const scroller = container.querySelector('[data-settings-scroll-rows]')
-  expect(scroller).not.toBeNull()
-  const rows = leafRows(container)
-  expect(rows.length).toBeGreaterThan(5)
-  expect(rows.every((row) => scroller?.contains(row))).toBe(true)
-  expect(directScrollRows(scroller)).toHaveLength(rows.length)
-})
-
-it('renders five or fewer default launch mode rows without a scroller', () => {
-  chatProviderState.agents = allCatalogAgents.slice(0, 5)
+it('shows the configured chat providers without making the short launch list scroll', () => {
+  chatProviderState.agents = ['claude', 'codex', 'antigravity']
   const { container } = render(
     <TooltipProvider>
       <ChatAgentLaunchSettings settings={settings} updateSettings={() => {}} />
     </TooltipProvider>
   )
   expect(container.querySelector('[data-settings-scroll-rows]')).toBeNull()
-  expect(leafRows(container)).toHaveLength(5)
+  expect(leafRows(container)).toHaveLength(3)
 })

@@ -4,11 +4,18 @@
 /** How strongly new secrets get sealed, for callers that refuse weak storage. */
 export type SecretSealing =
   | { kind: 'os-keychain' }
+  | { kind: 'portable-file' }
   /** A key kept on this host; `warning` says who can still unseal. */
   | { kind: 'host-key'; warning: string }
   | { kind: 'none'; reason: string }
 
+export type SecretProtectionAssessment = {
+  level: 'os' | 'portable-file' | 'obfuscated' | 'unavailable'
+  gap: string | null
+}
+
 export type SecretStore = {
+  ready?(): Promise<boolean>
   isEncryptionAvailable(): boolean
   encryptString(plainText: string): Buffer
   /** Seals off the caller's thread where the host can; absent stores seal through encryptString. */
@@ -19,6 +26,7 @@ export type SecretStore = {
   describeProtectionGap(): string | null
   /** Absent on stores that cannot tell; callers treat that as unsealed. */
   describeSealing?(): SecretSealing
+  assessProtection?(): SecretProtectionAssessment
   /** True when the OS keychain is a test mock that seals with a fixed password. */
   mockKeychain?(): boolean
 }

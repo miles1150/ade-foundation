@@ -1,3 +1,4 @@
+import { product } from '../../shared/product/product-config'
 import { BrowserWindow, Menu, app } from 'electron'
 import { formatKeybindingList } from '../../shared/keybindings/formatting'
 import { getEffectiveKeybindingsForAction } from '../../shared/keybindings/effective'
@@ -133,7 +134,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     label: options.appMenuLabel ?? app.name,
     submenu: [
       labeledAppMenuRole('about', 'menu.about', 'About Orca'),
-      checkForUpdatesItem,
+      ...(product.autoUpdateEnabled ? [checkForUpdatesItem] : []),
       settingsItem,
       { type: 'separator' },
       labeledAppMenuRole('services', 'menu.services', 'Services'),
@@ -292,7 +293,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
         : ([
             { type: 'separator' },
             labeledAppMenuRole('about', 'menu.about', 'About Orca'),
-            checkForUpdatesItem
+            ...(product.autoUpdateEnabled ? [checkForUpdatesItem] : [])
           ] satisfies Electron.MenuItemConstructorOptions[]))
     ]
   }

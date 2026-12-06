@@ -1,3 +1,4 @@
+import { productCapabilities } from '../../../../../shared/product/product-config'
 import type React from 'react'
 import { useEffect, useRef } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -282,7 +283,7 @@ function GeneralRootSettings({
           wslCapabilitiesLoading={wslCapabilitiesLoading}
         />
       ) : null}
-      {aboutMatches ? (
+      {aboutMatches && (window.api?.product ?? productCapabilities).autoUpdateEnabled ? (
         <GeneralUpdateSettingsSection headerAction={<GeneralSupportStarAction />} />
       ) : null}
     </>

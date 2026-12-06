@@ -1,3 +1,4 @@
+import { product } from '../../../shared/product/product-config'
 import { createHash, randomUUID } from 'node:crypto'
 import type { PtyProcessCeilingState } from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 import {
@@ -176,7 +177,7 @@ export function getDaemonSocketPath(
   // Version the Windows pipe to exclude daemons with incompatible protocols; preserve released hashing for upgrades.
   if (process.platform === 'win32') {
     const suffix = createHash('sha256').update(runtimeDir).digest('hex').slice(0, 12)
-    return `\\\\?\\pipe\\orca-terminal-host-v${protocolVersion}-${suffix}`
+    return `\\\\?\\pipe\\${product.socketPrefix}-terminal-host-v${protocolVersion}-${suffix}`
   }
   return resolveDaemonUnixSocketPath(runtimeDir, `daemon-v${protocolVersion}.sock`)
 }

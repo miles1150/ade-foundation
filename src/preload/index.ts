@@ -1,3 +1,4 @@
+import { productCapabilities } from '../shared/product/product-config'
 import { contextBridge, ipcRenderer } from 'electron'
 import { HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL } from '../shared/app-lifecycle/windows/hidden-window-frame-pump'
 import { installHiddenWindowFramePump } from './renderer/hidden-window-frame-pump'
@@ -106,6 +107,7 @@ const telemetryGetConsentStateApi: PreloadApi['telemetryGetConsentState'] = () =
   ipcRenderer.invoke('telemetry:getConsentState')
 
 const api = {
+  product: productCapabilities,
   app: appApi,
   orcaProfiles: orcaProfilesApi,
   platform: platformApi,

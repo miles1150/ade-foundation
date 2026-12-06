@@ -1,3 +1,4 @@
+import { product } from '../../../shared/product/product-config'
 import { join } from 'node:path'
 import { PluginImageCache } from '../../plugins/media/plugin-image-cache'
 import { PLUGIN_IMAGE_SCHEME } from '../../../shared/plugins/images/plugin-image-url'
@@ -157,7 +158,10 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   core.pluginAutoUpdater = pluginAutoUpdater
   core.pluginUpdateReviewNotices = { take: () => pluginAutoUpdater.takeReviewNotices() }
   // Why packaged only (like the safety list): dev and e2e runs must not update fixtures unasked.
-  const autoUpdateScheduled = app.isPackaged || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1'
+  const autoUpdateScheduled =
+    product.autoUpdateEnabled &&
+    product.publicCloudEnabled &&
+    (app.isPackaged || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1')
   const syncPluginAutoUpdate = (runNow: boolean): void => {
     if (!autoUpdateScheduled) {
       return
@@ -245,7 +249,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   bindDesktopPluginNotices(pluginService, store)
   requestBundledPluginBootstrap()
   setTimeout(() => {
-    if (net.isOnline()) {
+    if (product.publicCloudEnabled && net.isOnline()) {
       requestOfficialMarketplaceSeed()
     }
   }, PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS).unref?.()

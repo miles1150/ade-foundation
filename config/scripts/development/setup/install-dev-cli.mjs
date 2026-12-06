@@ -3,12 +3,21 @@
 import { existsSync, lstatSync, readlinkSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
+import { createRequire } from 'node:module'
+
+if (process.env.ADE_SKIP_GLOBAL_CLI_INSTALL === '1') {
+  process.exit(0)
+}
+const { readProductConfig } = createRequire(import.meta.url)('../../../product-config.cjs')
+const { applicationName } = readProductConfig()
 
 const scriptDir = import.meta.dirname
 const source = path.join(scriptDir, '../launch/orca-dev.mjs')
 
 const commandPath =
-  process.platform === 'darwin' || process.platform === 'linux' ? '/usr/local/bin/orca-dev' : null
+  process.platform === 'darwin' || process.platform === 'linux'
+    ? `/usr/local/bin/${applicationName}-dev`
+    : null
 
 if (!commandPath) {
   console.log('[orca-dev] Skipping global symlink (unsupported platform).')

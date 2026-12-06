@@ -1,3 +1,4 @@
+import { product } from '../../../shared/product/product-config'
 import { installProviderAccountCatalogWarmup } from '../../providers/accounts/provider-account-catalog-warmup'
 import { createDesktopCodexSessionMigration } from '../../codex/history/backfill/desktop-codex-session-migration'
 import { KeybindingService } from '../../keybindings/keybinding-service'
@@ -53,13 +54,15 @@ export async function initializeMainProcessAccountServices(
   core.codexAccounts = services.codexAccounts
   core.claudeRuntimeAuth = services.claudeRuntimeAuth
   core.claudeAccounts = services.claudeAccounts
-  core.orcaAccount = createDesktopOrcaAccountService(openExternal)
-  const orcaAccount = core.orcaAccount
-  // A paired client may sign this host in too (D3); the desktop keeps its own window sign-in.
-  installOrcaServerSignIn(async () => {
-    const { OrcaServerSignIn } = await import('../../orca-profiles/orca-server-sign-in')
-    return new OrcaServerSignIn({ account: orcaAccount })
-  })
+  if (product.publicCloudEnabled) {
+    const account = createDesktopOrcaAccountService(openExternal)
+    core.orcaAccount = account
+    // A paired client may sign this host in too (D3); the desktop keeps its own window sign-in.
+    installOrcaServerSignIn(async () => {
+      const { OrcaServerSignIn } = await import('../../orca-profiles/orca-server-sign-in')
+      return new OrcaServerSignIn({ account })
+    })
+  }
   installGoogleConnect(async () => {
     const { GoogleConnect } = await import('../../google/google-connect')
     return new GoogleConnect({ openBrowser: openExternal })

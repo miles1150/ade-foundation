@@ -51,7 +51,8 @@ fn main() {
         ))
     };
 
-    let electron_path = app_directory.join("Orca.exe");
+    let executable = option_env!("ADE_LAUNCHER_ELECTRON_EXE").unwrap_or("Orca.exe");
+    let electron_path = app_directory.join(executable);
     if !electron_path.is_file() {
         fail(&format!(
             "Unable to locate Orca.exe next to \"{}\"",
@@ -79,13 +80,14 @@ fn main() {
     );
     env::set_var("ELECTRON_RUN_AS_NODE", "1");
     env::set_var("ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER", "1");
+    let command_name = option_env!("ADE_LAUNCHER_APPLICATION_NAME").unwrap_or("orca");
     let requested_command = env::var("ORCA_CLI_COMMAND").unwrap_or_default();
     env::set_var(
         "ORCA_CLI_COMMAND",
-        if requested_command == "orca-ide" {
+        if command_name == "orca" && requested_command == "orca-ide" {
             "orca-ide"
         } else {
-            "orca"
+            command_name
         },
     );
 

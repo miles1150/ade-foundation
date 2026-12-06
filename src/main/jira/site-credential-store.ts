@@ -1,3 +1,4 @@
+import { product } from '../../shared/product/product-config'
 import { inCredentialFileOrder, credentialFileExists } from '../credentials/credential-file-io'
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -29,7 +30,7 @@ export async function getCredentialError(siteId: string): Promise<string | undef
 }
 
 function getOrcaDir(): string {
-  return join(homedir(), '.orca')
+  return join(homedir(), product.dataFolderName)
 }
 
 function getSiteFilePath(): string {

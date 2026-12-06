@@ -133,6 +133,7 @@ export function writeSecureFile(
     shouldPublish?: () => boolean
     onPublished?: () => void
     ownerOnly?: boolean
+    currentUserOnly?: boolean
   } = {}
 ): boolean {
   const dir = dirname(targetPath)
@@ -147,9 +148,12 @@ export function writeSecureFile(
     // Create restricted on Windows: mode is ignored there, leaving inherited DACL exposure until a later fix.
     const restricted =
       process.platform === 'win32'
-        ? writeRestrictedWindowsFile(tmpFile, contents, false, { ownerOnly: options.ownerOnly })
+        ? writeRestrictedWindowsFile(tmpFile, contents, options.currentUserOnly, {
+            ownerOnly: options.ownerOnly || options.currentUserOnly,
+            currentUserOnly: options.currentUserOnly
+          })
         : writeModeRestrictedFile(tmpFile, contents)
-    if (options.ownerOnly && !restricted) {
+    if ((options.ownerOnly || options.currentUserOnly) && !restricted) {
       rmSync(tmpFile, { force: true })
       return false
     }

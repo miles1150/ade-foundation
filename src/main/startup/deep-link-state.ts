@@ -1,3 +1,4 @@
+import { product } from '../../shared/product/product-config'
 import {
   formatBotAccessRequestDeepLink,
   formatBotDeepLink,
@@ -133,11 +134,11 @@ export class DeepLinkState {
     const accessRequest = this.consumeAccessRequest()
     const botShareId = this.consumeBotShare()
     return [
-      ...(shareId ? [`orca://skills/share/${shareId}`] : []),
+      ...(shareId ? [`${product.urlProtocol}://skills/share/${shareId}`] : []),
       ...(bot ? [formatBotDeepLink(bot)] : []),
       ...connectorLinks.map(formatConnectorLinkDeepLink),
       ...(accessRequest ? [formatBotAccessRequestDeepLink(accessRequest)] : []),
-      ...(botShareId ? [`orca://bots/share/${botShareId}`] : [])
+      ...(botShareId ? [`${product.urlProtocol}://bots/share/${botShareId}`] : [])
     ]
   }
 }

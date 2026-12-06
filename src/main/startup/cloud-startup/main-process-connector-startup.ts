@@ -1,3 +1,4 @@
+import { product } from '../../../shared/product/product-config'
 import { ipcMain, powerMonitor } from 'electron'
 import { join } from 'node:path'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
@@ -18,13 +19,15 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
   }
   const runtime = state.core.runtime
   const userDataPath = getProfileUserDataPath()
-  const host = installConnectorHost({
-    runtime,
-    store: state.store,
-    userDataPath,
-    kind: serve ? 'serve' : 'desktop',
-    isFenced: () => state.isQuitting
-  })
+  const host = product.publicCloudEnabled
+    ? installConnectorHost({
+        runtime,
+        store: state.store,
+        userDataPath,
+        kind: serve ? 'serve' : 'desktop',
+        isFenced: () => state.isQuitting
+      })
+    : null
   // `orca serve` runs agents too, with its own offscreen browser or a paired desktop's.
   installGoogleSetupHostWatch(runtime, {
     setStandingDownloadClaim: (resolver) => browserManager.setStandingDownloadClaim(resolver),
@@ -34,7 +37,9 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
   if (serve) {
     return
   }
-  powerMonitor.on('resume', host.refreshLinearLogins)
+  if (host) {
+    powerMonitor.on('resume', host.refreshLinearLogins)
+  }
   const googleSetupChannels = [
     'googleSetup:pickClientFile',
     'googleSetup:saveAppFile',

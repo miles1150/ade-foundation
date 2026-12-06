@@ -1,3 +1,5 @@
+import { product } from '../../../../../shared/product/product-config'
+import { desktopCommandName } from '../../../../../shared/product/product-schema'
 import type { RuntimePtyWorktreeRecord } from '../../../terminal/records/runtime-terminal-state-records'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
@@ -16,16 +18,18 @@ import {
   structuredWorkerSession
 } from '../../terminal-authority/structured-sessions/structured-worker-authority'
 
-export type OrchestrationCliCommand = 'orca' | 'orca-dev' | 'orca-ide'
+export type OrchestrationCliCommand = string
+const devCommand = `${product.applicationName}-dev`
+const wslCommand = desktopCommandName(product, 'linux')
 
 /** Dev builds run the CLI as `orca-dev`; a packaged app, or a process with no app, must not advertise it. */
 export function runtimeOrchestrationCliCommand(): OrchestrationCliCommand | undefined {
-  return hasAppEnvironment() && !getAppEnvironment().isPackaged() ? 'orca-dev' : undefined
+  return hasAppEnvironment() && !getAppEnvironment().isPackaged() ? devCommand : undefined
 }
 
 /** What a local, non-WSL terminal is told to run; a structured session is always one. */
 export function localOrchestrationCliCommand(): OrchestrationCliCommand {
-  return runtimeOrchestrationCliCommand() ?? 'orca'
+  return runtimeOrchestrationCliCommand() ?? product.applicationName
 }
 
 export function resolveTerminalOrchestrationCliCommand(args: {
@@ -37,21 +41,21 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   runtimeCliCommand?: OrchestrationCliCommand
 }): OrchestrationCliCommand {
   if (args.connectionId) {
-    return 'orca'
+    return product.applicationName
   }
   if (args.runtimeCliCommand) {
     return args.runtimeCliCommand
   }
   if (args.isWsl !== null && args.isWsl !== undefined) {
-    return args.isWsl ? 'orca-ide' : 'orca'
+    return args.isWsl ? wslCommand : product.applicationName
   }
   const projectRuntime = args.getProjectRuntime?.()
   if (projectRuntime?.status === 'resolved' && projectRuntime.runtime.kind === 'wsl') {
-    return 'orca-ide'
+    return wslCommand
   }
 
   const worktreePath = splitWorktreeIdForFilesystem(args.worktreeId)?.worktreePath
-  return worktreePath && isWslUncPath(worktreePath) ? 'orca-ide' : 'orca'
+  return worktreePath && isWslUncPath(worktreePath) ? wslCommand : product.applicationName
 }
 
 export type OrchestrationCliTarget = {
@@ -94,7 +98,7 @@ export async function resolveDeliveryDispatchCliTarget(
 }
 
 const UNRESOLVED_TERMINAL_CLI_TARGET: OrchestrationCliTarget = {
-  cliCommand: 'orca',
+  cliCommand: product.applicationName,
   runsOnNativeWindows: false
 }
 
@@ -174,9 +178,9 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
     runsOnNativeWindows:
       process.platform === 'win32' &&
       !pty.connectionId &&
-      (cliCommand === 'orca-dev'
+      (cliCommand === devCommand
         ? resolveTerminalOrchestrationCliCommand(terminal)
-        : cliCommand) === 'orca',
+        : cliCommand) === product.applicationName,
     ...(terminalAgent ? { runsInAntigravity: terminalAgent === 'antigravity' } : {})
   }
 }

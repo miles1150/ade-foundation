@@ -36,11 +36,6 @@ afterEach(async () => {
   await Promise.all(folders.splice(0).map((dir) => rm(dir, { recursive: true, force: true })))
 })
 
-/** Opens a Cursor chat against a stub agent that, like cursor-agent, reads the folder's rules when a
- *  session opens; the stub then exits, ending the start right after the open. */
-
-describe('a Cursor chat open', () => {})
-
 async function openAntigravityChat(
   input: {
     poisoned?: boolean

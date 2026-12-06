@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { chmod, mkdir, open, rename, rm, stat } from 'node:fs/promises'
+import { chmod, link, mkdir, open, rename, rm, stat } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import {
   DEFAULT_HARDENING_CACHE_BOUNDS,
@@ -88,14 +88,19 @@ export async function stageCredentialFile(
     shouldPublish?: () => boolean | Promise<boolean>
     requirePrivateWindowsFile?: boolean
     createDirectory?: boolean
+    currentUserOnly?: boolean
+    exclusive?: boolean
   } = {}
 ): Promise<boolean> {
   const dir = dirname(path)
   if (options.createDirectory) {
     await mkdir(dir, { recursive: true, mode: 0o700 })
-    await (process.platform === 'win32'
-      ? hardenWindowsCredentialPath(dir, true)
+    const restricted = await (process.platform === 'win32'
+      ? hardenWindowsCredentialPath(dir, true, options.currentUserOnly)
       : hardenPosixCredentialPath(dir, 0o700))
+    if (options.currentUserOnly && restricted === false) {
+      throw new Error('Private Windows credential directory could not be verified.')
+    }
   }
   const temp = `${path}.${process.pid}.${randomBytes(8).toString('hex')}.tmp`
   let restricted = true
@@ -104,10 +109,11 @@ export async function stageCredentialFile(
       restricted = await createWindowsCredentialStage(
         temp,
         data,
-        options.requirePrivateWindowsFile ?? false,
-        options.durable || options.syncFile
+        options.requirePrivateWindowsFile === true || options.currentUserOnly === true,
+        options.durable || options.syncFile,
+        options.currentUserOnly
       )
-      if (options.requirePrivateWindowsFile && !restricted) {
+      if ((options.requirePrivateWindowsFile || options.currentUserOnly) && !restricted) {
         throw new Error('Private Windows credential-file protection could not be verified.')
       }
     } else {
@@ -129,7 +135,7 @@ export async function stageCredentialFile(
     ) {
       return false
     }
-    await rename(temp, path)
+    await (options.exclusive ? link(temp, path) : rename(temp, path))
     if (options.durable) {
       await bestEffortFsyncDirectory(dir)
     }

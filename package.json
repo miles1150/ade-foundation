@@ -238,7 +238,14 @@
     "check:main-blocking-helper-ratchet": "node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs",
     "check:recurring-timer-ratchet": "node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-recurring-timer-ratchet.mjs",
     "check:compat-boundary-imports": "node config/scripts/static-analysis/process-boundaries/check-compat-boundary-imports.mjs",
-    "check:import-boundaries": "bun config/scripts/static-analysis/process-boundaries/check-import-boundaries.mjs"
+    "check:import-boundaries": "bun config/scripts/static-analysis/process-boundaries/check-import-boundaries.mjs",
+    "verify:product-config": "node config/product-config.cjs",
+    "verify:bundled-plugin-index": "node config/scripts/desktop-distribution/runtime-verification/verify-packaged-plugin-resources.cjs",
+    "harness:verify": "node config/scripts/harness/verify.mjs",
+    "harness:wire-compat": "node config/scripts/harness/wire-compat.mjs",
+    "harness:e2e-changed": "node config/scripts/harness/e2e-changed.mjs",
+    "harness:package": "node config/scripts/harness/package.mjs",
+    "harness:package-check": "node config/scripts/harness/package-check.mjs"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.330",
@@ -326,7 +333,7 @@
     "cmdk": "^1.1.1",
     "devalue": "6.0.3",
     "diff": "8.0.4",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "electron": "45.4.1",
     "electron-builder": "26.15.3",
     "electron-updater": "^6.8.12",

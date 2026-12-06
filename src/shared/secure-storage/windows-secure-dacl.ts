@@ -13,9 +13,16 @@ export const INHERIT_ONLY_ACE = 0x8
 const GENERIC_ALL = 0x10000000
 
 /** Install protected user/SYSTEM/Administrators full control; directory rules inherit so newly created children start restricted. */
-export function hardenedDaclSddl(userSid: string, isDirectory: boolean): string {
+export function hardenedDaclSddl(
+  userSid: string,
+  isDirectory: boolean,
+  currentUserOnly = false
+): string {
   const flags = isDirectory ? 'OICI' : ''
-  return `D:P(A;${flags};FA;;;${LOCAL_SYSTEM_SID})(A;${flags};FA;;;${BUILTIN_ADMINISTRATORS_SID})(A;${flags};FA;;;${userSid})`
+  const inherited = currentUserOnly
+    ? ''
+    : `(A;${flags};FA;;;${LOCAL_SYSTEM_SID})(A;${flags};FA;;;${BUILTIN_ADMINISTRATORS_SID})`
+  return `D:P${inherited}(A;${flags};FA;;;${userSid})`
 }
 
 /** Allow only user/SYSTEM/Administrators, require parent-inheritance protection and usable user access.
@@ -23,9 +30,10 @@ export function hardenedDaclSddl(userSid: string, isDirectory: boolean): string 
 export function findSecureDaclViolation(
   dacl: WindowsDacl | null,
   userSid: string,
-  isDirectory: boolean
+  isDirectory: boolean,
+  currentUserOnly = false
 ): string | null {
-  const privateViolation = findPrivateDaclViolation(dacl, userSid)
+  const privateViolation = findPrivateDaclViolation(dacl, userSid, currentUserOnly)
   if (privateViolation || !dacl) {
     return privateViolation
   }
@@ -46,7 +54,11 @@ export function findSecureDaclViolation(
 }
 
 /** Private CLI files may inherit a private parent; reading must not rewrite their permissions. */
-export function findPrivateDaclViolation(dacl: WindowsDacl | null, userSid: string): string | null {
+export function findPrivateDaclViolation(
+  dacl: WindowsDacl | null,
+  userSid: string,
+  currentUserOnly = false
+): string | null {
   if (!dacl) {
     return 'the path has a NULL DACL, which grants everyone everything'
   }
@@ -57,7 +69,9 @@ export function findPrivateDaclViolation(dacl: WindowsDacl | null, userSid: stri
   if (unsupported) {
     return `unsupported ACE type ${unsupported.type}`
   }
-  const allowed = new Set([userSid, LOCAL_SYSTEM_SID, BUILTIN_ADMINISTRATORS_SID])
+  const allowed = new Set(
+    currentUserOnly ? [userSid] : [userSid, LOCAL_SYSTEM_SID, BUILTIN_ADMINISTRATORS_SID]
+  )
   const stranger = dacl.aces.find(
     (ace) => ace.type === ACCESS_ALLOWED_ACE_TYPE && !allowed.has(ace.sid ?? '')
   )

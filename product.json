@@ -1,0 +1,12 @@
+{
+  "productName": "Orca",
+  "applicationName": "orca",
+  "appId": "com.stablyai.orca",
+  "dataFolderName": ".orca",
+  "userDataDirName": "orca",
+  "urlProtocol": "orca",
+  "socketPrefix": "orca",
+  "publicCloudEnabled": true,
+  "autoUpdateEnabled": true,
+  "secretStorageMode": "os-keychain"
+}

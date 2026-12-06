@@ -1,3 +1,4 @@
+import { product } from '../../../shared/product/product-config'
 import {
   findKilledPlugin,
   isPluginKillListTooFarInFuture,
@@ -72,6 +73,9 @@ export class PluginKillListService {
   }
 
   refresh(): Promise<PluginKillList> {
+    if (!product.publicCloudEnabled) {
+      return Promise.resolve(this.currentList ?? emptyKillList())
+    }
     const refresh = this.refreshChain
       .catch(() => this.currentList ?? emptyKillList())
       .then(() => this.performRefresh())
@@ -103,7 +107,7 @@ export class PluginKillListService {
 
   /** Keeps a background refresh running while plugins are on; stops it when they are off. */
   syncPeriodicRefresh(enabled: boolean, intervalMs = PLUGIN_KILL_LIST_REFRESH_INTERVAL_MS): void {
-    if (!enabled) {
+    if (!product.publicCloudEnabled || !enabled) {
       this.dispose()
       return
     }

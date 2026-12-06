@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Seeds an empty dev profile with a slim copy of another Orca profile's durable configuration.
+import { createRequire } from 'node:module'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import {
@@ -59,7 +60,8 @@ export function getDefaultSeedSource(env = process.env, platform = process.platf
   if (profileHasState(devProfile)) {
     return devProfile
   }
-  return path.join(getAppDataDir(env, platform), 'orca')
+  const { readProductConfig } = createRequire(import.meta.url)('../../../product-config.cjs')
+  return path.join(getAppDataDir(env, platform), readProductConfig().userDataDirName)
 }
 
 async function readProfileStateDatabaseDomains(databasePath) {

@@ -1,10 +1,10 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { guardedSafeStorage as safeStorage } from '../../host/safe-storage-availability'
 import {
-  assessSecretProtection,
+  getSecretStore,
   type SecretProtectionAssessment
-} from '../../host/electron-secret-store'
+} from '../../../shared/secure-storage/secret-store'
+import { product } from '../../../shared/product/product-config'
 import { isUnreadableError, writeSecureFile } from '../../../shared/secure-storage/secure-file'
 import {
   PLUGIN_STORAGE_KEY_LIMIT,
@@ -26,7 +26,13 @@ const UNREADABLE_VAULT_ERROR = 'secret vault exists but could not be read; refus
 
 /** At-rest protection plugin secrets get; backs the `secrets.protection` host method. */
 export function pluginSecretsProtection(): SecretProtectionAssessment {
-  return assessSecretProtection()
+  const store = getSecretStore()
+  return (
+    store.assessProtection?.() ?? {
+      level: 'unavailable',
+      gap: store.describeProtectionGap()
+    }
+  )
 }
 
 export class PluginSecretsStore {
@@ -48,7 +54,7 @@ export class PluginSecretsStore {
         return empty
       }
       if (statSync(this.filePath).size > PLUGIN_STORAGE_TOTAL_MAX_BYTES) {
-        return empty
+        return product.secretStorageMode === 'portable-file' ? null : empty
       }
       const parsed = JSON.parse(readFileSync(this.filePath, 'utf8')) as PersistedSecretsFile
       if (
@@ -68,7 +74,7 @@ export class PluginSecretsStore {
       }
       // Corrupt vaults read as empty; set() rewrites a valid file.
     }
-    return empty
+    return product.secretStorageMode === 'portable-file' ? null : empty
   }
 
   get(key: string): PluginSecretsResult<string | null> {
@@ -80,18 +86,20 @@ export class PluginSecretsStore {
     if (typeof ciphertext !== 'string') {
       return { ok: true, value: null }
     }
-    if (!safeStorage.isEncryptionAvailable()) {
+    const store = getSecretStore()
+    if (!store.isEncryptionAvailable()) {
       return { ok: false, error: 'OS-backed encryption is unavailable' }
     }
     try {
-      return { ok: true, value: safeStorage.decryptString(Buffer.from(ciphertext, 'base64')) }
+      return { ok: true, value: store.decryptString(Buffer.from(ciphertext, 'base64')) }
     } catch {
       return { ok: false, error: 'failed to decrypt stored secret' }
     }
   }
 
   set(key: string, value: string): PluginSecretsResult<true> {
-    if (!safeStorage.isEncryptionAvailable()) {
+    const store = getSecretStore()
+    if (!store.isEncryptionAvailable()) {
       return { ok: false, error: 'OS-backed encryption is unavailable; secret not stored' }
     }
     // Why: Linux basic_text seals with a built-in key, which is plaintext to anyone reading the file.
@@ -103,7 +111,7 @@ export class PluginSecretsStore {
       }
     }
     const file = this.read()
-    if (!file) {
+    if (!file || !this.canReplace(file)) {
       return { ok: false, error: UNREADABLE_VAULT_ERROR }
     }
     if (
@@ -112,24 +120,50 @@ export class PluginSecretsStore {
     ) {
       return { ok: false, error: `secret vault exceeds the ${PLUGIN_STORAGE_KEY_LIMIT}-key limit` }
     }
-    file.ciphertexts[key] = safeStorage.encryptString(value).toString('base64')
+    try {
+      file.ciphertexts[key] = store.encryptString(value).toString('base64')
+    } catch {
+      return { ok: false, error: 'secret encryption is unavailable; secret not stored' }
+    }
     const nextFile = JSON.stringify(file, null, 2)
     if (Buffer.byteLength(nextFile, 'utf8') > PLUGIN_STORAGE_TOTAL_MAX_BYTES) {
       return { ok: false, error: `secret vault exceeds ${PLUGIN_STORAGE_TOTAL_MAX_BYTES} bytes` }
     }
-    writeSecureFile(this.filePath, nextFile)
+    if (!this.write(nextFile)) {
+      return { ok: false, error: 'secret vault file could not be restricted to this user' }
+    }
     return { ok: true, value: true }
   }
 
   delete(key: string): void {
     const file = this.read()
-    if (!file) {
+    if (!file || !this.canReplace(file)) {
       // Rewriting what we could not read would drop every other secret in the vault.
       return
     }
     if (Object.hasOwn(file.ciphertexts, key)) {
       delete file.ciphertexts[key]
-      writeSecureFile(this.filePath, JSON.stringify(file, null, 2))
+      this.write(JSON.stringify(file, null, 2))
     }
+  }
+
+  private canReplace(file: PersistedSecretsFile): boolean {
+    if (product.secretStorageMode !== 'portable-file') {
+      return true
+    }
+    try {
+      for (const ciphertext of Object.values(file.ciphertexts)) {
+        getSecretStore().decryptString(Buffer.from(ciphertext, 'base64'))
+      }
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  private write(body: string): boolean {
+    return product.secretStorageMode === 'portable-file'
+      ? writeSecureFile(this.filePath, body, { durable: true, currentUserOnly: true })
+      : (writeSecureFile(this.filePath, body), true)
   }
 }

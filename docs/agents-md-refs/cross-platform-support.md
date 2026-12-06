@@ -2,6 +2,10 @@
 
 Orca 支持 macOS、Linux 和 Windows。所有平台相关行为都须在运行时检查平台。
 
+- **产品身份**　应用数据目录、深链协议和本地 Daemon 端点从 `product-config` 派生。已发布的 RPC 字段和项目文件协议继续兼容。
+- **凭证**　业务层通过 `SecretStore` 加密和读取凭证。Desktop 与 orcad 的 `portable-file` 共用产品凭证目录，迁移时一并复制主密钥、校验记录和对应的密文存储。
+- **原生验签**　提交 PR 前运行 `pnpm harness:verify --base <base>`，按回执到相应宿主运行原生门禁。
+
 - **键盘快捷键**　切勿写死 `e.metaKey`。使用平台判断（`navigator.userAgent.includes('Mac')`），在 Mac 上选择 `metaKey`，在 Linux 和 Windows 上选择 `ctrlKey`。Electron 菜单快捷键使用 `CmdOrCtrl`。
 - **界面快捷键标签**　在 Mac 上显示 `⌘` / `⇧`，其他平台显示 `Ctrl+` / `Shift+`。
 - **文件路径**　使用 `path.join` 或 Electron/Node 的路径工具，切勿假定分隔符是 `/` 或 `\`。

@@ -55,7 +55,11 @@ const darkBuildSwitches: {
   darkBuildDefines: () => Record<string, string>
   darkBuildMarkers: () => { fileName: string; text: string }[]
 } = createRequire(import.meta.url)('./config/dark-build-switches.cjs')
-const DARK_BUILD_DEFINES = darkBuildSwitches.darkBuildDefines()
+const { productBuildDefines }: { productBuildDefines(): Record<string, string> } = createRequire(
+  import.meta.url
+)('./config/product-config.cjs')
+const PRODUCT_BUILD_DEFINES = productBuildDefines()
+const DARK_BUILD_DEFINES = { ...PRODUCT_BUILD_DEFINES, ...darkBuildSwitches.darkBuildDefines() }
 
 /** Marks a dark switched-on main build so packaging refuses it. */
 function createDarkBuildMarkerPlugin(): Plugin {
@@ -254,6 +258,7 @@ export const electronViteConfig: UserConfig = {
     }
   },
   preload: {
+    define: PRODUCT_BUILD_DEFINES,
     build: {
       externalizeDeps: false,
       rollupOptions: { output: ONE_BYTE_UNMINIFIED_OUTPUT }

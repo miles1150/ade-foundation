@@ -2,24 +2,24 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 import SyncDatabase from '../../../../sqlite/sync-database'
+import { KeyedJsonRowCache } from '../../../../sqlite/row-cache/keyed-json-row-cache'
 import { lastStatusDatabasePath } from '../../last-status-store'
-import { assemble } from '../../last-status-saved-rows'
+import { assemble, LAST_STATUS_SCHEMA_VERSION } from '../../last-status-saved-rows'
 
 /** What a restart restores, in the last-status file shape, read straight from the saved rows. */
 export function readSavedStatus(lastStatusPath: string): string {
-  const db = new SyncDatabase(lastStatusDatabasePath(lastStatusPath), {
-    readonly: true,
-    fileMustExist: true
+  const cache = new KeyedJsonRowCache(lastStatusDatabasePath(lastStatusPath), {
+    schemaVersion: LAST_STATUS_SCHEMA_VERSION
   })
   try {
-    const rows = db
-      .prepare('SELECT key, value FROM rows ORDER BY seq')
-      .all()
-      .map((row) => ({ key: String(row.key), json: String(row.value) }))
-    const { agentExits, ...file } = assemble(rows)
+    const loaded = cache.load(() => null)
+    if (loaded.kind === 'unavailable') {
+      throw loaded.error
+    }
+    const { agentExits, ...file } = assemble(loaded.rows)
     return JSON.stringify(agentExits.length > 0 ? { ...file, agentExits } : file)
   } finally {
-    db.close()
+    cache.close()
   }
 }
 

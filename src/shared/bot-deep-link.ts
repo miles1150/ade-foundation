@@ -1,3 +1,4 @@
+import { product } from './product/product-config'
 import { ACCESS_REQUEST_TOKEN_PATTERN } from './connector-bot-access-contract'
 import {
   CONNECTOR_CONNECT_SOURCES,
@@ -5,7 +6,7 @@ import {
 } from './connectors/connector-cloud-contract'
 import { CONNECTOR_SOURCES, type ConnectorSource } from './connectors/external-conversation-link'
 
-/** `orca://bot/<botId>?conversation=<source>:<externalId>`, the "Open in Orca" link on bot thread posts; bare `orca://bot/<botId>` opens the bot's Home. `&botItem=<n>` opens that item instead. */
+/** `${product.urlProtocol}://bot/<botId>?conversation=<source>:<externalId>`, the "Open in Orca" link on bot thread posts; bare `${product.urlProtocol}://bot/<botId>` opens the bot's Home. `&botItem=<n>` opens that item instead. */
 export type BotDeepLink = {
   botId: string
   conversation?: { source: ConnectorSource; externalId: string }
@@ -19,7 +20,7 @@ export type BotDeepLink = {
 export type ConnectorLinkSource = ConnectorConnectSource
 
 /**
- * `orca://<source>/link?t=<result>` from a connect trip's "Open Orca", when this computer had no
+ * `${product.urlProtocol}://<source>/link?t=<result>` from a connect trip's "Open Orca", when this computer had no
  * loopback port: the trip's one-time result, redeemed as is.
  */
 export type ConnectorLinkDeepLink = { source: ConnectorLinkSource; token: string }
@@ -27,7 +28,7 @@ export type ConnectorLinkDeepLink = { source: ConnectorLinkSource; token: string
 // Bounded as the host's redeem takes it; the code's own shape is the cloud contract's, checked where it's redeemed.
 const CONNECTOR_LINK_TOKEN_PATTERN = /^[A-Za-z0-9_-]{1,512}$/
 
-/** A connect trip's `orca://<source>/link?t=<result>`, its result unchecked against the cloud contract. */
+/** A connect trip's `${product.urlProtocol}://<source>/link?t=<result>`, its result unchecked against the cloud contract. */
 export function parseConnectorLinkUrl(value: string): ConnectorLinkDeepLink | null {
   let url: URL
   try {
@@ -37,7 +38,7 @@ export function parseConnectorLinkUrl(value: string): ConnectorLinkDeepLink | nu
   }
   const source = CONNECTOR_CONNECT_SOURCES.find((known) => known === url.host)
   const token = url.searchParams.get('t')
-  return url.protocol === 'orca:' &&
+  return url.protocol === `${product.urlProtocol}:` &&
     source !== undefined &&
     /^\/link\/?$/.test(url.pathname) &&
     token !== null &&
@@ -46,7 +47,7 @@ export function parseConnectorLinkUrl(value: string): ConnectorLinkDeepLink | nu
     : null
 }
 
-/** `orca://bot/access-request?t=<token>`, the owner's "Review in Orca" on a request for access to a bot. */
+/** `${product.urlProtocol}://bot/access-request?t=<token>`, the owner's "Review in Orca" on a request for access to a bot. */
 export type BotAccessRequestDeepLink = { token: string }
 
 /** A pulled bot link: main focused its terminal, the renderer opens its chat, or it is gone. */
@@ -78,7 +79,7 @@ export function parseBotDeepLink(value: string): BotDeepLink | null {
   } catch {
     return null
   }
-  if (url.protocol !== 'orca:' || url.host !== 'bot') {
+  if (url.protocol !== `${product.urlProtocol}:` || url.host !== 'bot') {
     return null
   }
   const botId = url.pathname.match(/^\/([^/]+)\/?$/)?.[1]
@@ -124,7 +125,7 @@ export function formatBotDeepLink({
   itemId,
   botItem
 }: BotDeepLink): string {
-  const url = new URL(`orca://bot/${botId}`)
+  const url = new URL(`${product.urlProtocol}://bot/${botId}`)
   if (conversation) {
     url.searchParams.set('conversation', `${conversation.source}:${conversation.externalId}`)
     if (sessionId) {
@@ -148,7 +149,7 @@ export function parseBotAccessRequestDeepLink(value: string): BotAccessRequestDe
     return null
   }
   if (
-    url.protocol !== 'orca:' ||
+    url.protocol !== `${product.urlProtocol}:` ||
     url.host !== 'bot' ||
     url.pathname !== `/${ACCESS_REQUEST_PATH}`
   ) {
@@ -159,5 +160,5 @@ export function parseBotAccessRequestDeepLink(value: string): BotAccessRequestDe
 }
 
 export function formatBotAccessRequestDeepLink({ token }: BotAccessRequestDeepLink): string {
-  return `orca://bot/${ACCESS_REQUEST_PATH}?t=${encodeURIComponent(token)}`
+  return `${product.urlProtocol}://bot/${ACCESS_REQUEST_PATH}?t=${encodeURIComponent(token)}`
 }

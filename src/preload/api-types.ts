@@ -1,3 +1,4 @@
+import type { productCapabilities } from '../shared/product/product-config'
 import type { HostedReviewApi } from './api/hosted-review/hosted-review-api'
 import type {
   AntigravityAccountsApi,
@@ -93,6 +94,7 @@ import type {
 type Merged<T> = { [K in keyof T]: T[K] }
 
 export type PreloadApi = {
+  readonly product?: typeof productCapabilities
   app: AppApi
   orcaProfiles: OrcaProfileApi
   platform: PlatformApi
