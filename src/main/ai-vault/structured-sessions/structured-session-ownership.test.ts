@@ -29,17 +29,11 @@ it.each([
   ).rejects.toThrow('agent_session_conflict')
 })
 
-it('lists a Cursor ACP session only as its owning chat, previewed from the last turn', () => {
+it('hides retired local Cursor ACP rows while preserving a remote host’s projected chat', () => {
   const owned = '6f1c2a54-0d4e-4c55-9a7e-2b8f0c1d3e4a'
   installOwnership({
     handle: { transport: 'acp', agent: 'cursor', nativeId: owned },
-    providerSessionId: owned,
-    lastTurn: {
-      state: 'settled',
-      at: Date.parse('2026-11-20T09:30:00.000Z'),
-      prompt: 'Fix the build',
-      reply: 'Fixed.'
-    }
+    providerSessionId: owned
   })
   const acpRow = (sessionId: string) =>
     historySession({
@@ -70,15 +64,12 @@ it('lists a Cursor ACP session only as its owning chat, previewed from the last 
 
   expect(result.sessions).toEqual([
     expect.objectContaining({
-      sessionId: owned,
-      structuredSession: { sessionId: 'session-alpha', workspaceId: 'workspace-1' },
-      previewMessages: [
-        { role: 'user', text: 'Fix the build', timestamp: '2026-11-20T09:30:00.000Z' },
-        { role: 'assistant', text: 'Fixed.', timestamp: '2026-11-20T09:30:00.000Z' }
-      ]
-    }),
-    expect.objectContaining({ sessionId: 'bbbbbbbb-0000-4000-8000-000000000000' })
+      sessionId: 'bbbbbbbb-0000-4000-8000-000000000000',
+      executionHostId: 'runtime:remote',
+      structuredSession: { sessionId: 'remote-chat', workspaceId: 'remote-workspace' }
+    })
   ])
+  expect(result.hiddenRowCount).toBe(2)
 })
 
 it('lists a chat that holds a rewound-away conversation once, as its head', () => {

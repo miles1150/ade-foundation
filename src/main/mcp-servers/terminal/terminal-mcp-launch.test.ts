@@ -245,42 +245,9 @@ describe('the host list in an agent terminal', () => {
     expect(config).not.toContain('hunter2')
   })
 
-  it('delivers to opencode2 under the v2 mcp.servers schema and adds --standalone when missing', async () => {
-    const folder = tempDir('mcp-host-list-')
-    await changeBotToolEntries(folder, () => [
-      {
-        server: { name: 'plain', url: 'https://plain.example.test/mcp' },
-        extras: { id: 'id-plain-001' }
-      }
-    ])
-    const input = launch('opencode2', 'opencode2 --model test')
-    input.env = {
-      PATH: '/usr/bin:/bin',
-      ORCA_OPENCODE_PLUGIN_API: 'v2',
-      OPENCODE_CONFIG_CONTENT: JSON.stringify({
-        keep: true,
-        mcp: { servers: { own: { type: 'remote', url: 'https://own.test/mcp' } } }
-      })
-    }
-    const { command, pane } = await withTerminalMcpServers(input, { relay, hostFolder: folder })
-    expect(command).toBe('opencode2 --standalone --model test')
-    expect(pane?.agent).toBe('opencode')
-    expect(pane?.fingerprint).toEqual(expect.any(String))
-    expect(JSON.parse(input.env.OPENCODE_CONFIG_CONTENT)).toEqual({
-      keep: true,
-      mcp: {
-        servers: {
-          own: { type: 'remote', url: 'https://own.test/mcp' },
-          plain: { type: 'remote', url: 'https://plain.example.test/mcp' }
-        }
-      }
-    })
-  })
-
-  it('forwards WSL env keys with /u and ignores host OPENCODE_CONFIG_CONTENT in WSL', async () => {
-    const previousInline = process.env.OPENCODE_CONFIG_CONTENT
-    process.env.OPENCODE_CONFIG_CONTENT = '{not valid jsonc'
-    try {
+  it.each(['opencode', 'opencode2'] as const)(
+    'leaves a legacy %s launch and its own config intact',
+    async (agent) => {
       const folder = tempDir('mcp-host-list-')
       await changeBotToolEntries(folder, () => [
         {
@@ -288,26 +255,50 @@ describe('the host list in an agent terminal', () => {
           extras: { id: 'id-plain-001' }
         }
       ])
-      const input: TerminalMcpLaunchInput = {
-        ...launch('opencode', 'opencode'),
-        env: { PATH: '/usr/bin:/bin' },
-        wsl: { distro: 'Ubuntu' }
+      const input = launch(agent, `${agent} --model test`)
+      input.env = {
+        PATH: '/usr/bin:/bin',
+        ORCA_OPENCODE_PLUGIN_API: 'v2',
+        OPENCODE_CONFIG_CONTENT: JSON.stringify({
+          keep: true,
+          mcp: { servers: { own: { type: 'remote', url: 'https://own.test/mcp' } } }
+        })
       }
-      const { pane } = await withTerminalMcpServers(input, { relay, hostFolder: folder })
-      expect(pane?.fingerprint).toEqual(expect.any(String))
-      expect(JSON.parse(input.env.OPENCODE_CONFIG_CONTENT)).toEqual({
-        mcp: {
-          plain: { type: 'remote', url: 'https://plain.example.test/mcp', enabled: true }
-        }
+      const originalEnv = { ...input.env }
+      expect(await withTerminalMcpServers(input, { relay, hostFolder: folder })).toEqual({
+        command: `${agent} --model test`,
+        pane: null
       })
-      expect(input.env.WSLENV.split(':')).toContain('OPENCODE_CONFIG_CONTENT/u')
-    } finally {
-      if (previousInline === undefined) {
-        delete process.env.OPENCODE_CONFIG_CONTENT
-      } else {
-        process.env.OPENCODE_CONFIG_CONTENT = previousInline
-      }
+      expect(input.env).toEqual(originalEnv)
     }
+  )
+
+  it('delivers an uncredentialed server to Codex in WSL without exporting a relay token', async () => {
+    const folder = tempDir('mcp-host-list-')
+    await changeBotToolEntries(folder, () => [
+      {
+        server: { name: 'plain', url: 'https://plain.example.test/mcp' },
+        extras: { id: 'id-plain-001' }
+      }
+    ])
+    const env = { PATH: '/usr/bin:/bin', WSLENV: 'KEEP/u' }
+    const input: TerminalMcpLaunchInput = {
+      ...launch('codex', 'codex'),
+      env: { ...env },
+      wsl: { distro: 'Ubuntu' }
+    }
+    const { command, pane } = await withTerminalMcpServers(input, { relay, hostFolder: folder })
+    expect(command).toBeDefined()
+    const parsed = tokenizeStartupCommand(command ?? '', 'posix')
+    expect(parsed.ok ? parsed.tokens : []).toContain(
+      "mcp_servers.plain.url='https://plain.example.test/mcp'"
+    )
+    expect(pane).toMatchObject({
+      agent: 'codex',
+      wslDistro: 'Ubuntu',
+      fingerprint: expect.any(String)
+    })
+    expect(input.env).toEqual(env)
   })
 
   it('reads managed Claude and Codex homes for shadowing even without cwd and records null fingerprint when all are shadowed', async () => {

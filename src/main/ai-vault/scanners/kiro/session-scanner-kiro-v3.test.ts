@@ -355,8 +355,8 @@ describe('Kiro V3 paths, scope cwd, and KIRO_HOME discovery', () => {
   })
 })
 
-describe('Kiro V3 end-to-end discovery, search indexing, dedup, and native chat ownership', () => {
-  it('lists V2+V3 once, skips decoys/symlinks, indexes for search, and links native chat ownership', async () => {
+describe('Kiro V3 history compatibility', () => {
+  it('lists V2+V3 once, skips decoys/symlinks, and indexes legacy records for search', async () => {
     const root = await makeTempDir('orca-kiro-v3-e2e-')
     const sessionsDir = join(root, 'kiro-home', 'sessions')
     const cliDir = join(sessionsDir, 'cli')
@@ -436,28 +436,16 @@ describe('Kiro V3 end-to-end discovery, search indexing, dedup, and native chat 
       store.close()
     }
 
-    // Native Chat ownership links the V3 row for reopen and guards legacy terminal resume even without sessionId.
+    // A saved handle from an older host must not turn a history result into a native chat.
     installOwnership({
       handle: { transport: 'acp', agent: 'kiro', nativeId: V3_SESSION_ID },
       providerSessionId: V3_SESSION_ID
     })
     const projected = projectStructuredAiVaultSessions(scan, OPENS_EVERY_STRUCTURED_CHAT)
-    const ownedV3 = projected.sessions.find((s) => s.sessionId === V3_SESSION_ID)
-    expect(ownedV3?.structuredSession).toEqual({
-      sessionId: 'session-alpha',
-      workspaceId: 'workspace-1'
-    })
-    expect(() =>
-      assertLegacyAiVaultResumeAllowed({
-        agent: 'kiro',
-        filePath: manifestPath,
-        codexHome: null,
-        executionHostId: 'local'
-      })
-    ).toThrow('agent_session_conflict')
+    expect(projected.sessions.find((s) => s.sessionId === V3_SESSION_ID)).toEqual(v3Row)
   })
 
-  it('pins KIRO_HOME to the manifest home on terminal resume across POSIX, PowerShell, cmd, and WSL', async () => {
+  it('pins KIRO_HOME to the manifest home on PowerShell and WSL terminal resume', async () => {
     const winManifest = `C:\\Users\\Ada\\.kiro\\sessions\\5fab923ac92fb45c\\${V3_SESSION_ID}\\session.json`
     const posixManifest = `/home/ada/.kiro/sessions/5fab923ac92fb45c/${V3_SESSION_ID}/session.json`
     const v2Manifest = `D:\\custom-kiro\\sessions\\cli\\${V2_SESSION_ID}.json`
@@ -501,17 +489,17 @@ describe('Kiro V3 end-to-end discovery, search indexing, dedup, and native chat 
     expect(posixStartup.env).toMatchObject({ KIRO_HOME: '/home/ada/.kiro' })
     expect(posixStartup.command).toContain("KIRO_HOME='/home/ada/.kiro' kiro-cli")
 
-    // Owned native chat resume guard still catches KIRO_HOME-prefixed commands.
+    // A retained native handle must not block a history-only provider’s terminal resume.
     installOwnership({
       handle: { transport: 'acp', agent: 'kiro', nativeId: V3_SESSION_ID },
       providerSessionId: V3_SESSION_ID
     })
     await expect(
       assertLegacyAiVaultResumeCommandAllowed(posixStartup.command, async () => undefined)
-    ).rejects.toThrow('agent_session_conflict')
+    ).resolves.toBeUndefined()
   })
 
-  it('scopes path-derived ownership matches to the request execution namespace (local vs WSL distro)', () => {
+  it('keeps terminal resume available across local and WSL paths with a retired native owner', () => {
     installOwnership({
       handle: { transport: 'acp', agent: 'kiro', nativeId: V3_SESSION_ID },
       providerSessionId: V3_SESSION_ID,
@@ -521,7 +509,6 @@ describe('Kiro V3 end-to-end discovery, search indexing, dedup, and native chat 
     const sameDistroManifest = `\\\\wsl.localhost\\ubuntu\\home\\ada\\.kiro\\sessions\\h\\${V3_SESSION_ID}\\session.json`
     const otherDistroManifest = `\\\\wsl.localhost\\Debian\\home\\ada\\.kiro\\sessions\\h\\${V3_SESSION_ID}\\session.json`
 
-    // A WSL-distro chat must not block a local path or a different distro's path.
     expect(() =>
       assertLegacyAiVaultResumeAllowed({
         agent: 'kiro',
@@ -531,9 +518,6 @@ describe('Kiro V3 end-to-end discovery, search indexing, dedup, and native chat 
       })
     ).not.toThrow()
     expect(findResumeOwnership({ agent: 'kiro', filePath: otherDistroManifest })).toBeNull()
-    expect(findResumeOwnership({ agent: 'kiro', filePath: sameDistroManifest })).toMatchObject({
-      providerSessionId: V3_SESSION_ID,
-      wslDistro: 'Ubuntu'
-    })
+    expect(findResumeOwnership({ agent: 'kiro', filePath: sameDistroManifest })).toBeNull()
   })
 })
