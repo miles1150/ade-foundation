@@ -14,8 +14,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const repoRoot = resolve(import.meta.dirname, '../../../..')
   const crateRoot = join(repoRoot, 'native', 'windows-cli-launcher')
   const iconPath = join(repoRoot, 'resources', 'build', 'icon.ico')
-  const { readProductConfig } = createRequire(import.meta.url)('../../../product-config.cjs')
-  const product = readProductConfig()
+  const { defaultProductPath, readProductConfig } = createRequire(import.meta.url)(
+    '../../../product-config.cjs'
+  )
+  const productPath = resolve(process.env.ADE_PRODUCT_CONFIG_PATH || defaultProductPath)
+  const product = readProductConfig(productPath)
   const output = readArg('--output') ?? join(crateRoot, '.build', 'orca.exe')
   for (const binName of ['orca', 'orca-administrator-restart']) {
     compileWindowsRustExecutable({
@@ -24,6 +27,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       binName,
       label: binName === 'orca' ? 'Windows CLI launcher' : 'Windows administrator restart launcher',
       fingerprintInputs: [
+        productPath,
         join(crateRoot, 'src', 'administrator_status.rs'),
         join(crateRoot, 'src', 'administrator_restart.rs'),
         join(crateRoot, 'src', 'administrator_launcher.rs'),

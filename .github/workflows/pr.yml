@@ -764,23 +764,23 @@ jobs:
         with:
           native-runtime: node
 
-      # R1: an upgrade from the newest release must adopt its live terminal daemon.
-      - name: Daemon protocol crossing against newest release
-        run: pnpm run check:daemon-protocol-crossing
-
-      # R3: a runtime launcher swap must not also bump the daemon protocol (D7.1).
-      # The label is read from the event payload, so push again after applying it.
-      - name: Runtime launcher change does not bump daemon protocol
+      # The harness runs the dedicated tests/e2e/cross-version-wire/ suite after the protocol guards.
+      - name: Validate release wire compatibility
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           ORCA_ALLOW_RUNTIME_LAUNCHER_PROTOCOL_BUMP: ${{ contains(github.event.pull_request.labels.*.name, 'allow-runtime-launcher-protocol-bump') }}
         run: |
+          set -euo pipefail
           DIFF_BASE="$(node config/scripts/git/pr-diff-base/git-pull-request-diff-base.mjs "$BASE_SHA")"
-          pnpm run check:runtime-launcher-protocol-ratchet -- --base "$DIFF_BASE"
-
-      # Run the entire directory; zero matches fail so new contracts cannot be omitted silently.
-      - name: Old/new client and server compatibility journeys
-        run: pnpm exec vitest run --config config/vitest.config.ts tests/e2e/cross-version-wire/
+          BASELINE_TAG="$(node --input-type=module -e 'import {resolveReleaseRef} from "./config/scripts/daemon-protocol/admission/check-daemon-protocol-crossing.mjs"; console.log(resolveReleaseRef(process.cwd()))')"
+          # The workspace identity downgrade fixture predates the fork. Keep it separate from ADE's newest release.
+          DOWNGRADE_COMMIT=28957d6004dd191b6f0baff493a9fd3d37405d9d
+          if ! git show-ref --verify --quiet refs/tags/v1.4.199; then
+            git fetch --depth=1 --no-tags https://github.com/stablyai/orca.git "$DOWNGRADE_COMMIT"
+            git update-ref refs/tags/v1.4.199 "$DOWNGRADE_COMMIT"
+          fi
+          test "$(git rev-parse refs/tags/v1.4.199^{commit})" = "$DOWNGRADE_COMMIT"
+          pnpm harness:wire-compat --base "$DIFF_BASE" --baseline-tag "$BASELINE_TAG"
 
   managed_hook_node18:
     name: managed hooks on Node 18
