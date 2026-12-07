@@ -3,6 +3,8 @@ import { BellRing, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { usesCustomNotificationSound } from '../../../../shared/notifications/notification-settings-types'
+import { replaceProductBrand } from '../../../../shared/product/product-brand-copy'
+import { productCapabilities } from '../../../../shared/product/product-config'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -33,6 +35,7 @@ export function NotificationStep({
   updateSettings
 }: NotificationStepProps): React.JSX.Element {
   const t = useTranslate()
+  const { productName } = window.api?.product ?? productCapabilities
   const notificationSettings = settings?.notifications
   const notificationSettingsRef = useRef(notificationSettings)
   // Unloaded settings use enabled’s default so fresh-install permission checks can start immediately.
@@ -179,9 +182,12 @@ export function NotificationStep({
             {t('auto.components.onboarding.NotificationStep.0af746e41f', 'Choose a sound')}
           </h2>
           <p className="text-[13px] leading-relaxed text-muted-foreground">
-            {t(
-              'auto.components.onboarding.NotificationStep.0fe570690c',
-              'Pick the alert Orca plays after a desktop notification is delivered.'
+            {replaceProductBrand(
+              t(
+                'auto.components.onboarding.NotificationStep.0fe570690c',
+                'Pick the alert Orca plays after a desktop notification is delivered.'
+              ),
+              productName
             )}
           </p>
         </div>

@@ -1,51 +1,66 @@
 #!/usr/bin/env node
-// Embed target CFBundleIdentifier in __TEXT,__info_plist so later release/ad-hoc codesign preserves the identifier macOS uses for notification records (native/notification-status-macos/main.swift).
-import { execFileSync } from 'node:child_process'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import productConfig from '../../../product-config.cjs'
+import { buildSwiftCliHelper } from './swift-cli-helper-macos.mjs'
 
-const repoRoot = path.resolve(import.meta.dirname, '../../../..')
-const sourcePath = path.join(repoRoot, 'native', 'notification-status-macos', 'main.swift')
-const defaultOutputPath = path.join(
-  repoRoot,
-  'native',
-  'notification-status-macos',
-  '.build',
-  'release',
-  'orca-notification-status'
+export const notificationStatusOutputPath = path.resolve(
+  import.meta.dirname,
+  '../../../../native/notification-status-macos/.build/release/orca-notification-status'
 )
 
-if (process.platform !== 'darwin') {
-  process.exit(0)
+export function notificationStatusMatchesBundleId(outputPath, bundleId) {
+  try {
+    const plists = execFileSync('/usr/bin/otool', ['-arch', 'all', '-P', outputPath], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    })
+    const identifiers = [
+      ...plists.matchAll(/<key>CFBundleIdentifier<\/key>\s*<string>([^<]+)<\/string>/g)
+    ]
+    const sliceCount = plists.split('\n').filter((line) => line.startsWith(outputPath)).length
+    return (
+      sliceCount > 0 &&
+      identifiers.length === sliceCount &&
+      identifiers.every(([, identifier]) => identifier === bundleId) &&
+      spawnSync(
+        '/usr/bin/codesign',
+        ['--verify', '--strict', `-R=identifier "${bundleId}"`, outputPath],
+        { stdio: 'ignore' }
+      ).status === 0
+    )
+  } catch {
+    return false
+  }
 }
 
-const args = process.argv.slice(2)
-const bundleId = readArg('--bundle-id') ?? 'com.stablyai.orca'
-const outputPath = readArg('--output') ?? defaultOutputPath
-// Why: dev launches only need the host architecture; release builds ship a
-// universal binary matching the app's x64 + arm64 targets.
-const singleArch = args.includes('--single-arch')
-
-const workDir = path.join(tmpdir(), `orca-notification-status-${process.pid}`)
-mkdirSync(workDir, { recursive: true })
-try {
-  const plistPath = path.join(workDir, 'Info.plist')
-  writeFileSync(plistPath, embeddedInfoPlist(bundleId), 'utf8')
-  const triples = singleArch
-    ? [process.arch === 'arm64' ? 'arm64-apple-macosx' : 'x86_64-apple-macosx']
-    : ['arm64-apple-macosx', 'x86_64-apple-macosx']
-  const builtBinaries = triples.map((triple) => {
-    const output = path.join(workDir, `orca-notification-status-${triple}`)
-    execFileSync(
-      'swiftc',
-      [
-        '-O',
-        sourcePath,
-        '-target',
-        triple.replace('-apple-macosx', '-apple-macosx11.0'),
-        '-o',
-        output,
+function buildNotificationStatus(args) {
+  const readArg = (name) => {
+    const index = args.indexOf(name)
+    return index === -1 ? undefined : args[index + 1]
+  }
+  const bundleId = readArg('--bundle-id') ?? productConfig.readProductConfig().appId
+  if (!/^[A-Za-z0-9.-]+$/.test(bundleId)) {
+    throw new Error(`Invalid notification status bundle ID: ${bundleId}`)
+  }
+  const outputPath = readArg('--output') ?? notificationStatusOutputPath
+  const outputDir = path.dirname(outputPath)
+  mkdirSync(outputDir, { recursive: true })
+  const workDir = mkdtempSync(path.join(outputDir, '.orca-notification-status-'))
+  try {
+    const plistPath = path.join(workDir, 'Info.plist')
+    const stagedOutput = path.join(workDir, 'orca-notification-status')
+    writeFileSync(plistPath, embeddedInfoPlist(bundleId), 'utf8')
+    buildSwiftCliHelper({
+      nativeDir: 'notification-status-macos',
+      executable: 'orca-notification-status',
+      argv: [
+        ...(args.includes('--single-arch') ? ['--single-arch'] : []),
+        '--output',
+        stagedOutput
+      ],
+      linkerArgs: [
         '-Xlinker',
         '-sectcreate',
         '-Xlinker',
@@ -54,27 +69,18 @@ try {
         '__info_plist',
         '-Xlinker',
         plistPath
-      ],
-      { stdio: 'inherit' }
-    )
-    return output
-  })
-  mkdirSync(path.dirname(outputPath), { recursive: true })
-  if (builtBinaries.length === 1) {
-    execFileSync('cp', [builtBinaries[0], outputPath])
-  } else {
-    execFileSync('lipo', ['-create', ...builtBinaries, '-output', outputPath])
+      ]
+    })
+    execFileSync('/usr/bin/codesign', ['--force', '-s', '-', '-i', bundleId, stagedOutput], {
+      stdio: 'inherit'
+    })
+    renameSync(stagedOutput, outputPath)
+  } finally {
+    rmSync(workDir, { recursive: true, force: true })
   }
-  execFileSync('chmod', ['755', outputPath])
-} finally {
-  rmSync(workDir, { recursive: true, force: true })
 }
 
-function readArg(name) {
-  const index = args.indexOf(name)
-  return index !== -1 ? args[index + 1] : undefined
-}
-
+// Keep the identifier in __TEXT,__info_plist for subsequent release signing.
 function embeddedInfoPlist(identifier) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -87,4 +93,12 @@ function embeddedInfoPlist(identifier) {
 </dict>
 </plist>
 `
+}
+
+if (
+  process.platform === 'darwin' &&
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === import.meta.filename
+) {
+  buildNotificationStatus(process.argv.slice(2))
 }

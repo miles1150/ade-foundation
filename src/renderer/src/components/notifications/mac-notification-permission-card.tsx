@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { BellRing, Check, Settings, TriangleAlert } from 'lucide-react'
 import type { NotificationDeliveryProbeResult } from '../../../../shared/notifications/notification-settings-types'
+import { replaceProductBrand } from '../../../../shared/product/product-brand-copy'
+import { productCapabilities } from '../../../../shared/product/product-config'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -104,6 +106,7 @@ export function MacNotificationPermissionCard({
   state: MacNotificationPermissionState | null
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const { productName } = window.api?.product ?? productCapabilities
   if (state === 'checking') {
     return (
       <section className="rounded-lg border border-border px-4 py-3.5 text-[13px] text-muted-foreground">
@@ -145,9 +148,12 @@ export function MacNotificationPermissionCard({
             <BellRing className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0 space-y-0.5">
               <div className="text-sm font-medium text-foreground">
-                {t(
-                  'auto.components.onboarding.NotificationStep.95d99b52fa',
-                  'Allow notifications for Orca'
+                {replaceProductBrand(
+                  t(
+                    'auto.components.onboarding.NotificationStep.95d99b52fa',
+                    'Allow notifications for Orca'
+                  ),
+                  productName
                 )}
               </div>
               <p className="max-w-[58ch] text-[13px] leading-relaxed text-muted-foreground">
@@ -181,15 +187,21 @@ export function MacNotificationPermissionCard({
             <TriangleAlert className="mt-0.5 size-4 shrink-0 text-status-warning" />
             <div className="min-w-0 space-y-0.5">
               <div className="text-sm font-medium text-foreground">
-                {t(
-                  'auto.components.onboarding.NotificationStep.90b5d2e363',
-                  'macOS is not delivering Orca notifications'
+                {replaceProductBrand(
+                  t(
+                    'auto.components.onboarding.NotificationStep.90b5d2e363',
+                    'macOS is not delivering Orca notifications'
+                  ),
+                  productName
                 )}
               </div>
               <p className="max-w-[58ch] text-[13px] leading-relaxed text-muted-foreground">
-                {t(
-                  'auto.components.onboarding.mac.notification.permission.card.721d2bedb6',
-                  'Turn on Allow notifications for Orca in System Settings.'
+                {replaceProductBrand(
+                  t(
+                    'auto.components.onboarding.mac.notification.permission.card.721d2bedb6',
+                    'Turn on Allow notifications for Orca in System Settings.'
+                  ),
+                  productName
                 )}
               </p>
             </div>

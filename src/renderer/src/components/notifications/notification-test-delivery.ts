@@ -1,6 +1,8 @@
 import { toast } from 'sonner'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { usesCustomNotificationSound } from '../../../../shared/notifications/notification-settings-types'
+import { replaceProductBrand } from '../../../../shared/product/product-brand-copy'
+import { productCapabilities } from '../../../../shared/product/product-config'
 import { translate } from '@/i18n/i18n'
 
 type SystemNotificationSettingsCopy = {
@@ -52,6 +54,7 @@ export async function sendNotificationSettingsTestNotification(
   volumeDraft: number,
   options?: SendTestNotificationOptions
 ): Promise<NotificationTestOutcome> {
+  const { productName } = window.api?.product ?? productCapabilities
   const permissionStatus = await window.api.notifications.getPermissionStatus()
   if (!permissionStatus.supported) {
     toast.error(
@@ -94,9 +97,12 @@ export async function sendNotificationSettingsTestNotification(
           'Test notification requested'
         ),
         {
-          description: translate(
-            'auto.components.settings.NotificationsPane.115437bc35',
-            'If no macOS banner appeared, enable Allow notifications for Orca.'
+          description: replaceProductBrand(
+            translate(
+              'auto.components.settings.NotificationsPane.115437bc35',
+              'If no macOS banner appeared, enable Allow notifications for Orca.'
+            ),
+            productName
           ),
           action: {
             label: translate(
@@ -124,7 +130,7 @@ export async function sendNotificationSettingsTestNotification(
     const settingsCopy = getSystemNotificationSettingsCopy(permissionStatus.platform)
     if (settingsCopy) {
       toast.error(settingsCopy.failureTitle, {
-        description: settingsCopy.failureDescription,
+        description: replaceProductBrand(settingsCopy.failureDescription, productName),
         action: {
           label: translate(
             'auto.components.settings.NotificationsPane.145227ca2b',
@@ -142,9 +148,12 @@ export async function sendNotificationSettingsTestNotification(
           'System did not show the notification'
         ),
         {
-          description: translate(
-            'auto.components.settings.NotificationsPane.4676a95bc3',
-            'Check your desktop notification settings for Orca.'
+          description: replaceProductBrand(
+            translate(
+              'auto.components.settings.NotificationsPane.4676a95bc3',
+              'Check your desktop notification settings for Orca.'
+            ),
+            productName
           )
         }
       )

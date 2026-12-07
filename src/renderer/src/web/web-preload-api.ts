@@ -1,5 +1,6 @@
 import type { PreloadApi } from '../../../preload/api-types'
 import type { StatsSummary } from '../../../shared/diagnostics/process-stats-types'
+import { productCapabilities } from '../../../shared/product/product-config'
 import { createWebE2EApi } from './preload-api/app/web-e2e-api'
 import {
   createClaudeAccountsApi,
@@ -69,6 +70,7 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
   speech: Partial<PreloadApi['speech']>
 } {
   return {
+    product: productCapabilities,
     ...createWebAppApi(),
     ...createWebPlatformApi(),
     ...createWebWorkspacePortsApi(),

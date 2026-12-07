@@ -9,6 +9,8 @@ import {
 } from '@/lib/keyboard/screen-submit-shortcut'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
+import { replaceProductBrand } from '../../../../shared/product/product-brand-copy'
+import { productCapabilities } from '../../../../shared/product/product-config'
 import { AgentStep } from './AgentStep'
 import { ThemeStep } from './ThemeStep'
 import { NotificationStep } from './NotificationStep'
@@ -37,6 +39,7 @@ export default function OnboardingFlow({
   onOnboardingChange
 }: OnboardingFlowProps): React.JSX.Element {
   const t = useTranslate()
+  const { productName } = window.api?.product ?? productCapabilities
   const flow = useOnboardingFlow(onboarding, onOnboardingChange)
   const stepFades = useScrollEdgeFades<HTMLDivElement>()
   const continueShortcutModifierLabel = getScreenSubmitModifierLabel()
@@ -140,7 +143,10 @@ export default function OnboardingFlow({
         <section
           ref={flow.setLifecycleRootRef}
           role="dialog"
-          aria-label={t('auto.components.onboarding.OnboardingFlow.277ba45540', 'Orca onboarding')}
+          aria-label={replaceProductBrand(
+            t('auto.components.onboarding.OnboardingFlow.277ba45540', 'Orca onboarding'),
+            productName
+          )}
           aria-modal="true"
           data-onboarding-modal
           data-agent-surface-treatment={showTreatment || undefined}
@@ -156,14 +162,27 @@ export default function OnboardingFlow({
             )}
           >
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 text-base font-semibold tracking-tight">
-                <img
-                  src={logo}
-                  alt=""
-                  aria-hidden="true"
-                  className="h-7 w-auto shrink-0 invert dark:invert-0"
-                />
-                <span>{t('auto.components.onboarding.OnboardingFlow.a249f81538', 'Orca')}</span>
+              <div className="flex min-w-0 items-center gap-3 text-base font-semibold tracking-tight">
+                {productName === 'Orca' ? (
+                  <img
+                    src={logo}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-7 w-auto shrink-0 invert dark:invert-0"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="grid size-7 shrink-0 place-items-center rounded-md bg-foreground text-sm text-background"
+                  >
+                    {productName[0].toUpperCase()}
+                  </span>
+                )}
+                <span className="truncate">
+                  {productName === 'Orca'
+                    ? t('auto.components.onboarding.OnboardingFlow.a249f81538', 'Orca')
+                    : productName}
+                </span>
               </div>
               <OnboardingLanguageSwitcher
                 offer={languageOffer}
@@ -232,7 +251,10 @@ export default function OnboardingFlow({
             >
               {stepIndex === 0 && !showTreatment && (
                 <div className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                  {t('auto.components.onboarding.OnboardingFlow.1b5e182e9f', 'Welcome to Orca')}
+                  {replaceProductBrand(
+                    t('auto.components.onboarding.OnboardingFlow.1b5e182e9f', 'Welcome to Orca'),
+                    productName
+                  )}
                 </div>
               )}
               <h1
@@ -241,7 +263,7 @@ export default function OnboardingFlow({
                   showTreatment ? 'text-2xl sm:text-3xl' : 'text-[34px]'
                 )}
               >
-                {copy.title}
+                {replaceProductBrand(copy.title, productName)}
               </h1>
               {showTreatment ? (
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -249,7 +271,7 @@ export default function OnboardingFlow({
                 </p>
               ) : copy.subtitle ? (
                 <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-                  {copy.subtitle}
+                  {replaceProductBrand(copy.subtitle, productName)}
                 </p>
               ) : null}
             </div>
