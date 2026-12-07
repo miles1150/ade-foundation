@@ -60,11 +60,14 @@ export function parseProductConfig(input: unknown): ProductConfig {
       'applicationName',
       (value) => commandName.test(value) && !reservedWindowsName.test(value)
     ),
-    appId: field(
-      input,
-      'appId',
-      (value) => value.length <= 100 && /^[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(value)
-    ),
+    appId:
+      input.appId === undefined
+        ? 'com.stablyai.orca'
+        : field(
+            input,
+            'appId',
+            (value) => value.length <= 100 && /^[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(value)
+          ),
     dataFolderName: field(
       input,
       'dataFolderName',

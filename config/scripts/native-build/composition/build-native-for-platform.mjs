@@ -3,6 +3,16 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
+import productConfig from '../../../product-config.cjs'
+import {
+  menuBarAppFiles,
+  menuBarMatchesBundleId,
+  menuBarOutputPath
+} from '../macos/build-menu-bar-macos.mjs'
+import {
+  notificationStatusMatchesBundleId,
+  notificationStatusOutputPath
+} from '../macos/build-notification-status-macos.mjs'
 import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocation.mjs'
 import { forwardSynchronousChildFailure } from '../../synchronous-child-process-result.mjs'
 
@@ -24,14 +34,18 @@ if (process.platform !== 'darwin') {
 
 if (process.env.ORCA_REUSE_MACOS_NATIVE_HELPERS === '1') {
   const repoRoot = path.resolve(import.meta.dirname, '../../../..')
+  const { appId } = productConfig.readProductConfig()
   const cachedOutputs = [
     'native/keyboard-layout-macos/.build/release/orca-keyboard-layout',
-    'native/menu-bar-macos/.build/release/Orca Menu Bar.app/Contents/MacOS/orca-menu-bar',
-    'native/notification-status-macos/.build/release/orca-notification-status',
     'native/process-footprint-macos/.build/release/orca-process-footprint',
     'native/socket-owner-macos/.build/release/orca-socket-owner'
   ]
-  if (cachedOutputs.every((rel) => existsSync(path.join(repoRoot, rel)))) {
+  if (
+    cachedOutputs.every((rel) => existsSync(path.join(repoRoot, rel))) &&
+    menuBarAppFiles(menuBarOutputPath).every(existsSync) &&
+    menuBarMatchesBundleId(menuBarOutputPath, `${appId}.menu-bar`) &&
+    notificationStatusMatchesBundleId(notificationStatusOutputPath, appId)
+  ) {
     console.log('[native-build] reusing cached macOS native helpers')
     process.exit(0)
   }

@@ -79,7 +79,10 @@ export function prepareStandaloneDevMenuBar(
     return
   }
   const cacheRoot = path.join(root, 'native/menu-bar-macos/.build/dev')
-  const cacheDir = path.join(cacheRoot, `${menuBarBuildIdentity(root)}-${process.arch}`)
+  const cacheDir = path.join(
+    cacheRoot,
+    `${menuBarBuildIdentity(root)}-${DEV_BUNDLE_ID}-${process.arch}`
+  )
   const appPath = path.join(cacheDir, 'Orca Menu Bar.app')
   const files = menuBarAppFiles(appPath)
   if (!files.every(existsSync)) {

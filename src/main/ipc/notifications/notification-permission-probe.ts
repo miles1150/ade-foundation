@@ -1,4 +1,6 @@
 import { Notification } from 'electron'
+import { replaceProductBrand } from '../../../shared/product/product-brand-copy'
+import { product } from '../../../shared/product/product-config'
 import { translateMain } from '../../i18n/main-i18n'
 import type { NotificationDeliveryProbeResult } from '../../../shared/notifications/notification-settings-types'
 import { activeNotifications } from './native-notification-lifecycle'
@@ -38,10 +40,16 @@ export function probeNotificationDelivery(): Promise<NotificationDeliveryProbeRe
   permissionDialogTriggeredThisSession = true
 
   const probe = new Notification({
-    title: translateMain('notifications.test.title', 'Orca notifications are on'),
-    body: translateMain(
-      'notifications.permissionProbe.body',
-      'Orca will alert you when agents finish or terminals need attention.'
+    title: replaceProductBrand(
+      translateMain('notifications.test.title', 'Orca notifications are on'),
+      product.productName
+    ),
+    body: replaceProductBrand(
+      translateMain(
+        'notifications.permissionProbe.body',
+        'Orca will alert you when agents finish or terminals need attention.'
+      ),
+      product.productName
     ),
     silent: true
   })

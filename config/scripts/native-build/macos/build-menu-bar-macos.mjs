@@ -1,7 +1,15 @@
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import productConfig from '../../../product-config.cjs'
 import { buildSwiftCliHelper } from './swift-cli-helper-macos.mjs'
+
+const root = path.resolve(import.meta.dirname, '../../../..')
+export const menuBarOutputPath = path.join(
+  root,
+  'native/menu-bar-macos/.build/release/Orca Menu Bar.app'
+)
 
 export function menuBarBuildIdentity(repoRoot) {
   const hash = createHash('sha256')
@@ -19,6 +27,25 @@ export function menuBarAppFiles(appPath) {
   return ['MacOS/orca-menu-bar', 'Info.plist'].map((file) => path.join(appPath, 'Contents', file))
 }
 
+export function menuBarMatchesBundleId(appPath, bundleId) {
+  try {
+    return (
+      execFileSync(
+        '/usr/bin/plutil',
+        ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', menuBarAppFiles(appPath)[1]],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+      ).trim() === bundleId &&
+      spawnSync(
+        '/usr/bin/codesign',
+        ['--verify', '--strict', `-R=identifier "${bundleId}"`, appPath],
+        { stdio: 'ignore' }
+      ).status === 0
+    )
+  } catch {
+    return false
+  }
+}
+
 export function buildDevMenuBarApp(parentAppPath, parentBundleId) {
   buildMenuBarApp({
     appPath: path.join(parentAppPath, 'Contents/Resources/Orca Menu Bar.app'),
@@ -28,15 +55,14 @@ export function buildDevMenuBarApp(parentAppPath, parentBundleId) {
 }
 
 export function buildMenuBarApp({
-  appPath,
-  bundleId = 'com.stablyai.orca.menu-bar',
+  appPath = menuBarOutputPath,
+  bundleId,
   singleArch = false
 } = {}) {
   if (process.platform !== 'darwin') {
     return
   }
-  const root = path.resolve(import.meta.dirname, '../../../..')
-  appPath ??= path.join(root, 'native/menu-bar-macos/.build/release/Orca Menu Bar.app')
+  bundleId ??= `${productConfig.readProductConfig().appId}.menu-bar`
   const version = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version.split(
     /[+-]/
   )[0]
@@ -69,6 +95,9 @@ export function buildMenuBarApp({
 <key>LSUIElement</key><true/>
 </dict></plist>\n`
   )
+  execFileSync('/usr/bin/codesign', ['--force', '-s', '-', '-i', bundleId, appPath], {
+    stdio: 'inherit'
+  })
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {

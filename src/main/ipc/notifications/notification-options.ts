@@ -3,6 +3,8 @@ import { agentSessionFailureWords } from '../../../shared/agent-session/failures
 import { formatUsageLimitResetClock } from '../../../shared/agent-session/failures/agent-session-usage-limit'
 import { formatAgentTypeLabel } from '../../../shared/agent-status/presentation/agent-type-label'
 import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
+import { replaceProductBrand } from '../../../shared/product/product-brand-copy'
+import { product } from '../../../shared/product/product-config'
 import {
   hasSlackMentionMarkup,
   slackMentionsPlainText
@@ -37,8 +39,14 @@ export function buildNotificationOptions(
 
   if (args.source === 'test') {
     return {
-      title: translate('notifications.test.title', 'Orca notifications are on'),
-      body: translate('notifications.test.body', 'This is a test notification from Orca.')
+      title: replaceProductBrand(
+        translate('notifications.test.title', 'Orca notifications are on'),
+        product.productName
+      ),
+      body: replaceProductBrand(
+        translate('notifications.test.body', 'This is a test notification from Orca.'),
+        product.productName
+      )
     }
   }
 
